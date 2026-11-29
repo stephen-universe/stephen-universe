@@ -74,6 +74,44 @@
         }
       ]
     },
+        "nexasuite": {
+      "meta": {
+        "title": "Nexa Suite",
+        "description": "A cohesive brand identity, website, and seamless online booking system designed to help this Dallas cleaning service grow its residential and commercial client base.",
+        "speed": 0.3,
+        "url": "/project/nexasuite"
+      },
+      "project": [
+        {
+          "image": "/images/Ana-Rose-residential.png",
+          "title": "Brief",
+          "description": "Ana Rose is a Dallas-based cleaning service brand founded by a solo entrepreneur looking to grow beyond word-of-mouth referrals. Originally focused on small residential cleanings, Ana Rose aimed to elevate its brand, streamline operations, and expand into larger residential projects and commercial contracts. I partnered with the founder to design a cohesive brand identity, build a modern website, and develop an online booking experience tailored to her target clientele.",
+          "goals": "•\tRefresh the brand to feel professional, trustworthy, and scalable\n•\tLaunch a website with built-in scheduling and quote requests\n•\tSupport expansion into higher-value residential and commercial markets",
+          "challenges": "•\tNo existing brand identity or web presence\n•\tManual scheduling limited growth and responsiveness\n•\tNeeded to appeal to both home and business clients",
+          "solutions": "•\tDesigned a clean, modern logo and visual system\n•\tBuilt a responsive website with online booking and service breakdowns\n•\tCrafted messaging and design that bridges residential warmth with commercial credibility"
+        },
+        {
+          "image": "/images/Ana-Rose-booking.png",
+          "title": "Web Application (How-To-Guide)",
+          "description": "A simple step-by-step guide that helps users easily navigate and book Ana Rose’s cleaning services online."
+        },
+        {
+          "image": "/images/Ana-Rose-modal-two.png",
+          "title": "Web Application (Service-Description)",
+          "description": "An overview of Ana Rose’s residential and commercial cleaning services with clear, client-focused descriptions."
+        },
+        {
+          "image": "/images/Ana-Rose-faqs.png",
+          "title": "Web Application (Custom-Services)",
+          "description": "A customizable service builder that lets users tailor cleaning packages to their specific home or business needs."
+        },
+        {
+          "image": "/images/Ana-Rose-reviews.png",
+          "title": "Web Application (Testimonials)",
+          "description": "A collection of real client testimonials that showcase trust, satisfaction, and proven cleaning results."
+        }
+      ]
+    },
     "anarose": {
       "meta": {
         "title": "Ana Rose",
