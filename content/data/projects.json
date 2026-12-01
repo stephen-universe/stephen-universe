@@ -74,48 +74,26 @@
         }
       ]
     },
-{
-  "nexasuite": {
-    "meta": {
-      "title": "Nexa Suite",
-      "description": "A full-stack business operations platform independently designed and developed to connect CRM, project management, content planning, CMS, and client collaboration through an integrated suite of production-ready applications.",
-      "speed": 0.3,
-      "url": "/project/nexasuite"
-    },
-    "project": [
-      {
-        "image": "",
-        "title": "Brief",
-        "description": "Nexa Suite is an integrated business operations platform independently conceptualized, designed, and developed to address the operational needs of AVX Studios. What began as a need to better organize clients, projects, content, and internal workflows evolved into a connected ecosystem of applications. The completed platform brings together customer relationship management, project workflows, content planning, content management, and client collaboration through dedicated applications designed to work together as one unified business environment.",
-        "goals": "\\u2022\\tCentralize business operations, client relationships, and creative workflows.\\n\\u2022\\tDevelop interconnected applications for CRM, project management, content planning, CMS, and client collaboration.\\n\\u2022\\tCreate intuitive interfaces that support different user roles and responsibilities.\\n\\u2022\\tEstablish a consistent design system and scalable platform architecture.\\n\\u2022\\tBring the complete suite into production as a functional business operations platform.",
-        "challenges": "\\u2022\\tTransforming multiple business processes into one connected digital ecosystem.\\n\\u2022\\tOrganizing complex workflows across applications without overwhelming users.\\n\\u2022\\tBalancing the individual needs of each application with a consistent platform experience.\\n\\u2022\\tConnecting user roles, permissions, and application functionality within one environment.\\n\\u2022\\tManaging product design and technical development across the full platform.",
-        "solutions": "\\u2022\\tConceptualized and developed an integrated business operations platform around real agency needs.\\n\\u2022\\tDesigned and implemented interconnected applications with dedicated workflows and functionality.\\n\\u2022\\tEstablished a unified interface and reusable design components across the suite.\\n\\u2022\\tDeveloped application experiences for CRM, project workflows, content planning, Nexa CMS (Alora), and client collaboration.\\n\\u2022\\tIndependently brought the platform into production, combining product strategy, UX/UI design, and full-stack development."
-      }
-    ]
-  }
+
+"nexasuite": {
+  "meta": {
+    "title": "Nexa Suite",
+    "description": "A full-stack business operations platform independently designed and developed to connect CRM, project management, content planning, CMS, and client collaboration through an integrated suite of production-ready applications.",
+    "speed": 0.3,
+    "url": "/project/nexasuite"
   },
-   {
-          "image": "/images/Ana-Rose-booking.png",
-          "title": "Web Application (How-To-Guide)",
-          "description": "A simple step-by-step guide that helps users easily navigate and book Ana Rose’s cleaning services online."
-        },
-        {
-          "image": "/images/Ana-Rose-modal-two.png",
-          "title": "Web Application (Service-Description)",
-          "description": "An overview of Ana Rose’s residential and commercial cleaning services with clear, client-focused descriptions."
-        },
-        {
-          "image": "/images/Ana-Rose-faqs.png",
-          "title": "Web Application (Custom-Services)",
-          "description": "A customizable service builder that lets users tailor cleaning packages to their specific home or business needs."
-        },
-        {
-          "image": "/images/Ana-Rose-reviews.png",
-          "title": "Web Application (Testimonials)",
-          "description": "A collection of real client testimonials that showcase trust, satisfaction, and proven cleaning results."
-        }
-      ]
-    },
+  "project": [
+    {
+      "image": "",
+      "title": "Brief",
+      "description": "Nexa Suite is an integrated business operations platform independently conceptualized, designed, and developed to address the operational needs of AVX Studios. What began as a need to better organize clients, projects, content, and internal workflows evolved into a connected ecosystem of applications. The completed platform brings together customer relationship management, project workflows, content planning, content management, and client collaboration through dedicated applications designed to work together as one unified business environment.",
+      "goals": "\u2022\tCentralize business operations, client relationships, and creative workflows.\n\u2022\tDevelop interconnected applications for CRM, project management, content planning, CMS, and client collaboration.\n\u2022\tCreate intuitive interfaces that support different user roles and responsibilities.\n\u2022\tEstablish a consistent design system and scalable platform architecture.\n\u2022\tBring the complete suite into production as a functional business operations platform.",
+      "challenges": "\u2022\tTransforming multiple business processes into one connected digital ecosystem.\n\u2022\tOrganizing complex workflows across applications without overwhelming users.\n\u2022\tBalancing the individual needs of each application with a consistent platform experience.\n\u2022\tConnecting user roles, permissions, and application functionality within one environment.\n\u2022\tManaging product design and technical development across the full platform.",
+      "solutions": "\u2022\tConceptualized and developed an integrated business operations platform around real agency needs.\n\u2022\tDesigned and implemented interconnected applications with dedicated workflows and functionality.\n\u2022\tEstablished a unified interface and reusable design components across the suite.\n\u2022\tDeveloped application experiences for CRM, project workflows, content planning, Nexa CMS (Alora), and client collaboration.\n\u2022\tIndependently brought the platform into production, combining product strategy, UX/UI design, and full-stack development."
+    }
+  ]
+},
+
         "consolidatedconstructionsolutions": {
       "meta": {
         "title": "Consolidated Construction",
@@ -176,26 +154,25 @@
       ]
     },
 
-{
-  "issentials": {
-    "meta": {
-      "title": "Issentials",
-      "description": "Brand identity, corporate branding, art direction, and marketing design for a growing hair and lash business, supporting promotional campaigns, service expansion, and professional beauty education.",
-      "speed": 0.8,
-      "url": "/project/issentials"
-    },
-    "project": [
-      {
-        "image": "",
-        "title": "Brief",
-        "description": "Issentials began as a beauty business focused on hair services, requiring a distinctive brand identity and cohesive visual direction to establish its presence in the beauty industry. I partnered with the owner from the beginning, developing the corporate identity, art direction, and marketing materials used to present and promote the business. As the owner independently expanded the company into lash services and professional education, the creative work supported its evolving offerings, including courses teaching hairstylists and aspiring entrepreneurs how to create wigs from scratch and start their own businesses.",
-        "goals": "\\u2022\\tEstablish a recognizable corporate identity and cohesive visual brand.\\n\\u2022\\tDevelop an art direction that communicates the business's beauty-focused offerings.\\n\\u2022\\tCreate branded marketing materials and promotional graphics.\\n\\u2022\\tBuild a flexible visual foundation that could support additional services and educational offerings.",
-        "challenges": "\\u2022\\tEstablishing a consistent brand presence during the business's early stages.\\n\\u2022\\tCreating a visual identity that could represent multiple beauty services.\\n\\u2022\\tMaintaining brand consistency across different marketing materials and promotional formats.\\n\\u2022\\tAdapting the creative direction as the business expanded beyond its original hair services.",
-        "solutions": "\\u2022\\tDeveloped the corporate identity and foundational visual branding.\\n\\u2022\\tEstablished the brand's art direction, visual style, and creative presentation.\\n\\u2022\\tDesigned marketing materials and promotional graphics to communicate services and offerings.\\n\\u2022\\tCreated adaptable creative assets supporting hair services, lash offerings, and professional education.\\n\\u2022\\tMaintained a cohesive visual approach as the business introduced new services and educational opportunities.",
-        "video": ""
-      }
-    ]
+"issentials": {
+  "meta": {
+    "title": "Issentials",
+    "description": "Brand identity, corporate branding, art direction, and marketing design for a growing hair and lash business, supporting promotional campaigns, service expansion, and professional beauty education.",
+    "speed": 0.8,
+    "url": "/project/issentials"
   },
+  "project": [
+    {
+      "image": "",
+      "title": "Brief",
+      "description": "Issentials began as a beauty business focused on hair services, requiring a distinctive brand identity and cohesive visual direction to establish its presence in the beauty industry. I partnered with the owner from the beginning, developing the corporate identity, art direction, and marketing materials used to present and promote the business. As the owner independently expanded the company into lash services and professional education, the creative work supported its evolving offerings, including courses teaching hairstylists and aspiring entrepreneurs how to create wigs from scratch and start their own businesses.",
+      "goals": "\u2022\tEstablish a recognizable corporate identity and cohesive visual brand.\n\u2022\tDevelop an art direction that communicates the business's beauty-focused offerings.\n\u2022\tCreate branded marketing materials and promotional graphics.\n\u2022\tBuild a flexible visual foundation that could support additional services and educational offerings.",
+      "challenges": "\u2022\tEstablishing a consistent brand presence during the business's early stages.\n\u2022\tCreating a visual identity that could represent multiple beauty services.\n\u2022\tMaintaining brand consistency across different marketing materials and promotional formats.\n\u2022\tAdapting the creative direction as the business expanded beyond its original hair services.",
+      "solutions": "\u2022\tDeveloped the corporate identity and foundational visual branding.\n\u2022\tEstablished the brand's art direction, visual style, and creative presentation.\n\u2022\tDesigned marketing materials and promotional graphics to communicate services and offerings.\n\u2022\tCreated adaptable creative assets supporting hair services, lash offerings, and professional education.\n\u2022\tMaintained a cohesive visual approach as the business introduced new services and educational opportunities.",
+      "video": ""
+    }
+  ]
+},
         {
           "image": "/images/EpicFuture-moodboard.png",
           "title": "Moodboard",
