@@ -91,21 +91,45 @@
       "challenges": "\u2022\tTransforming multiple business processes into one connected digital ecosystem.\n\u2022\tOrganizing complex workflows across applications without overwhelming users.\n\u2022\tBalancing the individual needs of each application with a consistent platform experience.\n\u2022\tConnecting user roles, permissions, and application functionality within one environment.\n\u2022\tManaging product design and technical development across the full platform.",
       "solutions": "\u2022\tConceptualized and developed an integrated business operations platform around real agency needs.\n\u2022\tDesigned and implemented interconnected applications with dedicated workflows and functionality.\n\u2022\tEstablished a unified interface and reusable design components across the suite.\n\u2022\tDeveloped application experiences for CRM, project workflows, content planning, Nexa CMS (Alora), and client collaboration.\n\u2022\tIndependently brought the platform into production, combining product strategy, UX/UI design, and full-stack development."
 },
-    
 {
-  "image": "/images/Nexa-Ecosystem.png",
-  "title": "Product Ecosystem",
-  "description": "A connected business operations platform bringing essential workflows, tools, and client interactions into one centralized environment.\n\n--\n\nNexa Suite was developed to address operational challenges within AVX Studios. Rather than relying on disconnected applications to manage clients, projects, content, and internal workflows, the platform brings these functions together through a unified product ecosystem. Each application serves a distinct purpose while remaining part of a larger connected system."
+  "image": "/images/Nexa-Problem-Discovery.png",
+  "title": "Problem Discovery",
+  "description": "Identifying the operational challenges that led to the development of Nexa Suite.\n\n--\n\nThe concept originated from firsthand experience managing AVX Studios. Client relationships, projects, content, and internal operations required multiple disconnected tools. This created an opportunity to rethink how these activities could be organized through one centralized business operations platform."
 },
 {
-  "image": "/images/Nexa-Architecture.png",
-  "title": "System Architecture",
-  "description": "A look at how Nexa Suite's applications and operational tools connect to support the full business workflow.\n\n--\n\nThe platform was structured around interconnected modules, allowing information and workflows to move between different areas of the business. CRM, project management, content planning, CMS, and client collaboration work together as parts of one system rather than isolated tools."
+  "image": "/images/Nexa-User-Personas.png",
+  "title": "User Personas",
+  "description": "Defining the different user groups, responsibilities, and access needs supported by Nexa Suite.\n\n--\n\nThe platform accommodates administrators, managers, creative teams, outreach roles, and clients. Each user group interacts with the system differently, making role-based access and task-specific experiences important considerations in the product structure."
+},
+{
+  "image": "/images/Nexa-User-Journey.png",
+  "title": "User Journey",
+  "description": "Mapping how users navigate the platform to complete business activities and manage their day-to-day responsibilities.\n\n--\n\nThe journey considers how users access Nexa, navigate their assigned applications, complete tasks, and move between relevant workflows. The goal is to create a more connected experience across the different functions of the business."
+},
+{
+  "image": "/images/Nexa-Product-Flow.png",
+  "title": "Product Flow",
+  "description": "Visualizing the relationships between user actions, application modules, and the workflows that connect them.\n\n--\n\nThe product flow illustrates how the individual applications fit together within the broader Nexa ecosystem. It provides a view of how users move through the system and how the platform organizes different operational activities."
+},
+{
+  "image": "/images/Nexa-Information-Architecture.png",
+  "title": "Information Architecture",
+  "description": "Organizing the platform's applications, navigation, and information structure into a cohesive product experience.\n\n--\n\nNexa Suite is organized around dedicated applications that serve distinct business functions. The information architecture establishes how those applications are grouped and accessed, helping users navigate a multi-module environment without treating each application as an isolated product."
+},
+{
+  "image": "/images/Nexa-Technical-Requirements.png",
+  "title": "Technical Requirements",
+  "description": "Translating operational needs into functional product requirements and a technical foundation capable of supporting the platform.\n\n--\n\nThe product required authentication, structured data management, role-based access, modular application functionality, and connected business workflows. Nexa Suite was independently architected and developed using Next.js, React, TypeScript, Tailwind CSS, and Supabase."
+},
+{
+  "image": "/images/Nexa-Product-Decisions.png",
+  "title": "Product Decisions",
+  "description": "Key decisions that shaped the structure, functionality, and overall direction of Nexa Suite.\n\n--\n\nThe product was designed around a centralized yet modular approach. Separating business functions into dedicated applications helped establish clearer workflows, while a shared platform structure connected those experiences. Role-based access further supported the different responsibilities of internal teams and clients."
 },
 {
   "image": "/images/Nexa-Design-System.png",
   "title": "Interface & Design System",
-  "description": "A showcase of the interface elements, visual patterns, and reusable components used throughout Nexa Suite.\n\n--\n\nThe interface was developed with consistency and usability in mind. Shared layouts, navigation patterns, typography, controls, and visual components help create a familiar experience across the platform while allowing each application to support its own functionality."
+  "description": "A showcase of the interface elements, reusable components, and visual patterns established throughout Nexa Suite.\n\n--\n\nShared interface conventions help maintain consistency across the platform while allowing individual applications to support their own workflows. The design system brings together navigation, layouts, typography, controls, and other interface elements used throughout the product."
 },
 {
   "image": "/images/Nexa-CRM.png",
@@ -130,7 +154,8 @@
 {
   "image": "/images/Nexa-Production.png",
   "title": "Production Showcase",
-  "description": "A look at Nexa Suite in production, showcasing the completed applications and their connected user experiences.\n\n--\n\nFrom internal business management to content operations and client collaboration, Nexa Suite brings multiple operational functions together through a collection of purpose-built applications. The finished platform reflects the full implementation of the original business need."
+  "description": "A look at Nexa Suite in production, showcasing the completed applications and their connected user experiences.\n\n--\n\nFrom internal business management to content operations and client collaboration, Nexa Suite brings multiple operational functions together through a collection of purpose-built applications. The finished platform reflects the full implementation of the original business need.",
+  "link": "https://nexasuite.vercel.app"
 }
   ]
 },
