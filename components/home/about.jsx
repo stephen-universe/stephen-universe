@@ -1,5 +1,12 @@
 import React, { useRef, useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import Link from "next/link";
 import Image from "next/image";
@@ -46,6 +53,152 @@ dateString: `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, 
     ).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`,
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Resume timeline: scroll-linked progress line with filling circles    */
+/* ------------------------------------------------------------------ */
+
+const TimelineItem = ({ item, isLast }) => {
+  const itemRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+
+  // 0 when the item's top reaches 65% of the viewport height,
+  // 1 when the item's bottom reaches that same line.
+  const { scrollYProgress } = useScroll({
+    target: itemRef,
+    offset: ["start 0.65", "end 0.65"],
+  });
+
+  // The line fills down toward the next circle.
+  const lineScale = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 28,
+    mass: 0.4,
+  });
+
+  // The circle fills as soon as the line arrives at it.
+  const dotRaw = useTransform(scrollYProgress, [0, 0.03], [0, 1]);
+  const dotScale = useSpring(dotRaw, { stiffness: 260, damping: 24 });
+
+  // The text settles from a dimmed state to full strength.
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.1], [0.4, 1]);
+
+  return (
+    <li ref={itemRef} className="timeline-item">
+      <div className="timeline-rail" aria-hidden="true">
+        <span className="timeline-dot">
+          <motion.span
+            className="timeline-dot-fill"
+            style={{ scale: reduceMotion ? 1 : dotScale }}
+          />
+        </span>
+
+        {!isLast && (
+          <span className="timeline-line">
+            <motion.span
+              className="timeline-line-fill"
+              style={{ scaleY: reduceMotion ? 1 : lineScale }}
+            />
+          </span>
+        )}
+      </div>
+
+      <motion.div
+        className="timeline-content"
+        style={{ opacity: reduceMotion ? 1 : contentOpacity }}
+      >
+        {item.period && <p className="timeline-period">{item.period}</p>}
+        {item.title && <h3 className="timeline-title">{item.title}</h3>}
+        {item.org && <p className="timeline-org">{item.org}</p>}
+        {item.description && (
+          <p className="timeline-desc">{item.description}</p>
+        )}
+        {Array.isArray(item.highlights) && item.highlights.length > 0 && (
+          <ul className="timeline-highlights">
+            {item.highlights.map((point, index) => (
+              <li key={index}>{point}</li>
+            ))}
+          </ul>
+        )}
+      </motion.div>
+    </li>
+  );
+};
+
+const ResumeTimeline = ({ items }) => {
+  if (!Array.isArray(items) || items.length === 0) return null;
+
+  return (
+    <ol className="resume-timeline">
+      {items.map((item, index) => (
+        <TimelineItem
+          key={`${item.title}-${index}`}
+          item={item}
+          isLast={index === items.length - 1}
+        />
+      ))}
+    </ol>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Resume + LinkedIn links                                              */
+/* ------------------------------------------------------------------ */
+
+const DownloadIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3v12" />
+    <path d="m7 11 5 5 5-5" />
+    <path d="M4 20h16" />
+  </svg>
+);
+
+const LinkedInIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11.5H3V9.75Zm6.5 0h3.83v1.57h.06c.53-1 1.84-2.07 3.78-2.07 4.04 0 4.78 2.66 4.78 6.12v5.88h-4v-5.2c0-1.24-.02-2.84-1.73-2.84-1.73 0-2 1.35-2 2.75v5.29h-4V9.75Z" />
+  </svg>
+);
+
+const ProfileLinks = ({ links }) => {
+  if (!links || (!links.resumeUrl && !links.linkedinUrl)) return null;
+
+  return (
+    <div className="profile-links column is-4-desktop is-6-tablet is-12-mobile">
+      {links.resumeUrl && (
+        <a
+          className="profile-link"
+          href={links.resumeUrl}
+          download
+          data-label="download resume"
+        >
+          <DownloadIcon />
+          <span>{links.resumeLabel || "Download résumé"}</span>
+        </a>
+      )}
+
+      {links.linkedinUrl && (
+        <a
+          className="profile-link"
+          href={links.linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-label="visit linkedin"
+        >
+          <LinkedInIcon />
+          <span>{links.linkedinLabel || "LinkedIn"}</span>
+        </a>
+      )}
+    </div>
+  );
+};
 
 const MaskText = ({ dateString }) => {
   const [scrollDirection, setScrollDirection] = useState("down");
@@ -117,6 +270,9 @@ const MaskText = ({ dateString }) => {
                 {appData.introLines.line4}
               </span>
             </motion.p>
+
+            {/* Resume timeline stays inside this column, under the intro */}
+            <ResumeTimeline items={appData.experience} />
           </div>
 
           <div className="rotating-text has-text-centered column is-5-desktop is-5-tablet is-10-mobile">
@@ -150,8 +306,180 @@ const MaskText = ({ dateString }) => {
               ease: "easeInOut"
             }}
           />
+
+          {/* Resume download and LinkedIn, to the right of the blue orb */}
+          <ProfileLinks links={appData.profileLinks} />
         </div>
       </div>
+
+      <style jsx global>{`
+        .resume-timeline,
+        .profile-links {
+          --accent: #e84834;
+          --dot: 14px;
+          --dot-offset: 0.3rem;
+          --track: rgba(128, 128, 128, 0.3);
+          --outline: rgba(128, 128, 128, 0.55);
+        }
+
+        /* ---------- Timeline ---------- */
+        .resume-timeline {
+          list-style: none;
+          margin: 2.25rem 0 0;
+          padding: 0;
+          text-align: left;
+        }
+
+        .timeline-item {
+          position: relative;
+          display: grid;
+          grid-template-columns: var(--dot) 1fr;
+          column-gap: 1.1rem;
+          margin: 0;
+          padding: 0 0 2.4rem;
+        }
+
+        .timeline-item:last-child {
+          padding-bottom: 0;
+        }
+
+        .timeline-rail {
+          position: relative;
+        }
+
+        .timeline-dot {
+          position: relative;
+          z-index: 1;
+          display: block;
+          width: var(--dot);
+          height: var(--dot);
+          margin-top: var(--dot-offset);
+          box-sizing: border-box;
+          border: 2px solid var(--outline);
+          border-radius: 50%;
+          overflow: hidden;
+        }
+
+        .timeline-dot-fill {
+          position: absolute;
+          inset: 0;
+          display: block;
+          border-radius: 50%;
+          background: var(--accent);
+          transform-origin: center;
+        }
+
+        /* Runs from this circle's center to the next circle's center */
+        .timeline-line {
+          position: absolute;
+          left: calc(var(--dot) / 2 - 1px);
+          top: calc(var(--dot-offset) + var(--dot) / 2);
+          bottom: calc((var(--dot-offset) + var(--dot) / 2) * -1);
+          width: 2px;
+          background: var(--track);
+          overflow: hidden;
+        }
+
+        .timeline-line-fill {
+          display: block;
+          width: 100%;
+          height: 100%;
+          background: var(--accent);
+          transform-origin: top;
+        }
+
+        .timeline-content {
+          min-width: 0;
+        }
+
+        .timeline-period {
+          margin: 0 0 0.25rem;
+          font-size: 0.72rem;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          opacity: 0.65;
+        }
+
+        .timeline-title {
+          margin: 0;
+          font-size: 1.15rem;
+          font-weight: 700;
+          line-height: 1.25;
+        }
+
+        .timeline-org {
+          margin: 0.15rem 0 0;
+          font-size: 0.95rem;
+          color: var(--accent);
+        }
+
+        .timeline-desc {
+          margin: 0.6rem 0 0;
+          font-size: 0.9rem;
+          line-height: 1.55;
+          opacity: 0.85;
+        }
+
+        .timeline-highlights {
+          margin: 0.5rem 0 0;
+          padding-left: 1.1rem;
+          font-size: 0.88rem;
+          line-height: 1.5;
+          opacity: 0.85;
+        }
+
+        .timeline-highlights li {
+          margin: 0 0 0.25rem;
+        }
+
+        .timeline-highlights li::marker {
+          color: var(--accent);
+        }
+
+        /* ---------- Resume + LinkedIn links ---------- */
+        .profile-links {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: flex-start;
+          gap: 0.75rem;
+        }
+
+        .profile-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.55rem;
+          padding: 0.6rem 1.15rem;
+          border: 1px solid currentColor;
+          border-radius: 999px;
+          color: inherit;
+          font-size: 0.9rem;
+          line-height: 1;
+          text-decoration: none;
+          transition: background-color 0.2s ease, border-color 0.2s ease,
+            color 0.2s ease, transform 0.2s ease;
+        }
+
+        .profile-link:hover,
+        .profile-link:focus-visible {
+          background: var(--accent);
+          border-color: var(--accent);
+          color: #fff;
+          transform: translateY(-2px);
+        }
+
+        .profile-link svg {
+          width: 1rem;
+          height: 1rem;
+          flex: 0 0 auto;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .profile-link {
+            transition: none;
+          }
+        }
+      `}</style>
     </div>
   );
 };
