@@ -1,10 +1,16 @@
 import { useRef, useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { useRouter } from "next/router";
 import projectDetails from "../../../content/data/projects.json";
 
 const ORANGE = "#e84834";
 const TOOLS_PER_ROW = 6;
+const ROLE_MAX_CHARS = 24;
 
 // Icon slugs for cdn.simpleicons.org. Keys are matched case-insensitively.
 const TOOL_ICONS = {
@@ -29,15 +35,79 @@ const TOOL_ICONS = {
   "after effects": "adobeaftereffects",
 };
 
-// Fallback canvas used when a project has no meta.background image.
+// Used only when a project has no meta.background.
 const DEFAULT_CANVAS = [
   "radial-gradient(ellipse at 4% 0%, rgba(232, 72, 52, 0.16), transparent 22%)",
   "radial-gradient(ellipse at 96% 100%, rgba(232, 72, 52, 0.14), transparent 24%)",
   "linear-gradient(90deg, #fcfcfc, #f4f3f2)",
 ].join(", ");
 
+const BULLET_RE = /^(?:[•●▪◦*-]|\d+[.)])\s+/;
+
+// Placeholder text in the JSON that should never be shown on the page.
+const PLACEHOLDER_RE = /not specified|retain the tools|supplied json/i;
+
 function cleanBullet(line) {
   return line.replace(/^\s*(?:[•●▪◦*-]|\d+[.)])\s*/, "").trim();
+}
+
+// Any file type: videos render as <video>, everything else (jpg, png,
+// webp, avif, svg, gif) renders as <img>, so GIFs animate normally.
+function isVideoSrc(src = "") {
+  return /\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(String(src));
+}
+
+function MediaFile({ src, alt = "", controls = false }) {
+  if (!src) return null;
+
+  if (isVideoSrc(src)) {
+    return (
+      <video
+        src={src}
+        controls={controls}
+        muted
+        loop
+        autoPlay
+        playsInline
+        aria-label={alt || undefined}
+      />
+    );
+  }
+
+  return <img src={src} alt={alt} />;
+}
+
+// Breaks text into lines of at most `max` characters (spaces and
+// punctuation included), splitting only between words when possible.
+function wrapLines(text, max = ROLE_MAX_CHARS) {
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+
+  words.forEach((rawWord) => {
+    let word = rawWord;
+
+    while (word.length > max) {
+      if (line) {
+        lines.push(line);
+        line = "";
+      }
+      lines.push(word.slice(0, max));
+      word = word.slice(max);
+    }
+
+    const next = line ? `${line} ${word}` : word;
+
+    if (next.length <= max) {
+      line = next;
+    } else {
+      lines.push(line);
+      line = word;
+    }
+  });
+
+  if (line) lines.push(line);
+  return lines;
 }
 
 // Used for slide descriptions where formatted lists may be appropriate.
@@ -79,7 +149,7 @@ function renderFormattedText(value) {
     if (!trimmed) {
       flushParagraph();
       flushBullets();
-    } else if (/^(?:[•●▪◦*-]|\d+[.)])\s+/.test(trimmed)) {
+    } else if (BULLET_RE.test(trimmed)) {
       flushParagraph();
       bullets.push(cleanBullet(trimmed));
     } else {
@@ -94,19 +164,31 @@ function renderFormattedText(value) {
   return blocks;
 }
 
-// Used for Goals, Challenges, and Solutions.
-// Removes bullet characters, indentation, and unnecessary line breaks.
-function renderSectionText(value) {
+// Goals, Challenges, Solutions: every bullet keeps its bullet and sits on
+// its own line.
+function renderSectionList(value) {
   if (!value) return null;
 
-  const text = String(value)
+  const rawLines = String(value)
     .replace(/\\n/g, "\n")
     .split("\n")
-    .map((line) => cleanBullet(line))
-    .filter(Boolean)
-    .join(" ");
+    .map((line) => line.trim())
+    .filter(Boolean);
 
-  return <p className="section-plain-text">{text}</p>;
+  const isList =
+    rawLines.length > 1 || rawLines.some((line) => BULLET_RE.test(line));
+
+  if (!isList) {
+    return <p className="section-plain-text">{cleanBullet(rawLines[0])}</p>;
+  }
+
+  return (
+    <ul className="section-list">
+      {rawLines.map((line, index) => (
+        <li key={index}>{cleanBullet(line)}</li>
+      ))}
+    </ul>
+  );
 }
 
 function splitDescription(description = "") {
@@ -131,19 +213,21 @@ function splitDescription(description = "") {
     ? source.slice(0, matches[0].index).trim()
     : source.trim();
 
-  const roleText = sections["my role"] || "";
+  const roleText = (sections["my role"] || "").replace(/\s+/g, " ").trim();
   const toolsText = sections["tools"] || sections["tools & technologies"] || "";
 
-  const toItems = (value, splitter) =>
-    value
-      .split(splitter)
-      .map(cleanBullet)
-      .filter(Boolean);
+  const tools = PLACEHOLDER_RE.test(toolsText)
+    ? []
+    : toolsText
+        .split(/\n|;|,/)
+        .map(cleanBullet)
+        .map((item) => item.replace(/[.\s]+$/, ""))
+        .filter(Boolean);
 
   return {
     intro,
-    role: toItems(roleText, /\n|;/),
-    tools: toItems(toolsText, /\n|;|,/),
+    role: PLACEHOLDER_RE.test(roleText) ? "" : roleText,
+    tools,
   };
 }
 
@@ -209,13 +293,13 @@ function LabeledContent({ label, value }) {
         {label}:
       </h3>
 
-      <div className="section-copy">{renderSectionText(value)}</div>
+      <div className="section-copy">{renderSectionList(value)}</div>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Tools: icons only, one row, new row only after TOOLS_PER_ROW items   */
+/* Tools: icons only, up to TOOLS_PER_ROW per row                       */
 /* ------------------------------------------------------------------ */
 
 function ToolIcon({ tool }) {
@@ -274,10 +358,14 @@ export default function ProjectDetails({ projectData }) {
   const [showInstruction, setShowInstruction] = useState(true);
   const [isPortrait, setIsPortrait] = useState(false);
 
-  // One canvas image shared by every slide of the project.
-  const canvasImage = projectData?.meta?.background
-    ? `url("${projectData.meta.background}")`
-    : DEFAULT_CANVAS;
+  // Per-project background from meta.background (image, gif or video).
+  const backgroundSrc = projectData?.meta?.background || "";
+
+  // Read-only follower of the existing scroll container. It does not add
+  // listeners to it or change how it scrolls; it only lets the background
+  // layer move in step with it.
+  const { scrollX } = useScroll({ container: scrollRef });
+  const canvasX = useTransform(scrollX, (value) => -value);
 
   // Check device orientation
   useEffect(() => {
@@ -381,6 +469,27 @@ export default function ProjectDetails({ projectData }) {
         backgroundColor: "#f9f9f9",
       }}
     >
+      {/* Continuous background canvas: one layer as wide as all slides */}
+      <div className="canvas-clip" aria-hidden="true">
+        <motion.div
+          className="canvas-layer"
+          style={{ x: canvasX, width: `${content.length * 100}vw` }}
+        >
+          {backgroundSrc ? (
+            isVideoSrc(backgroundSrc) ? (
+              <video src={backgroundSrc} muted loop autoPlay playsInline />
+            ) : (
+              <img src={backgroundSrc} alt="" />
+            )
+          ) : (
+            <div
+              className="canvas-fallback"
+              style={{ backgroundImage: DEFAULT_CANVAS }}
+            />
+          )}
+        </motion.div>
+      </div>
+
       {/* Portrait mode warning */}
       {isPortrait && (
         <div className="portrait-warning">
@@ -489,12 +598,14 @@ export default function ProjectDetails({ projectData }) {
         {content.map((section, i) => {
           const isLogofolio = slug === "logofolio";
           const hasImages = isLogofolio && section.images;
-          const hasSingleImage = !isLogofolio && section.image;
+          const mediaSrc = !isLogofolio ? section.video || section.image : "";
           const isFirstSlide = i === 0 && !isLogofolio;
 
           const parsed = isFirstSlide
             ? splitDescription(section.description)
-            : { intro: section.description, role: [], tools: [] };
+            : { intro: section.description, role: "", tools: [] };
+
+          const roleLines = parsed.role ? wrapLines(parsed.role) : [];
 
           return (
             <section
@@ -504,13 +615,7 @@ export default function ProjectDetails({ projectData }) {
                 height: "100vh",
                 scrollSnapAlign: "start",
                 position: "relative",
-                /* Continuous canvas: every slide shows its own vertical
-                   slice of one image that is content.length screens wide. */
-                backgroundColor: "#f9f9f9",
-                backgroundImage: canvasImage,
-                backgroundRepeat: "no-repeat",
-                backgroundSize: `${content.length * 100}vw 100vh`,
-                backgroundPosition: `${-i * 100}vw 0`,
+                background: "transparent",
                 display: "flex",
                 flexDirection: "row",
                 justifyContent: "space-between",
@@ -521,9 +626,15 @@ export default function ProjectDetails({ projectData }) {
                 gap: "2rem",
               }}
             >
-              {/* Curved dark panel behind the first slide's image */}
+              {/* First slide: the project's image or video fills the curve */}
               {isFirstSlide && (
-                <div className="first-slide-curve" aria-hidden="true" />
+                <div
+                  className={`first-slide-media ${
+                    mediaSrc ? "" : "first-slide-media-empty"
+                  }`}
+                >
+                  <MediaFile src={mediaSrc} alt={section.title} />
+                </div>
               )}
 
               {/* Text Content */}
@@ -570,10 +681,10 @@ export default function ProjectDetails({ projectData }) {
 
                 {/* My Role and Tools sit together at the bottom */}
                 {isFirstSlide &&
-                  (parsed.role.length > 0 || parsed.tools.length > 0) && (
+                  (roleLines.length > 0 || parsed.tools.length > 0) && (
                     <div className="project-meta-row">
-                      {parsed.role.length > 0 && (
-                        <div className="project-meta-block">
+                      {roleLines.length > 0 && (
+                        <div className="project-meta-block project-role-block">
                           <h3
                             className="brief-subtitle"
                             style={{ color: ORANGE }}
@@ -581,15 +692,17 @@ export default function ProjectDetails({ projectData }) {
                             My Role
                           </h3>
                           <div className="section-copy">
-                            <p className="section-plain-text">
-                              {parsed.role.join(", ")}
-                            </p>
+                            {roleLines.map((line, index) => (
+                              <span className="role-line" key={index}>
+                                {line}
+                              </span>
+                            ))}
                           </div>
                         </div>
                       )}
 
                       {parsed.tools.length > 0 && (
-                        <div className="project-meta-block">
+                        <div className="project-meta-block project-tools-block">
                           <h3
                             className="brief-subtitle"
                             style={{ color: ORANGE }}
@@ -603,25 +716,10 @@ export default function ProjectDetails({ projectData }) {
                   )}
               </div>
 
-              {/* Media Content */}
-              {section.video ? (
-                <div
-                  className={`project-media-column ${
-                    isFirstSlide ? "project-media-column-first" : ""
-                  }`}
-                >
-                  <video controls muted loop autoPlay playsInline>
-                    <source src={section.video} type="video/mp4" />
-                    Your browser does not support the video tag.
-                  </video>
-                </div>
-              ) : hasSingleImage ? (
-                <div
-                  className={`project-media-column ${
-                    isFirstSlide ? "project-media-column-first" : ""
-                  }`}
-                >
-                  <img src={section.image} alt={section.title} />
+              {/* Media Content (slides after the first) */}
+              {!isFirstSlide && mediaSrc ? (
+                <div className="project-media-column">
+                  <MediaFile src={mediaSrc} alt={section.title} controls />
                 </div>
               ) : hasImages ? (
                 <>
@@ -657,6 +755,35 @@ export default function ProjectDetails({ projectData }) {
         No scroll or snap rules live in this block.
       */}
       <style jsx global>{`
+        /* ---------- Background canvas ---------- */
+        .canvas-clip {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
+          overflow: hidden;
+          z-index: 0;
+          pointer-events: none;
+        }
+
+        .canvas-layer {
+          position: absolute;
+          top: 0;
+          left: 0;
+          height: 100%;
+          will-change: transform;
+        }
+
+        .canvas-layer img,
+        .canvas-layer video,
+        .canvas-fallback {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
         /* ---------- Columns ---------- */
         .project-text-column,
         .project-media-column,
@@ -675,7 +802,6 @@ export default function ProjectDetails({ projectData }) {
           flex-shrink: 0;
         }
 
-        /* First slide: text sits fully left of the curve, image on the panel */
         .project-text-column-first {
           width: 37%;
           min-width: 260px;
@@ -695,12 +821,6 @@ export default function ProjectDetails({ projectData }) {
           flex-shrink: 1;
         }
 
-        .project-media-column-first {
-          width: 50%;
-          height: 78vh;
-          padding: 0;
-        }
-
         .project-media-column img,
         .project-media-column video,
         .logofolio-media-column img {
@@ -711,15 +831,6 @@ export default function ProjectDetails({ projectData }) {
           border-radius: 12px;
           box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
           background: #fff;
-        }
-
-        /* First slide image blends into the dark curved panel */
-        .project-media-column-first img,
-        .project-media-column-first video {
-          max-height: 72vh;
-          border-radius: 0;
-          box-shadow: none;
-          background: transparent;
         }
 
         .project-media-column video {
@@ -736,17 +847,36 @@ export default function ProjectDetails({ projectData }) {
           flex-shrink: 1;
         }
 
-        /* ---------- Curved panel (first slide only) ---------- */
-        .first-slide-curve {
+        /* ---------- First slide: media fills the curved area ---------- */
+        .first-slide-media {
           position: absolute;
           top: 0;
           right: 0;
           bottom: 0;
           width: 56vw;
           z-index: 0;
+          overflow: hidden;
           pointer-events: none;
           border-top-left-radius: 38% 55%;
           border-bottom-left-radius: 50% 45%;
+          background: #141414;
+        }
+
+        .first-slide-media img,
+        .first-slide-media video {
+          display: block !important;
+          width: 100% !important;
+          height: 100% !important;
+          max-width: none !important;
+          max-height: none !important;
+          object-fit: cover !important;
+          border-radius: 0 !important;
+          box-shadow: none !important;
+          background: transparent !important;
+        }
+
+        /* Shown only when the first slide has no image or video yet */
+        .first-slide-media-empty {
           background: radial-gradient(
               circle at 94% 6%,
               rgba(232, 72, 52, 0.95),
@@ -816,6 +946,25 @@ export default function ProjectDetails({ projectData }) {
           text-indent: 0;
         }
 
+        /* Bullets: each item keeps its bullet and sits on its own line */
+        .project-details-shell .section-list {
+          margin: 0 !important;
+          padding: 0 0 0 1rem !important;
+          list-style: disc !important;
+        }
+
+        .project-details-shell .section-list li {
+          display: list-item !important;
+          margin: 0 0 0.2rem !important;
+          padding: 0 0 0 0.1rem !important;
+          font-size: inherit !important;
+          line-height: inherit !important;
+        }
+
+        .project-details-shell .section-list li::marker {
+          color: ${ORANGE};
+        }
+
         /* ---------- Goals / Challenges / Solutions ---------- */
         .gcs-group {
           display: flex;
@@ -849,8 +998,9 @@ export default function ProjectDetails({ projectData }) {
         .project-meta-row {
           margin-top: auto;
           display: flex;
-          align-items: stretch;
-          gap: 1.1rem;
+          flex-wrap: wrap;
+          align-items: flex-start;
+          gap: 0.6rem 1.1rem;
           padding-top: 0.8rem;
         }
 
@@ -861,12 +1011,24 @@ export default function ProjectDetails({ projectData }) {
           gap: 0.4rem;
         }
 
+        /* Each block takes only the space it needs */
+        .project-role-block,
+        .project-tools-block {
+          flex: 0 0 auto;
+        }
+
         .project-meta-block + .project-meta-block {
           border-left: 1px solid rgba(41, 40, 36, 0.35);
           padding-left: 1.1rem;
         }
 
-        /* Tools: icons only, one row, new row only after 6 */
+        /* Role: never more than 24 characters per line */
+        .role-line {
+          display: block;
+          white-space: nowrap;
+        }
+
+        /* Tools: icons only, up to 6 per row */
         .tool-icon-list {
           display: flex;
           flex-direction: column;
@@ -1038,16 +1200,12 @@ export default function ProjectDetails({ projectData }) {
             min-width: 220px;
           }
 
-          .project-media-column-first {
-            width: 48%;
-          }
-
-          .first-slide-curve {
+          .first-slide-media {
             width: 58vw;
           }
 
           .project-meta-row {
-            gap: 0.8rem;
+            gap: 0.6rem 0.8rem;
           }
 
           .project-meta-block + .project-meta-block {
@@ -1063,15 +1221,6 @@ export default function ProjectDetails({ projectData }) {
 
           .project-text-column-first {
             height: 78vh;
-          }
-
-          .project-media-column-first {
-            height: 72vh;
-          }
-
-          .project-media-column-first img,
-          .project-media-column-first video {
-            max-height: 64vh;
           }
 
           .gcs-group {
