@@ -85,10 +85,20 @@
         {
           "image": "",
           "title": "Overview & Product Brief",
-          "description": "Nexa Suite began with a practical business problem: AVX Studios was managing clients, projects, content, and internal operations across disconnected tools. I led the product from concept through UX/UI design and independent full-stack development, shaping that need into a connected operations platform. The product brings together CRM, project workflows, content planning, Alora CMS, and client collaboration in one modular environment.\n\nCore challenge: connect several distinct business functions without creating a complicated or fragmented experience.\n\nSolution: a shared platform with dedicated applications, consistent interface patterns, and role-aware workflows.\n\nMY ROLE\n• Founder, Product Designer & Developer\n\nTOOLS\n• Next.js\n• React\n• TypeScript\n• Tailwind CSS\n• Supabase",
+          "description": "Nexa Suite began with a practical business problem: AVX Studios was managing clients, projects, content, and internal operations across disconnected tools. I led the product from concept through UX/UI design and independent full-stack development, shaping that need into a connected operations platform. The product brings together CRM, project workflows, content planning, Alora CMS, and client collaboration in one modular environment.\n\nCore challenge: connect several distinct business functions without creating a complicated or fragmented experience.\n\nSolution: a shared platform with dedicated applications, consistent interface patterns, and role-aware workflows.",
           "goals": "• Centralize client relationships, projects, content, and business workflows.\n• Create connected applications for core agency operations.\n• Make complex workflows understandable through clear navigation and task-focused interfaces.\n• Establish reusable interface patterns across the platform.\n• Build and deploy a working product based on the operational needs that inspired it.",
           "challenges": "• Translating real agency processes into a coherent product structure.\n• Connecting multiple modules while allowing each to serve a distinct purpose.\n• Defining navigation and access for different internal roles and clients.\n• Balancing product experience, system architecture, and hands-on implementation as a solo builder.",
-          "solutions": "• Structured Nexa as a modular business operations platform.\n• Designed dedicated workflows for CRM, project work, content planning, Alora CMS, and client collaboration.\n• Established shared navigation and reusable interface conventions.\n• Independently designed and developed the platform using Next.js, React, TypeScript, Tailwind CSS, and Supabase."
+          "solutions": "• Structured Nexa as a modular business operations platform.\n• Designed dedicated workflows for CRM, project work, content planning, Alora CMS, and client collaboration.\n• Established shared navigation and reusable interface conventions.\n• Independently designed and developed the platform using Next.js, React, TypeScript, Tailwind CSS, and Supabase.",
+          "role": [
+            "Founder, Product Designer & Developer"
+          ],
+          "tools": [
+            "Next.js",
+            "React",
+            "TypeScript",
+            "Tailwind CSS",
+            "Supabase"
+          ]
         },
         {
           "image": "/images/Nexa-Problem-Discovery.png",
@@ -169,10 +179,22 @@
         {
           "image": "/images/CCS.png",
           "title": "Overview & Brand Brief",
-          "description": "Consolidated Construction Solutions is a Houston-based, family-run firm providing architectural and construction services across residential and commercial markets. The business needed an identity and digital presence that could communicate professionalism without losing the trust and personal values behind the company.\n\nChallenge: create one credible brand presence for audiences ranging from homeowners to commercial clients.\n\nSolution: a structured identity system and responsive website, supported by practical brand applications for digital, print, and job-site use.\n\nMY ROLE\n• Brand Designer & Digital Designer\n\nTOOLS\n• Next.js\n• TinaCMS\n• React\n• Adobe Illustrator\n• Adobe Photoshop\n• Adobe InDesign\n• Figma",
+          "description": "Consolidated Construction Solutions is a Houston-based, family-run firm providing architectural and construction services across residential and commercial markets. The business needed an identity and digital presence that could communicate professionalism without losing the trust and personal values behind the company.\n\nChallenge: create one credible brand presence for audiences ranging from homeowners to commercial clients.\n\nSolution: a structured identity system and responsive website, supported by practical brand applications for digital, print, and job-site use.",
           "goals": "• Build a professional identity that communicates trust, craftsmanship, and reliability.\n• Create a website that explains services and supports customer inquiries.\n• Develop branded materials for office, digital, and job-site applications.",
           "challenges": "• Balance a polished business presence with the company's family-run character.\n• Speak to residential and commercial audiences without diluting the brand.\n• Create a cohesive identity that works across very different physical and digital touchpoints.",
-          "solutions": "• Developed a refined identity and visual direction rooted in structure and reliability.\n• Designed a responsive website experience with service information and project presentation.\n• Extended the identity across stationery, apparel, magnets, banners, and other brand applications."
+          "solutions": "• Developed a refined identity and visual direction rooted in structure and reliability.\n• Designed a responsive website experience with service information and project presentation.\n• Extended the identity across stationery, apparel, magnets, banners, and other brand applications.",
+          "role": [
+            "Brand Designer & Digital Designer"
+          ],
+          "tools": [
+            "Next.js",
+            "TinaCMS",
+            "React",
+            "Adobe Illustrator",
+            "Adobe Photoshop",
+            "Adobe InDesign",
+            "Figma"
+          ]
         },
         {
           "image": "",
@@ -233,11 +255,20 @@
         {
           "image": "",
           "title": "Overview & Brand Brief",
-          "description": "issentials began as a beauty business focused on hair services. I partnered with the owner from the early stages, developing the corporate identity, art direction, and marketing materials used to introduce and promote the business. As the owner expanded into lash services and professional education, the creative direction supported the brand's evolving offers, including courses on wig-making and starting a beauty business.\n\nChallenge: establish a consistent brand presence that could stretch across services, promotions, and education.\n\nSolution: build a flexible visual foundation and apply it consistently as the business evolved.\n\nMY ROLE\n• Brand Designer, Creative Strategist & Art Director\n\nTOOLS\n• Adobe Photoshop\n• Adobe InDesign\n• Adobe Illustrator\n• Adobe After Effects",
+          "description": "issentials began as a beauty business focused on hair services. I partnered with the owner from the early stages, developing the corporate identity, art direction, and marketing materials used to introduce and promote the business. As the owner expanded into lash services and professional education, the creative direction supported the brand's evolving offers, including courses on wig-making and starting a beauty business.\n\nChallenge: establish a consistent brand presence that could stretch across services, promotions, and education.\n\nSolution: build a flexible visual foundation and apply it consistently as the business evolved.",
           "goals": "• Establish a recognizable identity and cohesive visual direction.\n• Create marketing materials that communicate services clearly and professionally.\n• Build a flexible brand foundation that can support new services and educational offers.",
           "challenges": "• Establish consistency during the business's early development.\n• Represent hair, lashes, and education under one recognizable brand.\n• Adapt creative materials as the business introduced new offers and audiences.",
           "solutions": "• Developed the corporate identity and foundational visual language.\n• Established art direction for promotional and brand communications.\n• Created adaptable marketing assets supporting services, campaigns, and education.\n• Maintained a consistent visual approach as the business expanded.",
-          "video": ""
+          "video": "",
+          "role": [
+            "Brand Designer, Creative Strategist & Art Director"
+          ],
+          "tools": [
+            "Adobe Photoshop",
+            "Adobe InDesign",
+            "Adobe Illustrator",
+            "Adobe After Effects"
+          ]
         },
         {
           "image": "",
@@ -292,10 +323,20 @@
         {
           "image": "/images/Ana-Rose-residential.png",
           "title": "Overview & Brand Brief",
-          "description": "Ana Rose is a Dallas-based cleaning service founded by a solo entrepreneur who wanted to grow beyond word-of-mouth referrals. The business needed a more professional identity and a digital presence that could support residential work while opening the door to larger projects and commercial clients.\n\nChallenge: create a professional, approachable brand and make it easier for prospective customers to understand the services and take the next step.\n\nSolution: a cohesive visual identity and website structure designed around clear service information and a streamlined inquiry/booking experience.\n\nMY ROLE\n• Brand Designer & Digital Experience Designer\n\nTOOLS\n• Adobe Illustrator\n• Adobe Photoshop\n• Framer\n• JavaScript\n• Figma",
+          "description": "Ana Rose is a Dallas-based cleaning service founded by a solo entrepreneur who wanted to grow beyond word-of-mouth referrals. The business needed a more professional identity and a digital presence that could support residential work while opening the door to larger projects and commercial clients.\n\nChallenge: create a professional, approachable brand and make it easier for prospective customers to understand the services and take the next step.\n\nSolution: a cohesive visual identity and website structure designed around clear service information and a streamlined inquiry/booking experience.",
           "goals": "• Refresh the brand to feel professional, trustworthy, and ready to grow.\n• Create a website that clearly presents services and customer next steps.\n• Support the business's move toward larger residential and commercial opportunities.",
           "challenges": "• Build a recognizable identity and digital presence from the ground up.\n• Present residential and commercial services within one clear experience.\n• Reduce friction in how prospective customers explore service options and make contact.",
-          "solutions": "• Designed a clean, modern visual identity.\n• Created a responsive website with service information and booking-oriented pathways.\n• Developed messaging and layouts that balance residential warmth with commercial credibility."
+          "solutions": "• Designed a clean, modern visual identity.\n• Created a responsive website with service information and booking-oriented pathways.\n• Developed messaging and layouts that balance residential warmth with commercial credibility.",
+          "role": [
+            "Brand Designer & Digital Experience Designer"
+          ],
+          "tools": [
+            "Adobe Illustrator",
+            "Adobe Photoshop",
+            "Framer",
+            "JavaScript",
+            "Figma"
+          ]
         },
         {
           "image": "",
@@ -340,10 +381,19 @@
         {
           "image": "/images/perfectly-different.png",
           "title": "Overview & Product Brief",
-          "description": "Perfectly Different is a dating app concept created to explore a more inclusive approach to connection for people with disabilities. What began as a friend's idea developed into a product-design exploration centered on representation, accessibility, trust, and meaningful interaction.\n\nChallenge: consider how a dating experience could better account for accessibility and emotional safety without reducing people to a diagnosis or a set of limitations.\n\nSolution: define a product direction centered on inclusive interaction, user control, and a more thoughtful approach to connection.\n\nMY ROLE\n• Product Designer & Brand Strategist\n\nTOOLS\n• Adobe Photoshop\n• Figma\n• Adobe XD\n• Adobe Illustrator",
+          "description": "Perfectly Different is a dating app concept created to explore a more inclusive approach to connection for people with disabilities. What began as a friend's idea developed into a product-design exploration centered on representation, accessibility, trust, and meaningful interaction.\n\nChallenge: consider how a dating experience could better account for accessibility and emotional safety without reducing people to a diagnosis or a set of limitations.\n\nSolution: define a product direction centered on inclusive interaction, user control, and a more thoughtful approach to connection.",
           "goals": "• Explore a dating experience that treats accessibility and inclusion as core product considerations.\n• Create a concept that supports safety, comfort, and authentic connection.\n• Consider a sponsorship-supported business model rather than relying on user fees.",
           "challenges": "• Address an audience often overlooked or misrepresented by mainstream dating platforms.\n• Balance accessibility, usability, privacy, and emotional sensitivity.\n• Avoid relying on superficial interaction patterns that could undermine the product's purpose.",
-          "solutions": "• Defined product and business considerations around inclusive connection.\n• Developed research and persona artifacts to explore user needs.\n• Mapped experience considerations and translated the concept into UI prototypes."
+          "solutions": "• Defined product and business considerations around inclusive connection.\n• Developed research and persona artifacts to explore user needs.\n• Mapped experience considerations and translated the concept into UI prototypes.",
+          "role": [
+            "Product Designer & Brand Strategist"
+          ],
+          "tools": [
+            "Adobe Photoshop",
+            "Figma",
+            "Adobe XD",
+            "Adobe Illustrator"
+          ]
         },
         {
           "image": "",
@@ -433,10 +483,18 @@
         {
           "image": "/images/Queendom-Farms-Home.jpg",
           "title": "Overview & Brand Brief",
-          "description": "Queendom Farms is a Georgia-based urban flower and fruit farm founded by two women with a shared interest in agriculture. The brand needed an identity that could communicate the founders' confidence and purpose while establishing a recognizable presence in an industry traditionally dominated by men.\n\nChallenge: balance strength and authority with the natural character of an agricultural business, without leaning on predictable gender stereotypes.\n\nSolution: a confident, earthy identity that connects cultivation, character, and the founders' point of view.\n\nMY ROLE\n• Brand Designer & Art Director\n\nTOOLS\n• Adobe Photoshop\n• Adobe Illustrator\n• Adobe InDesign",
+          "description": "Queendom Farms is a Georgia-based urban flower and fruit farm founded by two women with a shared interest in agriculture. The brand needed an identity that could communicate the founders' confidence and purpose while establishing a recognizable presence in an industry traditionally dominated by men.\n\nChallenge: balance strength and authority with the natural character of an agricultural business, without leaning on predictable gender stereotypes.\n\nSolution: a confident, earthy identity that connects cultivation, character, and the founders' point of view.",
           "goals": "• Establish an authentic identity rooted in agriculture and the founders' vision.\n• Differentiate the brand while respecting the realities of its industry.\n• Create a visual system that balances strength, natural beauty, and versatility.",
           "challenges": "• Build recognition for a growing business in a competitive category.\n• Balance a confident, feminine point of view with credibility in agriculture.\n• Create a cohesive system that can extend across product, print, signage, and digital touchpoints.",
-          "solutions": "• Developed an earthy, confident visual direction informed by the brand's agricultural context.\n• Created a logo and supporting identity elements designed for flexible use.\n• Extended the visual system into color, typography, variations, and brand applications."
+          "solutions": "• Developed an earthy, confident visual direction informed by the brand's agricultural context.\n• Created a logo and supporting identity elements designed for flexible use.\n• Extended the visual system into color, typography, variations, and brand applications.",
+          "role": [
+            "Brand Designer & Art Director"
+          ],
+          "tools": [
+            "Adobe Photoshop",
+            "Adobe Illustrator",
+            "Adobe InDesign"
+          ]
         },
         {
           "image": "",
@@ -521,11 +579,20 @@
         {
           "image": "/images/EpicFuture.png",
           "title": "Overview & Brand Brief",
-          "description": "Epic Future was envisioned as an entertainment brand with a life beyond the stage, extending into apparel, culture, and city-based creative expression. Founded by a Haitian-born creative, the brand needed to feel contemporary and broad in reach while staying connected to its cultural roots.\n\nChallenge: bring streetwear, elevated lifestyle, and cultural identity together in one flexible system without relying on clichés.\n\nSolution: a dual identity system built around the Epic Future wordmark and EFE submark, with city landmark-inspired treatments and a Haitian color reference.\n\nMY ROLE\n• Brand Designer & Art Director\n\nTOOLS\n• Adobe Photoshop\n• Adobe InDesign\n• Adobe Illustrator\n• Adobe After Effects",
+          "description": "Epic Future was envisioned as an entertainment brand with a life beyond the stage, extending into apparel, culture, and city-based creative expression. Founded by a Haitian-born creative, the brand needed to feel contemporary and broad in reach while staying connected to its cultural roots.\n\nChallenge: bring streetwear, elevated lifestyle, and cultural identity together in one flexible system without relying on clichés.\n\nSolution: a dual identity system built around the Epic Future wordmark and EFE submark, with city landmark-inspired treatments and a Haitian color reference.",
           "goals": "• Create an identity that can extend across entertainment, apparel, jewelry, and media.\n• Develop a recognizable EFE submark for lifestyle applications.\n• Reference Haitian heritage through a considered use of color and visual storytelling.",
           "challenges": "• Balance streetwear energy with a more elevated brand presentation.\n• Reflect cultural heritage without reducing it to familiar visual shorthand.\n• Create city-specific expressions that remain part of one recognizable identity.",
           "solutions": "• Developed a dual logo system featuring Epic Future and EFE.\n• Used a modernized Haitian color reference to connect the identity to the founder's heritage.\n• Created landmark-inspired city treatments within a consistent visual framework.\n• Applied the system to apparel and lifestyle mockups.",
-          "video": ""
+          "video": "",
+          "role": [
+            "Brand Designer & Art Director"
+          ],
+          "tools": [
+            "Adobe Photoshop",
+            "Adobe InDesign",
+            "Adobe Illustrator",
+            "Adobe After Effects"
+          ]
         },
         {
           "image": "",
