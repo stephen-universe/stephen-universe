@@ -1,9 +1,164 @@
 {
   "projects": {
+    "nexasuite": {
+      "meta": {
+        "title": "Nexa Suite",
+        "description": "I run AVX Studios as a one-person agency, so I designed and built Nexa Suite to automate the work: a CRM, content planner, client portal, and a CMS that people who do not code can use.",
+        "speed": 0.3,
+        "url": "/project/nexasuite"
+      },
+      "project": [
+        {
+          "image": "",
+          "title": "Brief",
+          "description": "AVX Studios is a one-person agency. I wear a different hat for every client, and manual work capped how many clients I could take on at once. I designed and built Nexa Suite to automate that work.\n\nRole: product strategy, UX/UI design, and full-stack development.\nScope: five connected apps, 13 user roles, one design system.\nStatus: working product, not yet tested with outside users.",
+          "goals": "•\tAutomate repeat tasks so projects finish faster.\n•\tShorten turnaround so I can run more clients at the same time.\n•\tLet clients update their own site content without touching code.",
+          "challenges": "•\tOne person covers strategy, design, development, and outreach, so the tool had to fit every hat.\n•\tClients, projects, and content lived in separate tools.\n•\tClients who do not code still need to edit their own pages.",
+          "solutions": "•\tOne suite of connected apps: CRM, Content Planner, Alora CMS, Client Portal, and Time Tracker.\n•\tRole-based access for 13 roles, from admin to client.\n•\tAlora, a CMS interface that makes editing code easier for me and lets non-coders update their own content."
+        },
+        {
+          "image": "/images/Nexa-Problem-Discovery.png",
+          "title": "The Problem",
+          "description": "I was the bottleneck.\n\n--\n\nEvery client meant switching hats and switching tools. Manual steps slowed each project and limited how many clients I could handle at once. I treated that as a product problem, not a time-management problem. [ADD: one concrete example, such as a task that used to take X and now takes Y. Only if it is true.]"
+        },
+        {
+          "image": "/images/Nexa-Information-Architecture.png",
+          "title": "Roles and Structure",
+          "description": "Thirteen roles share one platform, and each sees only what it needs.\n\n--\n\nThe structure has three admin levels, two manager levels, two designer levels, three outreach levels, plus editor, client, and webmaster. I split the product into separate apps, so a client in the portal never sees internal CRM data, and a designer is not buried in admin settings."
+        },
+        {
+          "image": "/images/Nexa-Product-Decisions.png",
+          "title": "Key Decisions",
+          "description": "Three decisions shaped the product.\n\n--\n\n1. One suite of separate apps instead of one large app, so each business function keeps its own workflow while sharing a platform.\n2. Role-based access, so internal teams and clients each get what fits their responsibilities.\n3. A shared design system, so the apps feel like one product.\n\n[ADD: the trade-off you accepted for each. For example, what separate apps made harder.]"
+        },
+        {
+          "image": "/images/Nexa-Alora-CMS.png",
+          "title": "Alora CMS",
+          "description": "A CMS built for people who do not code.\n\n--\n\nEditing website content usually means touching code or calling the developer. Alora gives clients a simple interface to update the text and content on their own pages. For me, it also makes editing the underlying code easier."
+        },
+        {
+          "image": "/images/Nexa-CRM.png",
+          "title": "The Product",
+          "description": "CRM, Content Planner, Client Portal, and Time Tracker, working from the same data.\n\n--\n\nThe CRM holds client records. The Content Planner organizes publishing. The Client Portal gives clients a place to see their work and shared files. Time Tracker records the hours behind each project."
+        },
+        {
+          "image": "/images/Nexa-Technical-Requirements.png",
+          "title": "Under the Hood",
+          "description": "Built with Next.js, React, TypeScript, Tailwind CSS, and Supabase.\n\n--\n\nThe product needed authentication, structured data, role-based access, and modular apps. Supabase handles authentication, the database, and file storage. I designed and built every layer myself."
+        },
+        {
+          "image": "/images/Nexa-Production.png",
+          "title": "Try It",
+          "description": "The product is live. You can open it and look around.\n\n--\n\nI built it for my own agency, and it is early stage. Next step: usability testing with people outside AVX.",
+          "link": "https://nexa-suite.vercel.app"
+        }
+      ]
+    },
+
+    "consolidatedconstructionsolutions": {
+      "meta": {
+        "title": "Consolidated Construction",
+        "description": "A brand identity and a working website for a family-run Houston construction firm, from logo and stationery to apparel, scheduling, and quote requests.",
+        "speed": 0.8,
+        "url": "/project/consolidatedconstructionsolutions"
+      },
+      "project": [
+        {
+          "image": "/images/CCS.png",
+          "title": "Brief",
+          "description": "Consolidated Construction Solutions is a family-run Houston firm serving homeowners and commercial clients. They needed an identity and a website that looked as professional as their work. I led the project end to end, from first sketch to a live site.\n\nRole: brand identity, website design and development.\nConstraint: a limited timeline and budget.",
+          "goals": "•\tA clear, trustworthy brand for residential and commercial clients.\n•\tA website with scheduling, quote requests, and a project showcase.\n•\tBranded materials for job sites, social media, and the office.",
+          "challenges": "•\tProfessional tone, but still a family business.\n•\tOne identity for both homeowners and commercial developers.\n•\tA full brand system on a limited timeline and budget.",
+          "solutions": "•\tChose a warm, business-class palette and sturdy type to signal trust and craft.\n•\tBuilt a responsive site around quotes, scheduling, and past projects.\n•\tExtended one system into stationery, apparel, magnets, and social templates."
+        },
+        {
+          "image": "/images/CCS-sketch.png",
+          "title": "Sketches",
+          "description": "I started from the client's own references.\n\n--\n\nThe client supplied reference elements. I explored framing beams, blueprint geometry, and monogram ideas by hand until a few felt solid and easy to recognize."
+        },
+        {
+          "image": "/images/CCS-prototypes.png",
+          "title": "Prototypes",
+          "description": "I tested before I chose.\n\n--\n\nEach digital version was checked at small sizes, for contrast in the field, and in the layouts a construction company really uses, like signage and job-site documents. The final mark had to work there, not just on a screen."
+        },
+        {
+          "image": "/images/CCS-Logo.png",
+          "title": "The Logo",
+          "description": "A primary mark and alternate formats for print, signage, apparel, and screen.\n\n--\n\nI chose a mark that balances polish with an industrial edge, and it holds up at small sizes."
+        },
+        {
+          "image": "/images/CCS-Identity_.png",
+          "title": "Color and Type",
+          "description": "Canary yellow for attention, chestnut brown for trust, steel gray for stability.\n\n--\n\nA utilitarian typeface completes the system. Each color has a job, so the brand is easy to apply consistently."
+        },
+        {
+          "image": "/images/CCS-kit.png",
+          "title": "Stationery Kit",
+          "description": "Letterhead, business cards, and job-site documents.\n\n--\n\nThe documents carry the same structure as the rest of the brand and are designed for recycled paper stock."
+        },
+        {
+          "image": "/images/CCS-Mocks.png",
+          "title": "Brand in Use",
+          "description": "The logo on work shirts, company gear, and banners.\n\n--\n\nCrew uniforms and banners are where the brand is seen first, so I checked the identity there."
+        },
+        {
+          "image": "/images/CCS-website.png",
+          "title": "Website",
+          "description": "A live website with scheduling, quote requests, and a project showcase.\n\n--\n\nVisitors can see past work, ask for a quote, and book time online.",
+          "link": "https://cnsldconstruction.com"
+        }
+      ]
+    },
+
+    "issentials": {
+      "meta": {
+        "title": "Issentials",
+        "description": "Brand identity, art direction, and marketing design for a hair and lash business as it grew into new services and beauty education.",
+        "speed": 0.8,
+        "url": "/project/issentials"
+      },
+      "project": [
+        {
+          "image": "",
+          "title": "Brief",
+          "description": "Issentials started as a hair business. I worked with the owner from the beginning on the identity, art direction, and marketing materials. As she added lash services and courses on making wigs and starting a beauty business, the creative grew with her.\n\nRole: brand identity, art direction, marketing design.",
+          "goals": "•\tA recognizable identity for a new beauty brand.\n•\tAn art direction that fits the services.\n•\tMarketing materials and promotional graphics.\n•\tA visual base that could carry new offerings.",
+          "challenges": "•\tBuilding a consistent brand early on.\n•\tOne identity that could cover several services.\n•\tStaying consistent across many promotional formats.\n•\tAdapting as the business moved beyond hair.",
+          "solutions": "•\tDeveloped the identity and visual foundation.\n•\tSet the art direction, style, and presentation.\n•\tDesigned marketing materials and promotions.\n•\tKept the look consistent as lashes and education were added.",
+          "video": ""
+        },
+        {
+          "image": "/images/Issentials-Brand-Identity.png",
+          "title": "Brand Identity",
+          "description": "The visual identity for a hair and lash business.\n\n--\n\nThe identity gave the brand one recognizable look across promotions, business materials, and customer communication."
+        },
+        {
+          "image": "/images/Issentials-Art-Direction.png",
+          "title": "Art Direction",
+          "description": "The look and feel of the brand's imagery and content.\n\n--\n\nI set composition, imagery, type, and layout so every piece feels polished and belongs to the beauty industry."
+        },
+        {
+          "image": "/images/Issentials-Marketing-Materials.png",
+          "title": "Marketing Materials",
+          "description": "Promotional graphics and campaign creative.\n\n--\n\nEach piece communicates a service or offer and stays consistent with the rest of the brand."
+        },
+        {
+          "image": "/images/Issentials-Service-Expansion.png",
+          "title": "Growing the Brand",
+          "description": "From hair to lashes to education.\n\n--\n\nThe owner expanded the business on her own. I built the identity and materials to stretch with each new offering."
+        },
+        {
+          "image": "/images/Issentials-Education.png",
+          "title": "Beauty Education",
+          "description": "Creative for courses on making wigs and building a beauty business.\n\n--\n\nThe courses became another part of the brand, so the materials present teaching and services under one identity."
+        }
+      ]
+    },
+
     "logofolio": {
       "meta": {
         "title": "Logofolio",
-        "description": "A curated collection of timeless logos and brand marks, showcasing my talent for crafting distinctive visual identities that resonate across a wide array of industries, delivering clarity and character through design.",
+        "description": "Eight logos for eight different businesses, from photography to restaurants to pet care.",
         "speed": 0.5,
         "url": "/project/logofolio"
       },
@@ -14,7 +169,7 @@
             "black": "/images/logofolio/visionz-color.png"
           },
           "title": "Visionz & Vibez",
-          "description": "A modern photography brand capturing authentic moments with style and soul—tailored for events, portraits, and creative storytelling."
+          "description": "A photography brand for events, portraits, and creative storytelling."
         },
         {
           "images": {
@@ -22,7 +177,7 @@
             "black": "/images/logofolio/eg-color.png"
           },
           "title": "Ebony Gonsalves",
-          "description": "A personal beauty brand offering professional makeup services with a signature touch of glam, precision, and confidence."
+          "description": "A personal brand for a professional makeup artist, built around glam, precision, and confidence."
         },
         {
           "images": {
@@ -30,7 +185,7 @@
             "black": "/images/logofolio/islaybox-color.png"
           },
           "title": "iSlay",
-          "description": "A beauty brand empowering self-expression through premium wigs, lashes, and hair products—where every look slays."
+          "description": "A beauty brand selling wigs, lashes, and hair products for people who want to express themselves."
         },
         {
           "images": {
@@ -38,7 +193,7 @@
             "black": "/images/logofolio/seasons-color.png"
           },
           "title": "Seasons",
-          "description": "A culinary brand and restaurant serving upscale dishes infused with rich flavor profiles and creative use of global seasonings."
+          "description": "A restaurant brand serving upscale dishes with bold flavors and global seasonings."
         },
         {
           "images": {
@@ -46,7 +201,7 @@
             "black": "/images/logofolio/waggy-color.png"
           },
           "title": "Waggy Walks ATL",
-          "description": "An Atlanta-based pet care brand offering walking, daycare, and sitting services for four-legged family members—with love and consistency."
+          "description": "An Atlanta pet care brand offering walking, daycare, and sitting."
         },
         {
           "images": {
@@ -54,7 +209,7 @@
             "black": "/images/logofolio/aayd-color.png"
           },
           "title": "All About You Designs",
-          "description": "A print brand that brings your homemade creations to life on custom tees, mugs, and more—designed by you, made by us."
+          "description": "A custom print brand for tees, mugs, and more, made from the customer's own designs."
         },
         {
           "images": {
@@ -62,7 +217,7 @@
             "black": "/images/logofolio/AVX-Studios-black.png"
           },
           "title": "AVX Studios",
-          "description": "A creative agency specializing in branding, audio, and marketing design—helping brands grow through storytelling and sharp visual identity."
+          "description": "My own creative agency, covering branding, audio, and marketing design."
         },
         {
           "images": {
@@ -70,215 +225,15 @@
             "black": "/images/logofolio/PN-black.png"
           },
           "title": "Patricia Nicolas",
-          "description": "A media brand delivering bold commentary and cultural insight on news, trends, and social issues from a sharp, unapologetic perspective."
+          "description": "A media brand for commentary on news, trends, and social issues."
         }
       ]
     },
 
-"nexasuite": {
-  "meta": {
-    "title": "Nexa Suite",
-    "description": "A full-stack business operations platform independently designed and developed to connect CRM, project management, content planning, CMS, and client collaboration through an integrated suite of production-ready applications.",
-    "speed": 0.3,
-    "url": "/project/nexasuite"
-  },
-  "project": [
-    {
-      "image": "",
-      "title": "Brief",
-      "description": "Nexa Suite is an integrated business operations platform independently conceptualized, designed, and developed to address the operational needs of AVX Studios. What began as a need to better organize clients, projects, content, and internal workflows evolved into a connected ecosystem of applications. The completed platform brings together customer relationship management, project workflows, content planning, content management, and client collaboration through dedicated applications designed to work together as one unified business environment.",
-      "goals": "\u2022\tCentralize business operations, client relationships, and creative workflows.\n\u2022\tDevelop interconnected applications for CRM, project management, content planning, CMS, and client collaboration.\n\u2022\tCreate intuitive interfaces that support different user roles and responsibilities.\n\u2022\tEstablish a consistent design system and scalable platform architecture.\n\u2022\tBring the complete suite into production as a functional business operations platform.",
-      "challenges": "\u2022\tTransforming multiple business processes into one connected digital ecosystem.\n\u2022\tOrganizing complex workflows across applications without overwhelming users.\n\u2022\tBalancing the individual needs of each application with a consistent platform experience.\n\u2022\tConnecting user roles, permissions, and application functionality within one environment.\n\u2022\tManaging product design and technical development across the full platform.",
-      "solutions": "\u2022\tConceptualized and developed an integrated business operations platform around real agency needs.\n\u2022\tDesigned and implemented interconnected applications with dedicated workflows and functionality.\n\u2022\tEstablished a unified interface and reusable design components across the suite.\n\u2022\tDeveloped application experiences for CRM, project workflows, content planning, Nexa CMS (Alora), and client collaboration.\n\u2022\tIndependently brought the platform into production, combining product strategy, UX/UI design, and full-stack development."
-},
-{
-  "image": "/images/Nexa-Problem-Discovery.png",
-  "title": "Problem Discovery",
-  "description": "Identifying the operational challenges that led to the development of Nexa Suite.\n\n--\n\nThe concept originated from firsthand experience managing AVX Studios. Client relationships, projects, content, and internal operations required multiple disconnected tools. This created an opportunity to rethink how these activities could be organized through one centralized business operations platform."
-},
-{
-  "image": "/images/Nexa-User-Personas.png",
-  "title": "User Personas",
-  "description": "Defining the different user groups, responsibilities, and access needs supported by Nexa Suite.\n\n--\n\nThe platform accommodates administrators, managers, creative teams, outreach roles, and clients. Each user group interacts with the system differently, making role-based access and task-specific experiences important considerations in the product structure."
-},
-{
-  "image": "/images/Nexa-User-Journey.png",
-  "title": "User Journey",
-  "description": "Mapping how users navigate the platform to complete business activities and manage their day-to-day responsibilities.\n\n--\n\nThe journey considers how users access Nexa, navigate their assigned applications, complete tasks, and move between relevant workflows. The goal is to create a more connected experience across the different functions of the business."
-},
-{
-  "image": "/images/Nexa-Product-Flow.png",
-  "title": "Product Flow",
-  "description": "Visualizing the relationships between user actions, application modules, and the workflows that connect them.\n\n--\n\nThe product flow illustrates how the individual applications fit together within the broader Nexa ecosystem. It provides a view of how users move through the system and how the platform organizes different operational activities."
-},
-{
-  "image": "/images/Nexa-Information-Architecture.png",
-  "title": "Information Architecture",
-  "description": "Organizing the platform's applications, navigation, and information structure into a cohesive product experience.\n\n--\n\nNexa Suite is organized around dedicated applications that serve distinct business functions. The information architecture establishes how those applications are grouped and accessed, helping users navigate a multi-module environment without treating each application as an isolated product."
-},
-{
-  "image": "/images/Nexa-Technical-Requirements.png",
-  "title": "Technical Requirements",
-  "description": "Translating operational needs into functional product requirements and a technical foundation capable of supporting the platform.\n\n--\n\nThe product required authentication, structured data management, role-based access, modular application functionality, and connected business workflows. Nexa Suite was independently architected and developed using Next.js, React, TypeScript, Tailwind CSS, and Supabase."
-},
-{
-  "image": "/images/Nexa-Product-Decisions.png",
-  "title": "Product Decisions",
-  "description": "Key decisions that shaped the structure, functionality, and overall direction of Nexa Suite.\n\n--\n\nThe product was designed around a centralized yet modular approach. Separating business functions into dedicated applications helped establish clearer workflows, while a shared platform structure connected those experiences. Role-based access further supported the different responsibilities of internal teams and clients."
-},
-{
-  "image": "/images/Nexa-Design-System.png",
-  "title": "Interface & Design System",
-  "description": "A showcase of the interface elements, reusable components, and visual patterns established throughout Nexa Suite.\n\n--\n\nShared interface conventions help maintain consistency across the platform while allowing individual applications to support their own workflows. The design system brings together navigation, layouts, typography, controls, and other interface elements used throughout the product."
-},
-{
-  "image": "/images/Nexa-CRM.png",
-  "title": "Customer Relationship Management",
-  "description": "A centralized workspace for organizing client information, managing relationships, and keeping business interactions accessible.\n\n--\n\nThe CRM module brings client records and relationship management into the broader Nexa ecosystem. It provides a dedicated space for organizing business information and supporting the ongoing client lifecycle."
-},
-{
-  "image": "/images/Nexa-Content-Planner.png",
-  "title": "Content Planner",
-  "description": "A content planning workspace designed to organize creative ideas, coordinate publishing activities, and manage content workflows.\n\n--\n\nThe Content Planner gives the team a centralized place to organize content activities and keep creative production moving. Its role within Nexa Suite is to connect planning with the wider project and client workflow."
-},
-{
-  "image": "/images/Nexa-Alora-CMS.png",
-  "title": "Alora CMS",
-  "description": "A dedicated content management application built to organize and manage digital content within the Nexa ecosystem.\n\n--\n\nAlora serves as Nexa Suite's content management system, providing a structured environment for managing website and digital content. Its integration into the platform supports a more connected approach to managing business operations and digital experiences."
-},
-{
-  "image": "/images/Nexa-Client-Portal.png",
-  "title": "Client Portal",
-  "description": "A dedicated client-facing environment designed to give clients access to relevant information, project activity, and shared resources.\n\n--\n\nThe Client Portal extends Nexa Suite beyond internal operations by creating a centralized space for client collaboration. It helps connect the client experience with the workflows and services managed within the platform."
-},
-{
-  "image": "/images/Nexa-Production.png",
-  "title": "Production Showcase",
-  "description": "A look at Nexa Suite in production, showcasing the completed applications and their connected user experiences.\n\n--\n\nFrom internal business management to content operations and client collaboration, Nexa Suite brings multiple operational functions together through a collection of purpose-built applications. The finished platform reflects the full implementation of the original business need.",
-  "link": "https://nexa-suite.vercel.app"
-}
-  ]
-},
-
-        "consolidatedconstructionsolutions": {
-      "meta": {
-        "title": "Consolidated Construction",
-        "description": "A professional corporate brand package and user-friendly website delivered to position this Houston construction firm for growth in residential and commercial markets.",
-        "speed": 0.8,
-        "url": "/project/consolidatedconstructionsolutions"
-      },
-      "project": [
-        {
-          "image": "/images/CCS.png",
-          "title": "Briefs",
-          "description": "Consolidated Construction Solutions is a Houston-based, family-driven firm offering architectural and construction services across both residential and commercial markets. Built on trust, craftsmanship, and professionalism, the brand needed a refined identity and online presence to reflect its values and support future growth.",
-          "goals": "•\tBuild a clean, trustworthy brand for residential and commercial clients\n•\tLaunch a website with scheduling, quote generation, and project showcase\n•\tCreate branded materials for on-site, digital, and social visibility",
-          "challenges": "•\tBalance a professional tone with family-oriented values\n•\tAppeal to a broad audience—from homeowners to commercial developers\n•\tDeliver a full brand system within a limited timeline and budget",
-          "solutions": "•\tDesigned a refined identity using warm, business-class color tones\n•\tDeveloped a responsive website with key client-facing features\n•\tDelivered a full branding package: stationery, apparel, magnets, and social templates"
-        },
-        {
-          "image": "/images/CCS-Imagery.png",
-          "title": "Moodboard",
-          "description": "A visual direction board reflecting the brand’s clean, professional aesthetic and construction industry roots.\n\n—\n\nCurated to evoke reliability and precision, the moodboard established a visual tone rooted in structure, professionalism, and the no-nonsense aesthetics of commercial and residential construction."
-        },
-        {
-          "image": "/images/CCS-sketch.png",
-          "title": "Sketch & Prototype",
-          "description": "Hand-drawn sketches were used to explore foundational imagery such as emblems, framing structures, and monogram concepts that aligned with the brand's emphasis on precision, strength, and reliability.\n\n--\n\nEarly sketching explored structural forms and bold shapes, which drew inspiration from elements that the client provided, using framing beams, shapes, and blueprint geometry. The goal was to create a visual foundation that felt solid, recognizable, and deeply tied to the industry."
-        },
-        {
-          "image": "/images/CCS-prototypes.png",
-          "title": "Sketch & Prototype",
-          "description": "Digitally rendered prototypes refined to meet the standards of clean linework, sharp edges, and scalable composition to test against real-world applications.\n\n--\n\nThe prototyping phase served as a stress test for the brand’s visual identity. Each variation was evaluated for legibility at multiple sizes, color contrast for field visibility, and visual harmony within layout constraints typical of construction signage and corporate collateral. This ensured the final mark wouldn’t just look good in isolation but in environments where the brand would live and operate. "
-        },
-        {
-          "image": "/images/CCS-Logo.png",
-          "title": "Logo Formats",
-          "description": "Primary and alternate logo formats built for flexibility across digital, signage, and print applications.\n\n—\n\nThe selected mark balances corporate polish with industrial grit, optimized in multiple formats to ensure clarity and consistency across print, apparel, digital interfaces, and environmental branding."
-        },
-        {
-          "image": "/images/CCS-Identity_.png",
-          "title": "Company Colors & Typeface",
-          "description": "A business-forward color palette and sturdy typeface selected to convey trust, structure, and professionalism.\n\n—\n\nA canary yellow to capture attention, a chestnut brown to establish trust and reliability, and a steel gray palette was paired with a strong, utilitarian typeface to visually reinforce the brand’s commitment to integrity, craftsmanship, and professionalism in the construction space."
-        },
-        {
-          "image": "/images/CCS-kit.png",
-          "title": "Stationery Kit",
-          "description": "Branded stationery designs including letterhead, business cards, and job-site documents for a unified identity.\n\n—\n\nBranded business materials were designed to carry the same sense of order and clarity, streamlining the company’s client touchpoints while maintaining an environmentally friendly business by using recycled paper to maintain a consistent visual identity on-site and in the office."
-        },
-        {
-          "image": "/images/CCS-Mocks.png",
-          "title": "Brand Application",
-          "description": "Mockups showcasing the logo applied to work shirts, company gear, and banners.\n\n—\n\nRealistic brand mockups were applied across high-impact surfaces, like crew uniforms and banners, to showcase the brand’s cohesion in client-facing and operational contexts, increasing brand recognition on job sites."
-        },
-        {
-          "image": "/images/CCS-website.png",
-          "title": "Web Application",
-          "description": "A user-friendly website concept with scheduling, quote generation, and project showcase features.\n\n—\n\nDesigned with conversion and usability in mind, the site concept integrates intuitive quote requests, service explanations, and visual project showcases to improve trust, navigation, and lead generation.",
-          "link": "https://cnsldconstruction.com"
-        }
-      ]
-    },
-
-"issentials": {
-  "meta": {
-    "title": "Issentials",
-    "description": "Brand identity, corporate branding, art direction, and marketing design for a growing hair and lash business, supporting promotional campaigns, service expansion, and professional beauty education.",
-    "speed": 0.8,
-    "url": "/project/issentials"
-  },
-  "project": [
-    {
-      "image": "",
-      "title": "Brief",
-      "description": "Issentials began as a beauty business focused on hair services, requiring a distinctive brand identity and cohesive visual direction to establish its presence in the beauty industry. I partnered with the owner from the beginning, developing the corporate identity, art direction, and marketing materials used to present and promote the business. As the owner independently expanded the company into lash services and professional education, the creative work supported its evolving offerings, including courses teaching hairstylists and aspiring entrepreneurs how to create wigs from scratch and start their own businesses.",
-      "goals": "\u2022\tEstablish a recognizable corporate identity and cohesive visual brand.\n\u2022\tDevelop an art direction that communicates the business's beauty-focused offerings.\n\u2022\tCreate branded marketing materials and promotional graphics.\n\u2022\tBuild a flexible visual foundation that could support additional services and educational offerings.",
-      "challenges": "\u2022\tEstablishing a consistent brand presence during the business's early stages.\n\u2022\tCreating a visual identity that could represent multiple beauty services.\n\u2022\tMaintaining brand consistency across different marketing materials and promotional formats.\n\u2022\tAdapting the creative direction as the business expanded beyond its original hair services.",
-      "solutions": "\u2022\tDeveloped the corporate identity and foundational visual branding.\n\u2022\tEstablished the brand's art direction, visual style, and creative presentation.\n\u2022\tDesigned marketing materials and promotional graphics to communicate services and offerings.\n\u2022\tCreated adaptable creative assets supporting hair services, lash offerings, and professional education.\n\u2022\tMaintained a cohesive visual approach as the business introduced new services and educational opportunities.",
-      "video": ""
-},
-      
-{
-  "image": "/images/Issentials-Brand-Identity.png",
-  "title": "Brand Identity",
-  "description": "A cohesive visual identity developed for a hair and lash business, establishing the foundation for its brand presentation and marketing materials.\n\n--\n\nThe branding work focused on creating a recognizable visual presence that could carry across promotional graphics, business materials, and customer-facing communications. The identity provided a consistent foundation as the business continued to develop its services and offerings."
-},
-{
-  "image": "/images/Issentials-Art-Direction.png",
-  "title": "Art Direction",
-  "description": "A visual direction developed to shape the brand's overall presentation across beauty-focused imagery and promotional content.\n\n--\n\nArt direction helped establish a consistent look and feel for the brand's creative materials. Through visual composition, imagery, typography, and layout, the direction supported a polished presentation aligned with the hair and lash industry."
-},
-{
-  "image": "/images/Issentials-Marketing-Materials.png",
-  "title": "Marketing Materials",
-  "description": "A collection of branded marketing assets created to promote services, communicate offerings, and present the business professionally.\n\n--\n\nFrom promotional graphics to business-facing materials, the creative work gave the brand visual assets it could use across its marketing efforts. Each piece was designed to maintain consistency while communicating the business's services and personality."
-},
-{
-  "image": "/images/Issentials-Campaign-Creatives.png",
-  "title": "Promotional Campaigns",
-  "description": "Campaign-focused graphics and promotional creative developed to support the business's hair and lash services.\n\n--\n\nThe marketing materials supported the promotion of existing services as the business continued to expand its offerings. The creative work helped communicate new services and opportunities to its audience through a more consistent and recognizable brand presentation."
-},
-{
-  "image": "/images/Issentials-Service-Expansion.png",
-  "title": "Growing the Brand",
-  "description": "A showcase of the brand's evolving service offerings, from hair services and lash appointments to professional beauty education.\n\n--\n\nAs the business developed, its offerings expanded to include lash services and educational courses for hairstylists and aspiring business owners. The branding and marketing materials provided creative support for communicating these evolving opportunities and presenting the business beyond its original service offering."
-},
-{
-  "image": "/images/Issentials-Education.png",
-  "title": "Beauty Education",
-  "description": "Marketing creative supporting educational offerings focused on wig-making, hairstyling, and building a beauty business.\n\n--\n\nThe business expanded into professional education, offering courses that taught students how to create wigs from scratch and develop their own beauty businesses. The creative materials helped present these educational opportunities as another part of the brand's growing identity."
-},
-{
-  "image": "/images/Issentials-Brand-Showcase.png",
-  "title": "Brand Showcase",
-  "description": "A final collection of selected brand assets and marketing applications demonstrating the visual direction across the business.\n\n--\n\nTogether, the identity, art direction, and marketing materials demonstrate how a consistent creative foundation can support a growing business across its services, promotions, and educational offerings."
-}
-      ]
-    },
     "anarose": {
       "meta": {
         "title": "Ana Rose",
-        "description": "A cohesive brand identity, website, and seamless online booking system designed to help this Dallas cleaning service grow its residential and commercial client base.",
+        "description": "A brand identity and website for a Dallas cleaning service, with a live booking and scheduling experience that makes finding and booking a service easy.",
         "speed": 0.5,
         "url": "/project/anarose"
       },
@@ -286,37 +241,38 @@
         {
           "image": "/images/Ana-Rose-residential.png",
           "title": "Brief",
-          "description": "Ana Rose is a Dallas-based cleaning service brand founded by a solo entrepreneur looking to grow beyond word-of-mouth referrals. Originally focused on small residential cleanings, Ana Rose aimed to elevate its brand, streamline operations, and expand into larger residential projects and commercial contracts. I partnered with the founder to design a cohesive brand identity, build a modern website, and develop an online booking experience tailored to her target clientele.",
-          "goals": "•\tRefresh the brand to feel professional, trustworthy, and scalable\n•\tLaunch a website with built-in scheduling and quote requests\n•\tSupport expansion into higher-value residential and commercial markets",
-          "challenges": "•\tNo existing brand identity or web presence\n•\tManual scheduling limited growth and responsiveness\n•\tNeeded to appeal to both home and business clients",
-          "solutions": "•\tDesigned a clean, modern logo and visual system\n•\tBuilt a responsive website with online booking and service breakdowns\n•\tCrafted messaging and design that bridges residential warmth with commercial credibility"
+          "description": "Ana Rose is a Dallas cleaning service run by its founder. Her work came from word of mouth, and she wanted to grow into larger homes and commercial clients. I worked with her on the identity, the website, and the booking experience.\n\nRole: brand identity, web design, and the booking and scheduling experience.",
+          "goals": "•\tA professional brand that can scale.\n•\tA website with booking, scheduling, and quote requests.\n•\tA look that works for homes and businesses.",
+          "challenges": "•\tNo brand or website to start from.\n•\tScheduling was manual, which slowed responses and limited growth.\n•\tTwo audiences: homeowners and commercial clients.",
+          "solutions": "•\tA clean, modern logo and visual system.\n•\tA responsive site with live booking, scheduling, and clear service breakdowns.\n•\tMessaging that is warm for homes and credible for businesses."
         },
         {
           "image": "/images/Ana-Rose-booking.png",
-          "title": "Web Application (How-To-Guide)",
-          "description": "A simple step-by-step guide that helps users easily navigate and book Ana Rose’s cleaning services online."
+          "title": "How Booking Works",
+          "description": "A short, step-by-step guide to booking a cleaning online.\n\n--\n\nI put the booking path up front, because manual scheduling was the biggest limit on her growth. A first-time visitor can see what happens next and book without calling."
         },
         {
           "image": "/images/Ana-Rose-modal-two.png",
-          "title": "Web Application (Service-Description)",
-          "description": "An overview of Ana Rose’s residential and commercial cleaning services with clear, client-focused descriptions."
+          "title": "Services",
+          "description": "Residential and commercial services, described in plain language.\n\n--\n\nEach service says what is included, so visitors can choose without guessing."
         },
         {
           "image": "/images/Ana-Rose-faqs.png",
-          "title": "Web Application (Custom-Services)",
-          "description": "A customizable service builder that lets users tailor cleaning packages to their specific home or business needs."
+          "title": "Custom Requests",
+          "description": "A way to ask for a service that is not on the list.\n\n--\n\nHomes and businesses have different needs, so the site lets visitors describe theirs."
         },
         {
           "image": "/images/Ana-Rose-reviews.png",
-          "title": "Web Application (Testimonials)",
-          "description": "A collection of real client testimonials that showcase trust, satisfaction, and proven cleaning results."
+          "title": "Testimonials",
+          "description": "Real client testimonials on the site.\n\n--\n\nReviews sit next to the booking flow, where people decide whether to trust a new cleaner."
         }
       ]
     },
+
     "perfectlydifferent": {
       "meta": {
         "title": "Perfectly Different",
-        "description": "An inclusive dating app concept designed with user research, personas, and UI prototypes to serve individuals with disabilities authentically and effectively.",
+        "description": "A dating app concept for people with disabilities, built from interviews, audience personas, and a competitive review. A concept, not a launched product.",
         "speed": 1.2,
         "url": "/project/perfectlydifferent"
       },
@@ -324,87 +280,48 @@
         {
           "image": "/images/perfectly-different.png",
           "title": "Brief",
-          "description": "Perfectly Different is a dating app concept built for people with disabilities—created to foster real, human connection in a digital world often shaped by superficial standards. What started as a friend’s idea grew into a passion project focused on inclusion, empathy, and authentic interaction.",
-          "goals": "•\tCreate a safe, inclusive space for people with disabilities to connect\n•\tBuild awareness through media and storytelling\n•   Monetize through sponsorships instead of user fees",
-          "challenges": "•\tMarketing to an audience often overlooked or misrepresented\n•\tDesigning a dating experience free from vanity-based interactions\n•\tBalancing accessibility, usability, and emotional sensitivity",
-          "solutions": "•\tConducted 1-on-1 interviews to define user needs and experiences\n•\tMapped requirements, business goals, and user personas\n•\tDesigned a UI prototype centered on meaningful, accessible interaction"
-        },
-        {
-          "image": "/images/Perfectly-Different-quote.png",
-          "title": "Moodboard",
-          "description": "A visual foundation capturing the inclusive, empowering, and human-centered spirit of the brand.\n\n—\n\nDesigned to evoke warmth and belonging, the moodboard sets an emotional foundation to inspire design choices that reflect inclusivity and empowerment."
-        },
-        {
-          "image": "/images/Perfectly-Different-requirements.png",
-          "title": "Business Requirements",
-          "description": "Key structural and functional goals were defined to support app development and user safety.\n\n—\n\nWe defined clear objectives to ensure that every feature supports user safety, accessibility, and authentic connection to meet the real needs of an underserved audience."
-        },
-        {
-          "image": "/images/Perfectly-Different-needs.png",
-          "title": "Business Needs",
-          "description": "Core business objectives driving product design, marketing, and community engagement.\n\n—\n\nPrioritized functionality and accessibility standards to ensure the app offers intuitive, barrier-free spaces for users with various physical and cognitive requirements."
-        },
-        {
-          "image": "/images/Perfectly-Different-research.png",
-          "title": "Business Voice, Tone, & Personality",
-          "description": "A brand voice developed to be empathetic, honest, and confidently inclusive.\n\n—\n\nThe empathetic tone was intentionally chosen to reflect the brand’s mission, which is sure to create a space where users feel seen, heard, and respected from first interaction."
+          "description": "Perfectly Different started as a friend's idea: a dating app for people with disabilities that is not built around vanity. I took it on as a passion project and designed the concept.\n\nRole: UX research, product requirements, UI design.\nStatus: concept, not launched.",
+          "goals": "•\tA safe, inclusive space for people with disabilities to connect.\n•\tAwareness through media and storytelling.\n•\tSponsorships instead of user fees.",
+          "challenges": "•\tReaching an audience that mainstream apps often overlook.\n•\tAvoiding the vanity-driven interactions of other dating apps.\n•\tBalancing accessibility, usability, and emotional sensitivity.",
+          "solutions": "•\tOne-on-one interviews to learn what users need. [ADD: number of people interviewed.]\n•\tBusiness requirements, user needs, and personas.\n•\tAn accessible UI prototype built around meaningful interaction."
         },
         {
           "image": "/images/Perfectly-Different-interviews.png",
-          "title": "User Research",
-          "description": "Direct insights from real people with disabilities to inform product features and emotional design.\n\n—\n\nUser interviews revealed recurring themes of isolation and distrust in mainstream apps, which shaped our focus on transparency and adaptive features."
+          "title": "Interviews",
+          "description": "Conversations with people with disabilities about dating apps.\n\n--\n\nThe same themes came up often: isolation and distrust of mainstream apps. That pushed the design toward transparency and control."
         },
         {
           "image": "/images/Perfectly-Different-user-needs.jpg",
-          "title": "User Needs",
-          "description": "A concise list of user goals, pain points, and accessibility priorities that shaped the experience.\n\n—\n\nInsights from users emphasized the importance of control and comfort, guiding our decision to simplify interactions and provide customization where possible."
+          "title": "What Users Need",
+          "description": "Goals, frustrations, and accessibility priorities.\n\n--\n\nUsers wanted control and comfort, so I simplified interactions and let people customize them."
         },
         {
           "image": "/images/Perfectly-Different-user-type-1.png",
-          "title": "User Persona",
-          "description": "A representative profile that reflects the motivations and daily challenges of a female user.\n\n—\n\nThis persona captures the desire for emotional safety and ease of communication, leading us to design features that build trust before engagement."
-        },
-        {
-          "image": "/images/Perfectly-Different-user-type-2.png",
-          "title": "User Persona",
-          "description": "A detailed persona illustrating the emotional and functional needs of a male user.\n\n—\n\nHis profile helped inform content that balances confidence with sensitivity, addressing frustrations with representation in current platforms."
-        },
-        {
-          "image": "/images/Perfectly-Different-scenarios.png",
-          "title": "Success Metrics",
-          "description": "Scenario-based prompts were designed to explore how we might solve our technical goals and track their success in real-time.\n\n—\n\nWe framed open-ended “How Might We” prompts to challenge assumptions and spark creative UX solutions grounded in real-world user struggles that we could track through systems and metrics."
+          "title": "Who It Serves",
+          "description": "Two personas, one female and one male, based on the audience the client wanted to reach.\n\n--\n\nBoth value emotional safety and easy communication, so the app builds trust before it asks for engagement."
         },
         {
           "image": "/images/Perfectly-Different-compare.png",
-          "title": "Competitive Analysis",
-          "description": "An evaluation of existing dating apps to identify market gaps and inclusive opportunities.\n\n—\n\nAnalyzing other dating platforms exposed gaps in accessibility and empathy. We then used these insights to position Perfectly Different as a true alternative."
-        },
-        {
-          "image": "/images/PerfectlyDifferent-screens.png",
-          "title": "Concept Application",
-          "description": "Initial UI concepts for onboarding and homepage experiences across platforms."
+          "title": "Competitive Gaps",
+          "description": "A review of existing dating apps.\n\n--\n\nThe gaps were accessibility and empathy. That is where I positioned Perfectly Different."
         },
         {
           "image": "/images/Perfectly-Different-app-pages.png",
-          "title": "Concept Application",
-          "description": "Interactive screens highlighting accessible UX and user-friendly dating interactions."
-        },
-        {
-          "image": "/images/Perfectly-Different-app-preview.png",
-          "title": "Concept Application",
-          "description": "Additional layouts showcasing how inclusivity is embedded in every design detail."
+          "title": "The Concept",
+          "description": "Onboarding, homepage, and app screens.\n\n--\n\nEach screen is designed for clear, low-pressure interaction, with accessibility built into the layout."
         },
         {
           "image": "/images/Perfectly-Different-app-layout.png",
-          "title": "Concept Application (Visual SiteMap)",
-          "description": "A top-down view of the app’s architecture to visualize user flow and functionality."
+          "title": "Visual Sitemap",
+          "description": "The structure of the whole app on one page.\n\n--\n\nThe sitemap shows how users move between screens and which features connect."
         }
       ]
     },
-        "queendomfarms": {
+
+    "queendomfarms": {
       "meta": {
         "title": "Queendom Farms",
-        "description": "A strong visual brand and logo system created to authentically represent this women-led urban farm’s mission and audience.",
+        "description": "A brand identity for a women-led urban flower and fruit farm in Georgia, from logo and type to packaging.",
         "speed": 0.67,
         "url": "/project/queendomfarms"
       },
@@ -412,82 +329,58 @@
         {
           "image": "/images/Queendom-Farms-Home.jpg",
           "title": "Brief",
-          "description": "Queendom Farms is an urban flower and fruit farm based in Georgia, aiming to establish itself in an industry traditionally dominated by men. Founded by two women inspired and empowered by agriculture, they set out to create a strong and authentic brand identity of their own",
-          "goals": "•\tEstablish a bold, authentic brand rooted in empowerment and agriculture.\n•\tDifferentiate Queendom in a male-dominated farming industry.\n•\tCreate a visual identity that reflects both strength and natural beauty.",
-          "challenges": "•\tEntering a competitive space with limited existing brand recognition.\n•\tBalancing femininity and authority in a traditionally rugged market.\n•\tCommunicating values of sustainability, empowerment, and quality in a cohesive way.",
-          "solutions": "•\tDeveloped a confident and earthy visual identity that honors both founders’ spirit and the land.\n•\tCrafted brand language that celebrates women in agriculture without relying on stereotypes.\n•\tBuilt a brand system that’s flexible across packaging, signage, digital, and farmers market presence."
+          "description": "Queendom Farms is an urban flower and fruit farm in Georgia, started by two women in an industry that is mostly men. They wanted a brand that was strong, authentic, and their own.\n\nRole: brand identity.",
+          "goals": "•\tA bold brand rooted in agriculture and empowerment.\n•\tA clear difference from a male-dominated industry.\n•\tStrength and natural beauty in one identity.",
+          "challenges": "•\tLittle brand recognition in a competitive space.\n•\tBalancing femininity and authority in a rugged market.\n•\tCommunicating sustainability, empowerment, and quality together.",
+          "solutions": "•\tA confident, earthy identity that reflects both founders and the land.\n•\tBrand language that celebrates women in agriculture without stereotypes.\n•\tA system that works on packaging, signage, digital, and at the farmers market."
         },
         {
           "image": "/images/Queendom-Farms-inspiration.jpg",
           "title": "Moodboard",
-          "description": "A visual collage capturing the brand’s essence—rooted in nature, empowerment, and modern femininity.\n\n—\n\nThis moodboard set the foundation for Queendom Farms’ visual identity, blending organic textures, modern femininity, and themes of growth to visually align with the brand’s mission."
+          "description": "Organic textures, modern femininity, and growth.\n\n--\n\nThe board set the direction before any logo work started."
         },
         {
           "image": "/images/Queendom-Farms-persona.jpg",
-          "title": "User Persona",
-          "description": "A detailed profile outlining the brand’s target audience, needs, values, and buying behaviors.\n\n—\n\nDeveloped through audience research, this persona defines key motivations, lifestyle choices, and purchasing habit. This ensures that the brand resonates authentically with its core audience."
-        },
-        {
-          "image": "/images/Queendom-Farms-user.jpg",
-          "title": "User Persona",
-          "description": "A visual representation of Queendom Farms' ideal customer, crafted to guide brand decisions.\n\n—\n\nA composite visual of Queendom Farms’ ideal customer, helping guide tone, aesthetic, and messaging decisions from brand voice to UX flow."
+          "title": "Audience",
+          "description": "A persona based on the customer the founders wanted to reach.\n\n--\n\nIt guided tone, look, and messaging, from brand voice to how the brand appears at a market."
         },
         {
           "image": "/images/Queendom-Farms-sketch.jpg",
-          "title": "Sketch & Prototypes",
-          "description": "Early logo sketches and digital prototypes exploring symbolism, balance, and brand voice.\n\n—\n\nWith the initial sketches I wanted to explore symbols of strength and cultivation that evolved into digital prototypes that required being tested for its ingenuity, uniqueness, and scalability across real-world applications."
+          "title": "Sketch to Prototype",
+          "description": "Early sketches of strength and cultivation.\n\n--\n\nI turned the best ideas into digital prototypes and tested them for originality and for how well they scale."
         },
         {
           "image": "/images/Queendom-Farms-final.jpg",
           "title": "The Logo",
-          "description": "The official Queendom Farms logo—a bold, elegant mark reflecting strength and authenticity.\n\n—\n\nThe final logo balances regal strength with organic elegance—capturing Queendom Farms’ essence as a bold, women-led agricultural brand."
-        },
-        {
-          "image": "/images/Queendom-Farms-formats.jpg",
-          "title": "Formats",
-          "description": "Multiple logo file types and layouts for flexible use across packaging, web, and print.\n\n—\n\nDesigned for versatility, logo assets were delivered in various formats to ensure consistency across digital, print, and product-based branding."
-        },
-        {
-          "image": "/images/Queendom-Farms-type.jpg",
-          "title": "TypeFace",
-          "description": "A custom font pairing chosen for legibility and style, reinforcing the brand’s grounded tone.\n\n—\n\nThis clean yet grounded font pairing was selected for readability and warmth that would go on to support brand storytelling across packaging, signage, and digital platforms."
+          "description": "A bold mark with organic elegance.\n\n--\n\nThe final logo balances regal strength with natural shapes, which suits a women-led farm."
         },
         {
           "image": "/images/Queendom-Farms-guide.jpg",
-          "title": "Colors",
-          "description": "A warm, earthy color palette inspired by organic growth, soil, and harvest seasons.\n\n—\n\nAn earthy, seasonal palette communicates authenticity and sustainability while enhancing recognition and emotional resonance with the target audience."
+          "title": "Color and Type",
+          "description": "Earthy colors inspired by soil and harvest, with a grounded type pairing.\n\n--\n\nThe palette feels authentic, and the type stays readable on packaging, signs, and screens."
         },
         {
           "image": "/images/Queendom-Farms-variants.jpg",
           "title": "Logo Variations",
-          "description": "Alternate logo versions optimized for light, dark, small-scale, and vertical applications.\n\n—\n\nEach variation ensures brand consistency across all environments. Whether on small-scale tags, dark-mode websites, or vertical packaging, we wanted to make sure all bases were covered for these underdogs and soon-to-be champions."
-        },
-        {
-          "image": "/images/Queendom-Farms-product.jpg",
-          "title": "Moodboard",
-          "description": "An extended brand moodboard showing lifestyle inspiration, textures, and tone.\n\n—\n\nThis extended board reinforces the brand’s visual direction, drawing from real textures, natural settings, and lifestyle cues to support design decisions."
+          "description": "Versions for light, dark, small, and vertical uses.\n\n--\n\nEach variation keeps the brand consistent on a small tag, a dark website, or a tall package."
         },
         {
           "image": "/images/Queendom-Farms-products.jpg",
-          "title": "Brand Application",
-          "description": "Real-world mockups of the Queendom Farms brand across packaging, merchandise, and social media."
-        },
-        {
-          "image": "/images/Queendom-Farms-package.jpg",
-          "title": "Brand Application",
-          "description": "Real-world mockups of the Queendom Farms brand across packaging, merchandise, and social media."
+          "title": "Applications",
+          "description": "The brand on products, merchandise, and social media.\n\n--\n\nThese mockups show how the identity extends beyond the logo."
         },
         {
           "image": "/images/Queendom-Farms-packaging.jpg",
-          "title": "Brand Application",
-          "description": "Real-world mockups of the Queendom Farms brand across packaging, merchandise, and social media."
+          "title": "Packaging",
+          "description": "The brand on packaging.\n\n--\n\nPackaging is where customers meet the brand first at a market, so it carries the logo, color, and type clearly."
         }
       ]
     },
-      "epicfuture": {
+
+    "epicfuture": {
       "meta": {
         "title": "Epic Future",
-        "description": "A versatile entertainment brand developed with culturally inspired logos and apparel designs, establishing a bold presence across key U.S. cities.",
+        "description": "A logo system for an entertainment and streetwear brand, with city-inspired variations and an acronym mark that honors Haitian heritage.",
         "speed": 0.8,
         "url": "/project/epicfuture"
       },
@@ -495,50 +388,45 @@
         {
           "image": "/images/EpicFuture.png",
           "title": "Brief",
-          "description": "Epic Future was born from a vision: to create a bold entertainment brand that could live beyond the stage—on apparel, in culture, and in city streets. Founded by a Haitian-born creative, the brand needed to feel global, yet deeply personal.",
-          "goals": "•\tCreate a brand fit for apparel, jewelry, and media.\n•\tDesign a bold “EFE” submark for lifestyle use.\n•\tReflect Haitian heritage through color.",
-          "challenges": "•\tBalancing streetwear and luxury in one mark.\n•\tHonoring culture without clichés.\n•\tKeeping city visuals distinct but unified.",
-          "solutions": "•\tBuilt a dual-logo system: Epic Future + EFE.\n•\tUsed a modernized Haitian color palette.\n•\tDesigned landmark-based EFE visuals per city.\n•\tDelivered a flexible, cross-market brand system.",
+          "description": "Epic Future is an entertainment brand meant to live beyond the stage, on apparel, in culture, and in city streets. Its Haitian-born founder wanted it to feel global and personal.\n\nRole: brand identity and apparel applications.",
+          "goals": "•\tA brand that works on apparel, jewelry, and media.\n•\tA bold EFE submark for lifestyle use.\n•\tHaitian heritage reflected through color.",
+          "challenges": "•\tStreetwear and luxury in one mark.\n•\tHonoring culture without clichés.\n•\tCity visuals that stay distinct but unified.",
+          "solutions": "•\tA two-logo system: Epic Future and EFE.\n•\tA modernized Haitian color palette.\n•\tLandmark-based EFE visuals for each city.\n•\tA flexible system for different markets.",
           "video": ""
         },
         {
           "image": "/images/EpicFuture-moodboard.png",
           "title": "Moodboard",
-          "description": "A visual foundation capturing the brand’s essence—bold, modern, and culturally rooted.\n\n—\n\nThe moodboard was crafted to evoke a sense of movement and cultural pride, setting the tone for a brand that feels both contemporary and deeply connected to its roots."
+          "description": "Bold, modern, and culturally rooted.\n\n--\n\nThe board set a tone of movement and pride before any logo work."
         },
         {
           "image": "/images/EpicFuture-user-type-1.png",
-          "title": "User Persona",
-          "description": "A detailed profile of the brand’s target audience, capturing their lifestyle, values, and cultural connections.\n\n—\n\nBrianna’s values pushed the brand to reflect more than visual style. It needed to carry purpose, inclusion, and a bold point of view. Her perspective influenced everything from logo adaptability to messaging tone, aligning the brand with a generation seeking meaning in self-expression."
-        },
-        {
-          "image": "/images/EpicFuture-user-type-2.png",
-          "title": "User Persona",
-          "description": "A detailed persona capturing a trend-forward creative who values authenticity, cultural relevance, and local pride.\n\n--\n\nDesigning for Malik ensured the brand communicated with culturally fluent streetwear consumers who seek meaning in every design choice. His lens helped shape Epic Future into a movement, not just merchandise, rooted in identity, heritage, and credibility."
+          "title": "Audience",
+          "description": "Two personas, Brianna and Malik, based on the audience the client wanted to reach.\n\n--\n\nBoth want self-expression with meaning. That pushed the brand to carry purpose and a point of view, not just a look."
         },
         {
           "image": "/images/EpicFuture-bw.png",
-          "title": "Logo Variant (Full)",
-          "description": "Clean black and white versions of the Epic Future logo showcasing its versatility across digital and physical formats.\n\n—\n\nBy starting with a stripped-down version, we ensured the logo’s core identity could stand alone without color or effects, furthermore, proving its dominance, precision, and scalability in any environment."
+          "title": "Full Logo",
+          "description": "The logo in black and white.\n\n--\n\nI started without color to prove the mark could stand on its own and scale across digital and physical formats."
         },
         {
           "image": "/images/EpicFuture-cities.png",
-          "title": "Logo Variant (City-Collab)",
-          "description": "Masked logo variants featuring iconic city landmarks to localize the Epic Future brand in key cultural hubs.\n\n—\n\nLocalizing the brand with city-inspired masks bridges cultural relevance with visual storytelling, allowing Epic Future to resonate authentically with diverse audiences while maintaining a cohesive identity system."
+          "title": "City Collaborations",
+          "description": "Logo variants masked with city landmarks.\n\n--\n\nEach city gets its own version, so the brand feels local while the system stays the same."
         },
         {
           "image": "/images/EpicFuture-Eight.png",
-          "title": "Logo Variant (Acronym)",
-          "description": "A dynamic EFE emblem using masked letterforms from each city variant and colored with the Haitian flag to honor heritage.\n\n—\n\nThe choice to unify the acronym using masked fragments from different city variants and the Haitian flag was a deliberate cultural nod to celebrate heritage while remembering to reinforce community, pride, and movement across borders."
+          "title": "The EFE Mark",
+          "description": "An acronym mark built from the city variants, colored with the Haitian flag.\n\n--\n\nUsing fragments from every city ties them together, and the flag colors honor the founder's heritage."
         },
         {
           "image": "/images/EpicFuture-styles.png",
-          "title": "Brand Application",
-          "description": "Branded t-shirt mockups displaying the Epic Future and EFE logos in fashion-forward streetwear contexts.\n\n—\n\nStreetwear served as the ideal medium to validate the logo’s visual weight and flexibility, which serves the purpose to transform design into a lifestyle while also testing how well the identity holds up in real-world, trend-driven spaces."
+          "title": "Streetwear",
+          "description": "T-shirt mockups with the Epic Future and EFE logos.\n\n--\n\nStreetwear tests how the identity holds up where the brand will actually be seen."
         },
         {
-          "title": "Brand Application",
-          "description": "Video preview of a model wearing an EFE-marked hoodie, highlighting logo impact in motion and lifestyle branding.\n\n—\n\nThe video format was strategically used to demonstrate motion adaptability and emotional resonance, allowing the brand to be experienced as more than a static mark, but one that lives and breathes through everyday expression.",
+          "title": "In Motion",
+          "description": "A model wearing an EFE hoodie.\n\n--\n\nThe clip shows the mark on a moving garment, as part of everyday style.",
           "video": "/images/videos/EpicFuture-clip.mp4"
         }
       ]
