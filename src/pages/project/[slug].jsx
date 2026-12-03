@@ -22,10 +22,6 @@ const TOOL_ICONS = {
   JavaScript: "javascript",
 };
 
-function cleanBullet(line) {
-  return line.replace(/^\s*(?:[•●▪◦*-]|\d+[.)])\s*/, "").trim();
-}
-
 function formatBlocks(value) {
   if (!value) return null;
 
@@ -49,8 +45,8 @@ function formatBlocks(value) {
     if (bullets.length) {
       result.push(
         <ul className="copy-list" key={`ul-${result.length}`}>
-          {bullets.map((item, index) => (
-            <li key={index}>{item}</li>
+          {bullets.map((b, i) => (
+            <li key={i}>{b}</li>
           ))}
         </ul>
       );
@@ -66,7 +62,7 @@ function formatBlocks(value) {
       flushBullets();
     } else if (/^(?:[•●▪◦*-]|\d+[.)])\s+/.test(text)) {
       flushParagraph();
-      bullets.push(cleanBullet(text));
+      bullets.push(text.replace(/^(?:[•●▪◦*-]|\d+[.)])\s+/, ""));
     } else {
       flushBullets();
       paragraph.push(text);
@@ -79,223 +75,33 @@ function formatBlocks(value) {
   return result;
 }
 
-function splitDescription(description = "") {
-  const roleMatch = description.match(
-    /(?:^|\n)\s*MY ROLE\s*\n([\s\S]*?)(?=\n\s*TOOLS\s*\n|$)/i
-  );
-
-  const toolsMatch = description.match(
-    /(?:^|\n)\s*TOOLS\s*\n([\s\S]*)$/i
-  );
-
-  const intro = description
-    .replace(
-      /(?:^|\n)\s*MY ROLE\s*\n[\s\S]*?(?=\n\s*TOOLS\s*\n|$)/i,
-      ""
-    )
-    .replace(/(?:^|\n)\s*TOOLS\s*\n[\s\S]*$/i, "")
-    .trim();
-
-  const role = roleMatch
-    ? roleMatch[1].split("\n").map(cleanBullet).filter(Boolean)
-    : [];
-
-  const tools = toolsMatch
-    ? toolsMatch[1].split("\n").map(cleanBullet).filter(Boolean)
-    : [];
-
-  return { intro, role, tools };
-}
-
-function SectionIcon({ type }) {
-  const common = {
-    width: 17,
-    height: 17,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    "aria-hidden": true,
-  };
-
-  const paths = {
-    goals: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="5" />
-        <circle cx="12" cy="12" r="1.5" />
-      </>
-    ),
-    challenges: (
-      <>
-        <path d="M12 3 2.8 20h18.4L12 3Z" />
-        <path d="M12 9v5" />
-        <path d="M12 17.5h.01" />
-      </>
-    ),
-    solutions: (
-      <>
-        <path d="m5 12 4 4L19 6" />
-        <circle cx="12" cy="12" r="10" />
-      </>
-    ),
-  };
-
-  return (
-    <svg {...common}>
-      {paths[type]}
-    </svg>
-  );
-}
-
-function ToolIcons({ tools = [] }) {
+function ToolSection({ tools = [] }) {
   if (!tools.length) return null;
 
   return (
-    <div className="tool-icons">
-      {tools.map((tool) => {
-        const icon = TOOL_ICONS[tool];
+    <div className="detail-section">
+      <h3 className="section-label">TOOLS</h3>
 
-        return (
-          <div className="tool-icon-item" key={tool} title={tool}>
-            {icon ? (
+      <div className="tool-grid">
+        {tools.map((tool) => (
+          <div className="tool-item" key={tool} title={tool}>
+            {TOOL_ICONS[tool] ? (
               <img
-                src={`https://cdn.simpleicons.org/${icon}`}
-                alt=""
+                src={`https://cdn.simpleicons.org/${TOOL_ICONS[tool]}`}
+                alt={`${tool} icon`}
                 loading="lazy"
-                onError={(event) => {
-                  event.currentTarget.style.display = "none";
-                }}
               />
             ) : (
               <span className="tool-fallback">
                 {tool.slice(0, 1)}
               </span>
             )}
-            <span className="tool-name">{tool}</span>
+
+            <span>{tool}</span>
           </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function OverviewSection({ type, label, value }) {
-  if (!value) return null;
-
-  return (
-    <div className="overview-section">
-      <h3 className="overview-label">
-        <span className="overview-icon">
-          <SectionIcon type={type} />
-        </span>
-        {label}
-      </h3>
-
-      <div className="overview-copy">
-        {formatBlocks(value)}
-      </div>
-    </div>
-  );
-}
-
-function RoleSection({ roles }) {
-  if (!roles?.length) return null;
-
-  return (
-    <div className="overview-detail">
-      <h3 className="detail-heading">MY ROLE</h3>
-      <ul className="role-list">
-        {roles.map((role, index) => (
-          <li key={index}>{role}</li>
         ))}
-      </ul>
+      </div>
     </div>
-  );
-}
-
-function OverviewSlide({ section, meta, parsed }) {
-  return (
-    <section className="project-slide first-slide">
-      <div className="overview-panel">
-        <div className="project-heading">
-          {meta?.logo && (
-            <img
-              className="project-logo"
-              src={meta.logo}
-              alt=""
-            />
-          )}
-
-          <div className="project-heading-text">
-            <h1 className="overview-title">{section.title}</h1>
-            <p className="overview-tagline">{parsed.intro}</p>
-          </div>
-        </div>
-
-        <div className="overview-divider" />
-
-        <div className="overview-sections">
-          <OverviewSection
-            type="goals"
-            label="GOALS"
-            value={section.goals}
-          />
-
-          <OverviewSection
-            type="challenges"
-            label="CHALLENGES"
-            value={section.challenges}
-          />
-
-          <OverviewSection
-            type="solutions"
-            label="SOLUTIONS"
-            value={section.solutions}
-          />
-        </div>
-
-        <div className="overview-footer">
-          <RoleSection roles={parsed.role} />
-
-          {parsed.tools.length > 0 && (
-            <div className="overview-detail">
-              <h3 className="detail-heading">TOOLS</h3>
-              <ToolIcons tools={parsed.tools} />
-            </div>
-          )}
-
-          {section.link && (
-            <p className="site-link">
-              <a
-                href={section.link}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Visit Site ↗
-              </a>
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="overview-media">
-        {section.video ? (
-          <video controls muted loop autoPlay playsInline>
-            <source src={section.video} type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        ) : section.image ? (
-          <img src={section.image} alt={section.title} />
-        ) : (
-          <div className="media-placeholder">
-            {section.title}
-          </div>
-        )}
-      </div>
-    </section>
   );
 }
 
@@ -305,171 +111,98 @@ function DetailSection({ label, value }) {
   return (
     <div className="detail-section">
       <h3 className="section-label">{label}</h3>
-      <div className="copy">
+      <div className="copy">{formatBlocks(value)}</div>
+    </div>
+  );
+}
+
+function OverviewSection({ label, value, icon }) {
+  if (!value) return null;
+
+  return (
+    <div className="overview-section">
+      <div className="overview-section-heading">
+        <span className="overview-section-icon">{icon}</span>
+        <h3>{label}</h3>
+      </div>
+
+      <div className="overview-section-copy">
         {formatBlocks(value)}
       </div>
     </div>
   );
 }
 
-function ContentSlide({ section, isLogofolio }) {
-  const hasImages = isLogofolio && section.images;
-  const hasSingleImage = !isLogofolio && section.image;
-
-  return (
-    <section className="project-slide content-slide">
-      <div className="text-column">
-        <h2 className="portfolio-title">{section.title}</h2>
-
-        <div className="copy brief-description">
-          {formatBlocks(section.description)}
-        </div>
-
-        {section.link && (
-          <p className="site-link">
-            <a
-              href={section.link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit Site ↗
-            </a>
-          </p>
-        )}
-      </div>
-
-      {section.video ? (
-        <div className="media-column">
-          <video controls muted loop autoPlay playsInline>
-            <source src={section.video} type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        </div>
-      ) : hasSingleImage ? (
-        <div className="media-column">
-          <img src={section.image} alt={section.title} />
-        </div>
-      ) : hasImages ? (
-        <>
-          <div className="logo-media">
-            <img
-              src={section.images.white}
-              alt={`${section.title} White`}
-            />
-          </div>
-
-          <div className="logo-media">
-            <img
-              src={section.images.black}
-              alt={`${section.title} Black`}
-            />
-          </div>
-        </>
-      ) : null}
-    </section>
-  );
-}
-
 export default function ProjectDetails({ projectData }) {
   const router = useRouter();
   const { slug } = router.query;
-
   const content = projectData?.project || [];
   const meta = projectData?.meta || {};
 
   const scrollRef = useRef(null);
-
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showInstruction, setShowInstruction] = useState(true);
   const [isPortrait, setIsPortrait] = useState(false);
 
   useEffect(() => {
-    const checkOrientation = () => {
+    const check = () =>
       setIsPortrait(window.innerHeight > window.innerWidth);
-    };
 
-    checkOrientation();
+    check();
+    window.addEventListener("resize", check);
 
-    window.addEventListener("resize", checkOrientation);
-
-    return () => {
-      window.removeEventListener("resize", checkOrientation);
-    };
+    return () => window.removeEventListener("resize", check);
   }, []);
 
   const goToSlide = (index) => {
     setShowInstruction(false);
 
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({
-        left: window.innerWidth * index,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const nextSlide = () => {
-    if (currentSlide < content.length - 1) {
-      goToSlide(currentSlide + 1);
-    }
-  };
-
-  const prevSlide = () => {
-    if (currentSlide > 0) {
-      goToSlide(currentSlide - 1);
-    }
-  };
-
-  useEffect(() => {
-    const container = scrollRef.current;
-    if (!container) return;
-
-    const handleScroll = () => {
-      setCurrentSlide(
-        Math.round(container.scrollLeft / window.innerWidth)
-      );
-    };
-
-    container.addEventListener("scroll", handleScroll);
-
-    return () => {
-      container.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  // Preserve the original vertical-wheel-to-horizontal-scroll behavior.
-  useEffect(() => {
-    const element = scrollRef.current;
-    if (!element) return;
-
-    const handleWheel = (event) => {
-      if (event.deltaY === 0) return;
-
-      event.preventDefault();
-      element.scrollLeft += event.deltaY;
-      setShowInstruction(false);
-    };
-
-    element.addEventListener("wheel", handleWheel, {
-      passive: false,
+    scrollRef.current?.scrollTo({
+      left: window.innerWidth * index,
+      behavior: "smooth",
     });
+  };
 
-    return () => {
-      element.removeEventListener("wheel", handleWheel);
-    };
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const onScroll = () =>
+      setCurrentSlide(
+        Math.round(el.scrollLeft / window.innerWidth)
+      );
+
+    el.addEventListener("scroll", onScroll);
+
+    return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Keep the page itself from scrolling while the project slides are active.
   useEffect(() => {
-    const bodyOverflow = document.body.style.overflow;
-    const htmlOverflow = document.documentElement.style.overflow;
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const onWheel = (e) => {
+      if (e.deltaY === 0) return;
+
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  useEffect(() => {
+    const body = document.body.style.overflow;
+    const html = document.documentElement.style.overflow;
 
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = bodyOverflow;
-      document.documentElement.style.overflow = htmlOverflow;
+      document.body.style.overflow = body;
+      document.documentElement.style.overflow = html;
     };
   }, []);
 
@@ -485,8 +218,8 @@ export default function ProjectDetails({ projectData }) {
       )}
 
       <button
-        onClick={() => router.back()}
         className="backButton"
+        onClick={() => router.back()}
         aria-label="Back to previous page"
       >
         Back
@@ -494,8 +227,8 @@ export default function ProjectDetails({ projectData }) {
 
       {currentSlide > 0 && (
         <button
-          onClick={prevSlide}
           className="navArrow leftArrow"
+          onClick={() => goToSlide(currentSlide - 1)}
           aria-label="Previous slide"
         >
           ←
@@ -504,8 +237,8 @@ export default function ProjectDetails({ projectData }) {
 
       {currentSlide < content.length - 1 && (
         <button
-          onClick={nextSlide}
           className="navArrow rightArrow"
+          onClick={() => goToSlide(currentSlide + 1)}
           aria-label="Next slide"
         >
           →
@@ -514,43 +247,196 @@ export default function ProjectDetails({ projectData }) {
 
       <motion.div
         ref={scrollRef}
+        className="slides-track"
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="slides-track"
       >
         {content.map((section, index) => {
           const isLogofolio = slug === "logofolio";
-          const isFirstSlide = index === 0 && !isLogofolio;
-
-          if (isFirstSlide) {
-            const parsed = splitDescription(section.description);
-
-            return (
-              <div key={`${slug}-${index}`} className="slide-wrapper">
-                <OverviewSlide
-                  section={section}
-                  meta={meta}
-                  parsed={parsed}
-                />
-
-                {showInstruction && (
-                  <div className="scroll-instruction">
-                    Click arrows or scroll horizontally →
-                  </div>
-                )}
-              </div>
-            );
-          }
+          const first = index === 0 && !isLogofolio;
 
           return (
-            <div key={`${slug}-${index}`} className="slide-wrapper">
-              <ContentSlide
-                section={section}
-                isLogofolio={isLogofolio}
-              />
-            </div>
+            <section
+              className={`project-slide ${first ? "overview-slide" : ""}`}
+              key={`${slug}-${index}`}
+            >
+              {first ? (
+                <>
+                  <div className="overview-panel">
+                    <div className="overview-header">
+                      {meta.logo && (
+                        <img
+                          className="overview-logo"
+                          src={meta.logo}
+                          alt=""
+                        />
+                      )}
+
+                      <h2 className="overview-title">
+                        {section.title}
+                      </h2>
+                    </div>
+
+                    <div className="overview-intro">
+                      {formatBlocks(section.description)}
+                    </div>
+
+                    <div className="overview-sections">
+                      <OverviewSection
+                        label="GOALS"
+                        value={section.goals}
+                        icon="◎"
+                      />
+
+                      <OverviewSection
+                        label="CHALLENGES"
+                        value={section.challenges}
+                        icon="⌁"
+                      />
+
+                      <OverviewSection
+                        label="SOLUTIONS"
+                        value={section.solutions}
+                        icon="✳"
+                      />
+                    </div>
+
+                    <div className="overview-bottom">
+                      {section.role?.length > 0 && (
+                        <div className="overview-role">
+                          <h3>MY ROLE</h3>
+                          <ul>
+                            {section.role.map((role, i) => (
+                              <li key={i}>{role}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {section.tools?.length > 0 && (
+                        <div className="overview-tools">
+                          <h3>TOOLS</h3>
+                          <div className="overview-tool-icons">
+                            {section.tools.map((tool) => (
+                              <div
+                                className="overview-tool"
+                                key={tool}
+                                title={tool}
+                              >
+                                {TOOL_ICONS[tool] ? (
+                                  <img
+                                    src={`https://cdn.simpleicons.org/${TOOL_ICONS[tool]}`}
+                                    alt={tool}
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <span>{tool.slice(0, 1)}</span>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {section.link && (
+                      <p className="overview-site-link">
+                        <a
+                          href={section.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Visit Site ↗
+                        </a>
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="overview-media">
+                    {section.video ? (
+                      <video controls muted loop autoPlay playsInline>
+                        <source
+                          src={section.video}
+                          type="video/mp4"
+                        />
+                        Your browser does not support the video tag.
+                      </video>
+                    ) : section.image ? (
+                      <img
+                        src={section.image}
+                        alt={section.title}
+                      />
+                    ) : null}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-column">
+                    <h2 className="portfolio-title">
+                      {section.title}
+                    </h2>
+
+                    <div className="copy brief-description">
+                      {formatBlocks(section.description)}
+                    </div>
+
+                    {section.link && (
+                      <p className="site-link">
+                        <a
+                          href={section.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Visit Site
+                        </a>
+                      </p>
+                    )}
+                  </div>
+
+                  {section.video ? (
+                    <div className="media-column">
+                      <video controls muted loop autoPlay playsInline>
+                        <source
+                          src={section.video}
+                          type="video/mp4"
+                        />
+                        Your browser does not support the video tag.
+                      </video>
+                    </div>
+                  ) : !isLogofolio && section.image ? (
+                    <div className="media-column">
+                      <img
+                        src={section.image}
+                        alt={section.title}
+                      />
+                    </div>
+                  ) : isLogofolio && section.images ? (
+                    <>
+                      <div className="logo-media">
+                        <img
+                          src={section.images.white}
+                          alt={`${section.title} (White)`}
+                        />
+                      </div>
+
+                      <div className="logo-media">
+                        <img
+                          src={section.images.black}
+                          alt={`${section.title} (Black)`}
+                        />
+                      </div>
+                    </>
+                  ) : null}
+                </>
+              )}
+
+              {index === 0 && showInstruction && (
+                <div className="scroll-instruction">
+                  Click arrows or scroll horizontally →
+                </div>
+              )}
+            </section>
           );
         })}
       </motion.div>
@@ -560,225 +446,338 @@ export default function ProjectDetails({ projectData }) {
           position: relative;
           width: 100vw;
           height: 100vh;
-          overflow: hidden;
-          background: #171719;
         }
 
-        /* Horizontal slide mechanics */
         .slides-track {
           display: flex;
           width: 100vw;
           height: 100vh;
-          overflow-x: scroll;
+          overflow-x: auto;
           overflow-y: hidden;
           scroll-snap-type: x mandatory;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-        }
-
-        .slides-track::-webkit-scrollbar {
-          display: none;
-        }
-
-        .slide-wrapper {
-          position: relative;
-          flex: 0 0 100vw;
-          width: 100vw;
-          height: 100vh;
-          scroll-snap-align: start;
-          overflow: hidden;
         }
 
         .project-slide {
           position: relative;
           box-sizing: border-box;
           display: flex;
-          width: 100%;
-          height: 100%;
+          flex: 0 0 100vw;
+          width: 100vw;
+          height: 100vh;
           align-items: center;
           justify-content: space-between;
           gap: 2rem;
           padding: 2rem;
+          background: #f9f9f9;
+          scroll-snap-align: start;
         }
 
-        /* First slide overview */
-        .first-slide {
+        /* FIRST SLIDE ONLY */
+
+        .overview-slide {
+          gap: 0;
+          padding: 1.5rem;
           background: #171719;
-          color: #f8f5f2;
-          gap: 2rem;
         }
 
         .overview-panel {
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-start;
-          box-sizing: border-box;
           width: 38%;
           height: 100%;
-          max-height: 100%;
-          padding: 2.8rem 2rem 1.5rem 2.5rem;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
           overflow-y: auto;
-          overflow-x: hidden;
+          padding: 2rem 2rem 1.5rem;
           background: #f8f5f2;
-          color: #292824;
-          border-radius: 12px;
-          scrollbar-width: thin;
+          border-radius: 12px 0 0 12px;
         }
 
-        .project-heading {
+        .overview-header {
           display: flex;
           align-items: center;
           gap: 0.8rem;
+          margin-bottom: 0.8rem;
         }
 
-        .project-logo {
-          width: 32px;
-          height: 32px;
-          flex: 0 0 32px;
+        .overview-logo {
+          width: 38px;
+          height: 38px;
+          flex: 0 0 38px;
           object-fit: contain;
-        }
-
-        .project-heading-text {
-          min-width: 0;
         }
 
         .overview-title {
           margin: 0;
           color: #292824;
-          font-size: clamp(1.5rem, 2.2vw, 2.5rem);
-          line-height: 1.08;
+          font-size: clamp(1.25rem, 1.8vw, 2rem);
+          line-height: 1.1;
           font-weight: 800;
         }
 
-        .overview-tagline {
-          margin: 0.35rem 0 0;
-          color: #55544d;
-          font-size: 0.85rem;
-          line-height: 1.4;
+        .overview-intro {
+          color: #292824;
+          font-size: 0.78rem;
+          line-height: 1.5;
+          margin-bottom: 0.5rem;
         }
 
-        .overview-divider {
-          width: 55px;
-          height: 2px;
-          flex: 0 0 2px;
-          margin: 1.1rem 0 0.4rem;
-          background: ${ORANGE};
+        .overview-intro p {
+          margin: 0 0 0.5rem;
         }
 
         .overview-sections {
           display: flex;
           flex-direction: column;
-          gap: 0.55rem;
+          gap: 0.25rem;
         }
 
         .overview-section {
           margin-top: 0.55rem;
         }
 
-        .overview-label {
+        .overview-section-heading {
           display: flex;
           align-items: center;
           gap: 0.45rem;
-          margin: 0 0 0.25rem;
+          margin-bottom: 0.2rem;
+        }
+
+        .overview-section-heading h3 {
+          margin: 0;
           color: ${ORANGE};
-          font-size: 0.76rem;
-          line-height: 1.3;
+          font-size: 0.72rem;
           font-weight: 800;
-          letter-spacing: 0.07em;
+          letter-spacing: 0.08em;
         }
 
-        .overview-icon {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
+        .overview-section-icon {
+          color: ${ORANGE};
+          font-size: 1rem;
+          line-height: 1;
         }
 
-        .overview-copy {
+        .overview-section-copy {
           color: #292824;
           font-size: 0.72rem;
-          line-height: 1.42;
+          line-height: 1.45;
         }
 
-        .overview-copy :global(p) {
+        .overview-section-copy p {
           margin: 0 0 0.35rem;
         }
 
-        .overview-copy :global(ul) {
+        .overview-section-copy ul {
           margin: 0.2rem 0 0.4rem;
           padding-left: 1rem;
         }
 
-        .overview-copy :global(li) {
+        .overview-section-copy li {
           margin-bottom: 0.2rem;
         }
 
-        .overview-footer {
+        .overview-bottom {
           margin-top: 0.9rem;
-          padding-top: 0.75rem;
+          padding-top: 0.7rem;
           border-top: 1px solid rgba(41, 40, 36, 0.15);
         }
 
-        .overview-detail {
-          margin-top: 0.55rem;
-        }
-
-        .detail-heading {
+        .overview-role h3,
+        .overview-tools h3 {
           margin: 0 0 0.35rem;
           color: ${ORANGE};
-          font-size: 0.76rem;
+          font-size: 0.68rem;
           font-weight: 800;
-          letter-spacing: 0.07em;
+          letter-spacing: 0.08em;
         }
 
-        .role-list {
+        .overview-role ul {
           margin: 0;
           padding-left: 1rem;
           color: #292824;
-          font-size: 0.65rem;
+          font-size: 0.68rem;
           line-height: 1.4;
         }
 
-        .role-list li {
+        .overview-role li {
           margin-bottom: 0.15rem;
         }
 
-        .tool-icons {
+        .overview-tools {
+          margin-top: 0.65rem;
+        }
+
+        .overview-tool-icons {
           display: flex;
           flex-wrap: wrap;
           align-items: center;
-          gap: 0.45rem 0.65rem;
+          gap: 0.55rem;
         }
 
-        .tool-icon-item {
+        .overview-tool {
+          width: 21px;
+          height: 21px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .overview-tool img {
+          width: 19px;
+          height: 19px;
+          object-fit: contain;
+        }
+
+        .overview-tool span {
+          display: flex;
+          width: 19px;
+          height: 19px;
+          align-items: center;
+          justify-content: center;
+          border-radius: 4px;
+          background: #292824;
+          color: #fff;
+          font-size: 11px;
+        }
+
+        .overview-site-link {
+          margin-top: 0.7rem;
+          font-size: 0.72rem;
+        }
+
+        .overview-site-link a {
+          color: ${ORANGE};
+          text-decoration: underline;
+        }
+
+        .overview-media {
+          width: 62%;
+          height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          background: #171719;
+          border-radius: 0 12px 12px 0;
+        }
+
+        .overview-media img,
+        .overview-media video {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+
+        /* ORIGINAL REMAINING SLIDE STYLES */
+
+        .text-column {
+          width: 20%;
+          min-width: 180px;
+          max-height: 88vh;
+          overflow-y: auto;
+          padding-right: 0.5rem;
+          box-sizing: border-box;
+        }
+
+        .media-column {
+          width: 80%;
+          height: 93vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .media-column img,
+        .media-column video,
+        .logo-media img {
+          width: 100%;
+          height: auto;
+          max-height: 100%;
+          object-fit: cover;
+          border-radius: 12px;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 1);
+          background: #fff;
+        }
+
+        .media-column video {
+          background: #000;
+        }
+
+        .logo-media {
+          width: 40%;
+          height: 75vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .section-label {
+          margin: 1.05rem 0 0.4rem;
+          color: ${ORANGE};
+          font-size: 0.78rem;
+          font-weight: 800;
+          letter-spacing: 0.09em;
+        }
+
+        .detail-section {
+          margin-top: 0.75rem;
+        }
+
+        .copy {
+          color: #292824;
+          font-size: 0.86rem;
+          line-height: 1.55;
+        }
+
+        .copy-paragraph {
+          margin: 0 0 0.7rem;
+        }
+
+        .copy-list {
+          margin: 0.25rem 0 0.75rem;
+          padding-left: 1.2rem;
+        }
+
+        .copy-list li {
+          margin: 0 0 0.4rem;
+          padding-left: 0.15rem;
+        }
+
+        .tool-grid {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.65rem 1rem;
+          margin: 0.55rem 0 0.8rem;
+        }
+
+        .tool-item {
           display: inline-flex;
           align-items: center;
-          gap: 0.3rem;
+          gap: 0.42rem;
           color: #292824;
-          font-size: 0.62rem;
-          white-space: nowrap;
+          font-size: 0.78rem;
         }
 
-        .tool-icon-item img {
-          width: 15px;
-          height: 15px;
+        .tool-item img {
+          width: 19px;
+          height: 19px;
           object-fit: contain;
         }
 
         .tool-fallback {
           display: inline-flex;
-          width: 15px;
-          height: 15px;
+          width: 19px;
+          height: 19px;
           align-items: center;
           justify-content: center;
-          border-radius: 3px;
+          border-radius: 4px;
           background: #292824;
           color: white;
-          font-size: 9px;
+          font-size: 12px;
         }
 
         .site-link {
-          margin: 0.65rem 0 0;
-          font-size: 0.72rem;
+          margin-top: 0.7rem;
+          font-size: 0.8rem;
         }
 
         .site-link a {
@@ -786,192 +785,30 @@ export default function ProjectDetails({ projectData }) {
           text-decoration: underline;
         }
 
-        /* First slide media */
-        .overview-media {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 62%;
-          height: 100%;
-          min-width: 0;
-          overflow: hidden;
-        }
-
-        .overview-media img,
-        .overview-media video {
-          display: block;
-          width: 100%;
-          height: 100%;
-          max-height: 92vh;
-          object-fit: contain;
-          border-radius: 10px;
-          background: #222;
-        }
-
-        .media-placeholder {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 100%;
-          height: 80%;
-          border: 1px solid rgba(255, 255, 255, 0.15);
-          border-radius: 10px;
-          color: #f8f5f2;
-          font-size: 1.2rem;
-        }
-
-        /* Remaining slides */
-        .content-slide {
-          background: #f9f9f9;
-          color: #292824;
-        }
-
-        .text-column {
-          box-sizing: border-box;
-          width: 20%;
-          min-width: 180px;
-          max-height: 88vh;
-          padding-right: 0.5rem;
-          overflow-y: auto;
-          scrollbar-width: thin;
-        }
-
-        .portfolio-title {
-          margin: 0 0 0.8rem;
-          color: #292824;
-          font-size: 1.2rem;
-          line-height: 1.2;
-          font-weight: 800;
-        }
-
-        .brief-description {
-          margin-top: 0.5rem;
-        }
-
-        .copy {
-          color: #292824;
-          font-size: 0.76rem;
-          line-height: 1.5;
-        }
-
-        .copy-paragraph {
-          margin: 0 0 0.65rem;
-        }
-
-        .copy-list {
-          margin: 0.25rem 0 0.65rem;
-          padding-left: 1.1rem;
-        }
-
-        .copy-list li {
-          margin-bottom: 0.3rem;
-          padding-left: 0.1rem;
-        }
-
-        .media-column {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 80%;
-          height: 93vh;
-          min-width: 0;
-        }
-
-        .media-column img,
-        .media-column video,
-        .logo-media img {
-          display: block;
-          width: 100%;
-          height: auto;
-          max-height: 100%;
-          object-fit: contain;
-          border-radius: 10px;
-          background: #fff;
-        }
-
-        .logo-media {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 40%;
-          height: 75vh;
-        }
-
         .scroll-instruction {
           position: absolute;
-          z-index: 5;
           bottom: 20px;
           left: 50%;
           transform: translateX(-50%);
-          padding: 7px 13px;
+          padding: 8px 16px;
           border-radius: 20px;
-          background: rgba(0, 0, 0, 0.65);
+          background: rgba(0, 0, 0, 0.6);
           color: white;
-          font-size: 0.72rem;
+          font-size: 14px;
           white-space: nowrap;
-          pointer-events: none;
-        }
-
-        /* Navigation */
-        .backButton {
-          position: fixed;
-          z-index: 40;
-          top: 1.5rem;
-          left: 2rem;
-          padding: 0.5rem 0.8rem;
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          border-radius: 4px;
-          background: rgba(23, 23, 25, 0.85);
-          color: white;
-          font-size: 0.75rem;
-          cursor: pointer;
-        }
-
-        .navArrow {
-          position: fixed;
-          z-index: 40;
-          top: 50%;
-          transform: translateY(-50%);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 36px;
-          height: 36px;
-          border: 0;
-          border-radius: 50%;
-          background: rgba(20, 20, 20, 0.72);
-          color: white;
-          font-size: 1.3rem;
-          cursor: pointer;
-        }
-
-        .leftArrow {
-          left: 12px;
-        }
-
-        .rightArrow {
-          right: 12px;
         }
 
         .portrait-warning {
           position: fixed;
-          z-index: 999;
           inset: 0;
+          z-index: 999;
           display: flex;
           align-items: center;
           justify-content: center;
           padding: 2rem;
-          background: rgba(0, 0, 0, 0.9);
+          background: rgba(0, 0, 0, 0.88);
           color: white;
           text-align: center;
-        }
-
-        .portrait-warning h2 {
-          font-size: 1.2rem;
-        }
-
-        .portrait-warning p {
-          font-size: 0.85rem;
         }
 
         @media (max-width: 800px) {
@@ -980,46 +817,21 @@ export default function ProjectDetails({ projectData }) {
             padding: 1.25rem;
           }
 
+          .overview-slide {
+            gap: 0;
+            padding: 1rem;
+          }
+
           .overview-panel {
-            width: 42%;
-            padding: 2.8rem 1rem 1rem;
+            padding: 1.2rem;
           }
 
           .overview-media {
-            width: 58%;
-          }
-
-          .overview-title {
-            font-size: 1.4rem;
-          }
-
-          .overview-tagline {
-            font-size: 0.75rem;
-          }
-
-          .overview-copy {
-            font-size: 0.68rem;
-          }
-
-          .text-column {
-            width: 24%;
-            min-width: 150px;
-          }
-
-          .media-column {
-            width: 76%;
+            width: 62%;
           }
 
           .copy {
-            font-size: 0.7rem;
-          }
-
-          .tool-icons {
-            gap: 0.35rem;
-          }
-
-          .tool-icon-item {
-            font-size: 0.58rem;
+            font-size: 0.76rem;
           }
         }
       `}</style>
@@ -1039,7 +851,8 @@ export async function getStaticPaths() {
 }
 
 export async function getStaticProps({ params }) {
-  const projectData = projectDetails.projects[params.slug] || null;
+  const projectData =
+    projectDetails.projects[params.slug] || null;
 
   return {
     props: { projectData },
