@@ -605,7 +605,20 @@ export default function ProjectDetails({ projectData }) {
             ? splitDescription(section.description)
             : { intro: section.description, role: "", tools: [] };
 
-          const roleLines = parsed.role ? wrapLines(parsed.role) : [];
+          // Structured role and tools in meta win over text parsed from
+          // the description.
+          const metaRole = projectData?.meta?.role || "";
+          const metaTools = Array.isArray(projectData?.meta?.tools)
+            ? projectData.meta.tools
+            : [];
+          const roleText = isFirstSlide ? metaRole || parsed.role : "";
+          const toolItems = isFirstSlide
+            ? metaTools.length > 0
+              ? metaTools
+              : parsed.tools
+            : [];
+
+          const roleLines = roleText ? wrapLines(roleText) : [];
 
           return (
             <section
@@ -681,7 +694,7 @@ export default function ProjectDetails({ projectData }) {
 
                 {/* My Role and Tools sit together at the bottom */}
                 {isFirstSlide &&
-                  (roleLines.length > 0 || parsed.tools.length > 0) && (
+                  (roleLines.length > 0 || toolItems.length > 0) && (
                     <div className="project-meta-row">
                       {roleLines.length > 0 && (
                         <div className="project-meta-block project-role-block">
@@ -701,7 +714,7 @@ export default function ProjectDetails({ projectData }) {
                         </div>
                       )}
 
-                      {parsed.tools.length > 0 && (
+                      {toolItems.length > 0 && (
                         <div className="project-meta-block project-tools-block">
                           <h3
                             className="brief-subtitle"
@@ -709,7 +722,7 @@ export default function ProjectDetails({ projectData }) {
                           >
                             Tools
                           </h3>
-                          <ToolList tools={parsed.tools} />
+                          <ToolList tools={toolItems} />
                         </div>
                       )}
                     </div>
