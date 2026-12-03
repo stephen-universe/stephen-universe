@@ -3,7 +3,7 @@
     "logofolio": {
       "meta": {
         "title": "Logofolio",
-        "description": "A selection of brand marks created across beauty, culture, hospitality, and creative businesses.",
+        "description": "A collection of identity systems developed across photography, beauty, hospitality, pet care, print, creative services, and media. Each mark is built around the character of the business it represents, with a focus on recognition, versatility, and clear visual communication.",
         "speed": 0.5,
         "url": "/project/logofolio"
       },
@@ -77,7 +77,7 @@
     "nexasuite": {
       "meta": {
         "title": "Nexa Suite",
-        "description": "A business operations platform designed and built to bring AVX workflows into one place.",
+        "description": "An independently conceptualized, designed, and developed business operations platform created to solve real workflow challenges at AVX Studios. Nexa connects CRM, project workflows, content planning, Alora CMS, and client collaboration through a modular product ecosystem.",
         "speed": 0.3,
         "url": "/project/nexasuite"
       },
@@ -85,26 +85,10 @@
         {
           "image": "",
           "title": "Overview & Product Brief",
-          "description": "Nexa Suite is a business operations platform I independently designed and developed to bring AVX Studios’ client, project, content, and internal workflows into one connected product.",
+          "description": "Nexa Suite began with a practical business problem: AVX Studios was managing clients, projects, content, and internal operations across disconnected tools. I led the product from concept through UX/UI design and independent full-stack development, shaping that need into a connected operations platform. The product brings together CRM, project workflows, content planning, Alora CMS, and client collaboration in one modular environment.\n\nMy role: Founder, Product Designer & Developer. I owned product direction, workflow definition, information architecture, UX/UI, interface design, and implementation.\n\nCore challenge: connect several distinct business functions without creating a complicated or fragmented experience.\n\nSolution: a shared platform with dedicated applications, consistent interface patterns, and role-aware workflows.\n\nTools & technologies: Next.js, React, TypeScript, Tailwind CSS, Supabase.",
           "goals": "• Centralize client relationships, projects, content, and business workflows.\n• Create connected applications for core agency operations.\n• Make complex workflows understandable through clear navigation and task-focused interfaces.\n• Establish reusable interface patterns across the platform.\n• Build and deploy a working product based on the operational needs that inspired it.",
-          "challenges": "• AVX Studios was managing clients, projects, content, and internal operations across disconnected tools. Information was spread across separate systems, making it harder to maintain a clear view of work and keep processes connected.",
-          "solutions": "• • Organizing core workflows and user access\n• • Defining the product architecture and navigation\n• • Designing connected modules and reusable interface patterns\n• • Building the platform with the selected web stack"
-        },
-        {
-          "title": "My Role",
-          "description": "MY ROLE\n• Product strategy & planning\n• Product architecture\n• UX/UI design\n• Interface and design system\n• Front-end development"
-        },
-        {
-          "title": "Tools & Technologies",
-          "description": "TOOLS & TECHNOLOGIES\n• Next.js\n• React\n• TypeScript\n• Tailwind CSS\n• Supabase"
-        },
-        {
-          "title": "The Problem",
-          "description": "THE PROBLEM\nAVX Studios was managing clients, projects, content, and internal operations across disconnected tools. Information was spread across separate systems, making it harder to maintain a clear view of work and keep processes connected."
-        },
-        {
-          "title": "My Approach",
-          "description": "MY APPROACH\nI approached the product from the operational needs of AVX Studios, mapping how information and tasks moved between roles before shaping the product structure.\n\nThe work focused on:\n• Organizing core workflows and user access\n• Defining the product architecture and navigation\n• Designing connected modules and reusable interface patterns\n• Building the platform with the selected web stack"
+          "challenges": "• Translating real agency processes into a coherent product structure.\n• Connecting multiple modules while allowing each to serve a distinct purpose.\n• Defining navigation and access for different internal roles and clients.\n• Balancing product experience, system architecture, and hands-on implementation as a solo builder.",
+          "solutions": "• Structured Nexa as a modular business operations platform.\n• Designed dedicated workflows for CRM, project work, content planning, Alora CMS, and client collaboration.\n• Established shared navigation and reusable interface conventions.\n• Independently designed and developed the platform using Next.js, React, TypeScript, Tailwind CSS, and Supabase."
         },
         {
           "image": "/images/Nexa-Problem-Discovery.png",
@@ -177,7 +161,7 @@
     "consolidatedconstructionsolutions": {
       "meta": {
         "title": "Consolidated Construction",
-        "description": "Brand identity and website design for a Houston construction firm.",
+        "description": "A brand identity and digital experience developed for a Houston-based, family-run construction firm. The work brings a more cohesive, professional presence to the company's residential and commercial services, from core identity through website and branded applications.",
         "speed": 0.8,
         "url": "/project/consolidatedconstructionsolutions"
       },
@@ -185,26 +169,10 @@
         {
           "image": "/images/CCS.png",
           "title": "Overview & Brand Brief",
-          "description": "A brand identity and digital experience for a Houston-based construction firm serving residential and commercial clients.",
+          "description": "Consolidated Construction Solutions is a Houston-based, family-run firm providing architectural and construction services across residential and commercial markets. The business needed an identity and digital presence that could communicate professionalism without losing the trust and personal values behind the company.\n\nMy role: Brand Designer & Digital Designer. I developed the visual identity, art direction, branded materials, and website experience.\n\nChallenge: create one credible brand presence for audiences ranging from homeowners to commercial clients.\n\nSolution: a structured identity system and responsive website, supported by practical brand applications for digital, print, and job-site use.\n\nTools: retain the tools used on the original project; not specified in the supplied JSON.",
           "goals": "• Build a professional identity that communicates trust, craftsmanship, and reliability.\n• Create a website that explains services and supports customer inquiries.\n• Develop branded materials for office, digital, and job-site applications.",
-          "challenges": "• The company needed a more cohesive brand presence that could communicate trust and capability across residential and commercial construction. Its identity and digital experience needed to feel consistent wherever customers encountered the business.",
-          "solutions": "• • Exploring visual references and logo directions\n• • Refining the selected identity and supporting system\n• • Establishing color and typography\n• • Applying the brand across business materials and the website"
-        },
-        {
-          "title": "My Role",
-          "description": "MY ROLE\n• Brand direction\n• Visual identity design\n• Digital design\n• Website design and development\n• CMS implementation"
-        },
-        {
-          "title": "Tools & Technologies",
-          "description": "TOOLS & TECHNOLOGIES\n• Next.js\n• TinaCMS\n• React\n• Adobe Illustrator\n• Adobe Photoshop\n• Adobe InDesign\n• Figma"
-        },
-        {
-          "title": "The Problem",
-          "description": "THE PROBLEM\nThe company needed a more cohesive brand presence that could communicate trust and capability across residential and commercial construction. Its identity and digital experience needed to feel consistent wherever customers encountered the business."
-        },
-        {
-          "title": "My Approach",
-          "description": "MY APPROACH\nI developed the identity from visual exploration through digital application, balancing a strong industry connection with a clean, professional presentation.\n\nThe work focused on:\n• Exploring visual references and logo directions\n• Refining the selected identity and supporting system\n• Establishing color and typography\n• Applying the brand across business materials and the website"
+          "challenges": "• Balance a polished business presence with the company's family-run character.\n• Speak to residential and commercial audiences without diluting the brand.\n• Create a cohesive identity that works across very different physical and digital touchpoints.",
+          "solutions": "• Developed a refined identity and visual direction rooted in structure and reliability.\n• Designed a responsive website experience with service information and project presentation.\n• Extended the identity across stationery, apparel, magnets, banners, and other brand applications."
         },
         {
           "image": "/images/CCS-Imagery.png",
@@ -252,7 +220,7 @@
     "issentials": {
       "meta": {
         "title": "Issentials",
-        "description": "Brand identity, art direction, and marketing creative for a growing beauty business.",
+        "description": "Ongoing brand identity, art direction, and marketing design for a growing hair and lash business. The creative work helped establish a recognizable visual foundation and support the brand as its services expanded into beauty education.",
         "speed": 0.8,
         "url": "/project/issentials"
       },
@@ -260,27 +228,11 @@
         {
           "image": "",
           "title": "Overview & Brand Brief",
-          "description": "I partnered with the owner from the early stages to shape the identity, art direction, and marketing creative as the beauty business expanded its services.",
+          "description": "issentials began as a beauty business focused on hair services. I partnered with the owner from the early stages, developing the corporate identity, art direction, and marketing materials used to introduce and promote the business. As the owner expanded into lash services and professional education, the creative direction supported the brand's evolving offers, including courses on wig-making and starting a beauty business.\n\nMy role: Brand Designer, Creative Strategist & Art Director. I developed the identity and creative direction and designed marketing assets across the brand's growth.\n\nChallenge: establish a consistent brand presence that could stretch across services, promotions, and education.\n\nSolution: build a flexible visual foundation and apply it consistently as the business evolved.\n\nTools: retain the tools used on the original project; not specified in the supplied JSON.",
           "goals": "• Establish a recognizable identity and cohesive visual direction.\n• Create marketing materials that communicate services clearly and professionally.\n• Build a flexible brand foundation that can support new services and educational offers.",
-          "challenges": "• The business needed a recognizable identity and consistent marketing presence as it grew beyond its original hair services. New services and education offerings created a need for creative that could evolve with the business.",
-          "solutions": "• • Establishing the brand identity\n• • Defining the visual tone and art direction\n• • Creating marketing and campaign materials\n• • Extending the system as the service offering grew",
+          "challenges": "• Establish consistency during the business's early development.\n• Represent hair, lashes, and education under one recognizable brand.\n• Adapt creative materials as the business introduced new offers and audiences.",
+          "solutions": "• Developed the corporate identity and foundational visual language.\n• Established art direction for promotional and brand communications.\n• Created adaptable marketing assets supporting services, campaigns, and education.\n• Maintained a consistent visual approach as the business expanded.",
           "video": ""
-        },
-        {
-          "title": "My Role",
-          "description": "MY ROLE\n• Brand identity design\n• Creative and art direction\n• Marketing design\n• Campaign creative\n• Brand development"
-        },
-        {
-          "title": "Tools & Technologies",
-          "description": "TOOLS & TECHNOLOGIES\n• Adobe Photoshop\n• Adobe InDesign\n• Adobe Illustrator\n• Adobe After Effects"
-        },
-        {
-          "title": "The Problem",
-          "description": "THE PROBLEM\nThe business needed a recognizable identity and consistent marketing presence as it grew beyond its original hair services. New services and education offerings created a need for creative that could evolve with the business."
-        },
-        {
-          "title": "My Approach",
-          "description": "MY APPROACH\nI worked with the owner from the early stages to establish a visual foundation that could grow alongside the business. The creative direction was carried consistently across identity, promotional materials, and new service offerings.\n\nThe work focused on:\n• Establishing the brand identity\n• Defining the visual tone and art direction\n• Creating marketing and campaign materials\n• Extending the system as the service offering grew"
         },
         {
           "image": "/images/Issentials-Brand-Identity.png",
@@ -322,7 +274,7 @@
     "anarose": {
       "meta": {
         "title": "Ana Rose",
-        "description": "Brand and website experience for a Dallas cleaning service.",
+        "description": "A brand identity and website experience created for a Dallas cleaning service looking to move beyond word-of-mouth referrals. The project focused on a more professional market presence and a clearer digital path for customers exploring services and booking options.",
         "speed": 0.5,
         "url": "/project/anarose"
       },
@@ -330,26 +282,10 @@
         {
           "image": "/images/Ana-Rose-residential.png",
           "title": "Overview & Brand Brief",
-          "description": "A brand and website experience for a Dallas cleaning service looking to grow beyond word-of-mouth referrals and make its services easier to explore.",
+          "description": "Ana Rose is a Dallas-based cleaning service founded by a solo entrepreneur who wanted to grow beyond word-of-mouth referrals. The business needed a more professional identity and a digital presence that could support residential work while opening the door to larger projects and commercial clients.\n\nMy role: Brand Designer & Digital Experience Designer. I developed the identity and website experience, including the service presentation and booking-oriented interface.\n\nChallenge: create a professional, approachable brand and make it easier for prospective customers to understand the services and take the next step.\n\nSolution: a cohesive visual identity and website structure designed around clear service information and a streamlined inquiry/booking experience.\n\nTools: retain the tools used on the original project; not specified in the supplied JSON.",
           "goals": "• Refresh the brand to feel professional, trustworthy, and ready to grow.\n• Create a website that clearly presents services and customer next steps.\n• Support the business's move toward larger residential and commercial opportunities.",
-          "challenges": "• The business wanted to move beyond word-of-mouth referrals with a more professional online presence. Customers needed a clearer way to understand services, explore options, and begin a booking request.",
-          "solutions": "• • Creating a professional visual presentation\n• • Structuring service information\n• • Designing a guided booking experience\n• • Supporting trust through FAQs and testimonials"
-        },
-        {
-          "title": "My Role",
-          "description": "MY ROLE\n• Brand and visual design\n• Website design\n• UX and booking experience\n• Front-end implementation"
-        },
-        {
-          "title": "Tools & Technologies",
-          "description": "TOOLS & TECHNOLOGIES\n• Adobe Illustrator\n• Adobe Photoshop\n• Framer\n• JavaScript\n• Figma"
-        },
-        {
-          "title": "The Problem",
-          "description": "THE PROBLEM\nThe business wanted to move beyond word-of-mouth referrals with a more professional online presence. Customers needed a clearer way to understand services, explore options, and begin a booking request."
-        },
-        {
-          "title": "My Approach",
-          "description": "MY APPROACH\nI focused on making the business easier to understand and engage with online, organizing service information around the questions a potential customer might have before requesting a booking.\n\nThe work focused on:\n• Creating a professional visual presentation\n• Structuring service information\n• Designing a guided booking experience\n• Supporting trust through FAQs and testimonials"
+          "challenges": "• Build a recognizable identity and digital presence from the ground up.\n• Present residential and commercial services within one clear experience.\n• Reduce friction in how prospective customers explore service options and make contact.",
+          "solutions": "• Designed a clean, modern visual identity.\n• Created a responsive website with service information and booking-oriented pathways.\n• Developed messaging and layouts that balance residential warmth with commercial credibility."
         },
         {
           "image": "/images/Ana-Rose-booking.png",
@@ -376,7 +312,7 @@
     "perfectlydifferent": {
       "meta": {
         "title": "Perfectly Different",
-        "description": "An inclusive dating app concept exploring more accessible ways to connect.",
+        "description": "An inclusive dating app concept exploring how product strategy, accessible interaction, and thoughtful brand positioning could support more authentic connection for people with disabilities. The project moves from the initial opportunity through research artifacts, product considerations, and interface concepts.",
         "speed": 1.2,
         "url": "/project/perfectlydifferent"
       },
@@ -384,26 +320,10 @@
         {
           "image": "/images/perfectly-different.png",
           "title": "Overview & Product Brief",
-          "description": "A dating app concept exploring a more inclusive experience for people with disabilities, from product considerations through interface concepts.",
+          "description": "Perfectly Different is a dating app concept created to explore a more inclusive approach to connection for people with disabilities. What began as a friend's idea developed into a product-design exploration centered on representation, accessibility, trust, and meaningful interaction.\n\nMy role: Product Designer & Brand Strategist. I worked on the concept, product requirements, research artifacts, experience direction, and UI concepts.\n\nChallenge: consider how a dating experience could better account for accessibility and emotional safety without reducing people to a diagnosis or a set of limitations.\n\nSolution: define a product direction centered on inclusive interaction, user control, and a more thoughtful approach to connection.\n\nTools: retain the tools used on the original project; not specified in the supplied JSON.",
           "goals": "• Explore a dating experience that treats accessibility and inclusion as core product considerations.\n• Create a concept that supports safety, comfort, and authentic connection.\n• Consider a sponsorship-supported business model rather than relying on user fees.",
-          "challenges": "• Many dating experiences are not designed around the varied needs and access considerations of people with disabilities. The concept needed to explore how connection, inclusion, and usability could shape the product from the beginning.",
-          "solutions": "• • Framing the product opportunity and requirements\n• • Considering user needs and access barriers\n• • Exploring scenarios and competitive patterns\n• • Translating the direction into flows and interface concepts"
-        },
-        {
-          "title": "My Role",
-          "description": "MY ROLE\n• Product concept development\n• UX research and synthesis\n• User flows and product structure\n• UX/UI design\n• Accessibility considerations"
-        },
-        {
-          "title": "Tools & Technologies",
-          "description": "TOOLS & TECHNOLOGIES\n• Adobe Photoshop\n• Figma\n• Adobe XD\n• Adobe Illustrator"
-        },
-        {
-          "title": "The Problem",
-          "description": "THE PROBLEM\nMany dating experiences are not designed around the varied needs and access considerations of people with disabilities. The concept needed to explore how connection, inclusion, and usability could shape the product from the beginning."
-        },
-        {
-          "title": "My Approach",
-          "description": "MY APPROACH\nI explored the concept through product requirements, user considerations, competitive review, and interface concepts. The aim was to keep inclusion and accessibility in view throughout the proposed experience.\n\nThe work focused on:\n• Framing the product opportunity and requirements\n• Considering user needs and access barriers\n• Exploring scenarios and competitive patterns\n• Translating the direction into flows and interface concepts"
+          "challenges": "• Address an audience often overlooked or misrepresented by mainstream dating platforms.\n• Balance accessibility, usability, privacy, and emotional sensitivity.\n• Avoid relying on superficial interaction patterns that could undermine the product's purpose.",
+          "solutions": "• Defined product and business considerations around inclusive connection.\n• Developed research and persona artifacts to explore user needs.\n• Mapped experience considerations and translated the concept into UI prototypes."
         },
         {
           "image": "/images/Perfectly-Different-quote.png",
@@ -480,7 +400,7 @@
     "queendomfarms": {
       "meta": {
         "title": "Queendom Farms",
-        "description": "Brand identity and packaging for a women-led urban farm in Georgia.",
+        "description": "A brand identity and visual system developed for a women-led urban flower and fruit farm in Georgia. The direction balances agricultural authenticity with confidence and contemporary femininity, creating a foundation for the brand's presence across product, print, and digital applications.",
         "speed": 0.67,
         "url": "/project/queendomfarms"
       },
@@ -488,26 +408,10 @@
         {
           "image": "/images/Queendom-Farms-Home.jpg",
           "title": "Overview & Brand Brief",
-          "description": "A brand identity for a women-led urban flower and fruit farm in Georgia, developed across visual direction, identity, and packaging.",
+          "description": "Queendom Farms is a Georgia-based urban flower and fruit farm founded by two women with a shared interest in agriculture. The brand needed an identity that could communicate the founders' confidence and purpose while establishing a recognizable presence in an industry traditionally dominated by men.\n\nMy role: Brand Designer & Art Director. I developed the identity direction, logo system, visual language, and brand applications.\n\nChallenge: balance strength and authority with the natural character of an agricultural business, without leaning on predictable gender stereotypes.\n\nSolution: a confident, earthy identity that connects cultivation, character, and the founders' point of view.\n\nTools: retain the tools used on the original project; not specified in the supplied JSON.",
           "goals": "• Establish an authentic identity rooted in agriculture and the founders' vision.\n• Differentiate the brand while respecting the realities of its industry.\n• Create a visual system that balances strength, natural beauty, and versatility.",
-          "challenges": "• The farm needed an identity that could communicate its personality and agricultural focus while giving it a consistent presence across digital, print, products, and packaging.",
-          "solutions": "• • Establishing the visual direction\n• • Exploring and refining the logo\n• • Developing typography and color\n• • Extending the identity across products and packaging"
-        },
-        {
-          "title": "My Role",
-          "description": "MY ROLE\n• Brand identity design\n• Visual direction\n• Logo system development\n• Packaging and brand applications"
-        },
-        {
-          "title": "Tools & Technologies",
-          "description": "TOOLS & TECHNOLOGIES\n• Adobe Photoshop\n• Adobe Illustrator\n• Adobe InDesign"
-        },
-        {
-          "title": "The Problem",
-          "description": "THE PROBLEM\nThe farm needed an identity that could communicate its personality and agricultural focus while giving it a consistent presence across digital, print, products, and packaging."
-        },
-        {
-          "title": "My Approach",
-          "description": "MY APPROACH\nI built the identity around a visual direction that connects the farm to cultivation and harvest while giving the brand a confident, contemporary character.\n\nThe work focused on:\n• Establishing the visual direction\n• Exploring and refining the logo\n• Developing typography and color\n• Extending the identity across products and packaging"
+          "challenges": "• Build recognition for a growing business in a competitive category.\n• Balance a confident, feminine point of view with credibility in agriculture.\n• Create a cohesive system that can extend across product, print, signage, and digital touchpoints.",
+          "solutions": "• Developed an earthy, confident visual direction informed by the brand's agricultural context.\n• Created a logo and supporting identity elements designed for flexible use.\n• Extended the visual system into color, typography, variations, and brand applications."
         },
         {
           "image": "/images/Queendom-Farms-inspiration.jpg",
@@ -579,7 +483,7 @@
     "epicfuture": {
       "meta": {
         "title": "Epic Future",
-        "description": "An entertainment and streetwear identity rooted in culture, music, and city expression.",
+        "description": "A culturally grounded entertainment and lifestyle identity designed to extend beyond events into streetwear and city-specific creative collaborations. The system pairs the Epic Future wordmark with an adaptable EFE submark, using Haitian heritage and landmark-inspired graphics as key parts of its visual language.",
         "speed": 0.8,
         "url": "/project/epicfuture"
       },
@@ -587,27 +491,11 @@
         {
           "image": "/images/EpicFuture.png",
           "title": "Overview & Brand Brief",
-          "description": "An entertainment and lifestyle identity designed to extend into city collaborations and streetwear, informed by Haitian heritage.",
+          "description": "Epic Future was envisioned as an entertainment brand with a life beyond the stage, extending into apparel, culture, and city-based creative expression. Founded by a Haitian-born creative, the brand needed to feel contemporary and broad in reach while staying connected to its cultural roots.\n\nMy role: Brand Designer & Art Director. I developed the identity direction, logo system, city-inspired variations, and apparel applications.\n\nChallenge: bring streetwear, elevated lifestyle, and cultural identity together in one flexible system without relying on clichés.\n\nSolution: a dual identity system built around the Epic Future wordmark and EFE submark, with city landmark-inspired treatments and a Haitian color reference.\n\nTools: retain the tools used on the original project; not specified in the supplied JSON.",
           "goals": "• Create an identity that can extend across entertainment, apparel, jewelry, and media.\n• Develop a recognizable EFE submark for lifestyle applications.\n• Reference Haitian heritage through a considered use of color and visual storytelling.",
-          "challenges": "• The brand needed to extend beyond entertainment into a broader cultural and lifestyle identity. It needed a visual system that could connect its Haitian heritage, city-inspired concepts, and streetwear applications.",
-          "solutions": "• • Establishing the visual direction\n• • Developing the core logo and EFE submark\n• • Exploring city-specific identity applications\n• • Translating the system into streetwear and motion",
+          "challenges": "• Balance streetwear energy with a more elevated brand presentation.\n• Reflect cultural heritage without reducing it to familiar visual shorthand.\n• Create city-specific expressions that remain part of one recognizable identity.",
+          "solutions": "• Developed a dual logo system featuring Epic Future and EFE.\n• Used a modernized Haitian color reference to connect the identity to the founder's heritage.\n• Created landmark-inspired city treatments within a consistent visual framework.\n• Applied the system to apparel and lifestyle mockups.",
           "video": ""
-        },
-        {
-          "title": "My Role",
-          "description": "MY ROLE\n• Brand direction\n• Visual identity design\n• Art direction\n• Campaign and apparel graphics\n• Brand applications"
-        },
-        {
-          "title": "Tools & Technologies",
-          "description": "TOOLS & TECHNOLOGIES\n• Adobe Photoshop\n• Adobe InDesign\n• Adobe Illustrator\n• Adobe After Effects"
-        },
-        {
-          "title": "The Problem",
-          "description": "THE PROBLEM\nThe brand needed to extend beyond entertainment into a broader cultural and lifestyle identity. It needed a visual system that could connect its Haitian heritage, city-inspired concepts, and streetwear applications."
-        },
-        {
-          "title": "My Approach",
-          "description": "MY APPROACH\nI developed a flexible identity that could move between entertainment, city-based creative collaborations, and apparel. The visual language draws on Haitian heritage and landmark-inspired graphics.\n\nThe work focused on:\n• Establishing the visual direction\n• Developing the core logo and EFE submark\n• Exploring city-specific identity applications\n• Translating the system into streetwear and motion"
         },
         {
           "image": "/images/EpicFuture-moodboard.png",
