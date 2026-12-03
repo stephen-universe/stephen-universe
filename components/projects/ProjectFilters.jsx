@@ -111,13 +111,16 @@ export default function ProjectFilters({ active, onChange }) {
       </nav>
 
       <style jsx global>{`
+        /* Sits in normal flow right above the first project, then sticks
+           under the header while the projects scroll beneath it.
+           Set --header-height on a parent (or edit the fallback). */
         .space-filters {
-          position: fixed;
+          position: sticky;
+          top: calc(var(--header-height, 4.5rem) + 0.5rem);
           z-index: 20;
-          top: clamp(4.5rem, 9vh, 6.5rem);
-          left: 50%;
-          transform: translateX(-50%);
+          width: fit-content;
           max-width: min(92vw, 980px);
+          margin: 0 auto 1.5rem;
         }
 
         .space-filters-track {
