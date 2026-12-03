@@ -41,6 +41,20 @@
     "statement1": "And I",
     "statement2": "experiences!"
   },
+  "experience": [
+    {
+      "period": "Feb 2016 to Present",
+      "title": "Founder & Lead Designer",
+      "org": "AVX Studios",
+      "description": "Independent creative agency covering brand identity, graphic design, marketing, websites, and audio and video production."
+    }
+  ],
+  "profileLinks": {
+    "resumeUrl": "",
+    "resumeLabel": "Download résumé",
+    "linkedinUrl": "",
+    "linkedinLabel": "LinkedIn"
+  } 
   "projectSection": {
     "title": "Featured Projects",
     "projects": [
