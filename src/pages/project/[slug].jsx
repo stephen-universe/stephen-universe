@@ -26,6 +26,7 @@ function cleanBullet(line) {
   return line.replace(/^\s*(?:[•●▪◦*-]|\d+[.)])\s*/, "").trim();
 }
 
+// Used for slide descriptions where formatted lists may be appropriate.
 function renderFormattedText(value) {
   if (!value) return null;
 
@@ -77,6 +78,25 @@ function renderFormattedText(value) {
   flushBullets();
 
   return blocks;
+}
+
+// Used for Goals, Challenges, and Solutions.
+// Removes bullet characters, indentation, and unnecessary line breaks.
+function renderSectionText(value) {
+  if (!value) return null;
+
+  const text = String(value)
+    .replace(/\\n/g, "\n")
+    .split("\n")
+    .map((line) => cleanBullet(line))
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <p className="section-plain-text">
+      {text}
+    </p>
+  );
 }
 
 function splitDescription(description = "") {
@@ -135,17 +155,23 @@ function ToolList({ tools }) {
 
           return (
             <div className="tool-icon-item" key={tool} title={tool}>
-              {slug ? (
+              {slug && (
                 <img
                   className="tool-icon"
                   src={`https://cdn.simpleicons.org/${slug}`}
                   alt=""
                   loading="lazy"
+                  style={{
+                    width: "0.7rem",
+                    height: "0.7rem",
+                    maxWidth: "0.7rem",
+                    maxHeight: "0.7rem",
+                  }}
                   onError={(event) => {
                     event.currentTarget.style.display = "none";
                   }}
                 />
-              ) : null}
+              )}
 
               <span>{tool}</span>
             </div>
@@ -161,19 +187,27 @@ function LabeledContent({ label, value }) {
 
   return (
     <div className="project-detail-section">
-      <h3 className="brief-subtitle">
-        <span className="brief-heading-icon" aria-hidden="true">
+      <h3
+        className="brief-subtitle"
+        style={{ color: ORANGE }}
+      >
+        <span
+          className="brief-heading-icon"
+          aria-hidden="true"
+          style={{ color: ORANGE }}
+        >
           {label === "GOALS"
             ? "◎"
             : label === "CHALLENGES"
             ? "◇"
             : "✓"}
         </span>
+
         {label}
       </h3>
 
-      <div className="project-copy">
-        {renderFormattedText(value)}
+      <div className="project-copy section-copy">
+        {renderSectionText(value)}
       </div>
     </div>
   );
@@ -196,7 +230,6 @@ export default function ProjectDetails({ projectData }) {
     };
 
     checkOrientation();
-
     window.addEventListener("resize", checkOrientation);
 
     return () => {
@@ -207,48 +240,60 @@ export default function ProjectDetails({ projectData }) {
   const goToSlide = (index) => {
     setShowInstruction(false);
 
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({
-        left: window.innerWidth * index,
+    const container = scrollRef.current;
+
+    if (container) {
+      container.scrollTo({
+        left: container.clientWidth * index,
         behavior: "smooth",
       });
     }
   };
 
-  const nextSlide = () =>
-    currentSlide < content.length - 1 &&
-    goToSlide(currentSlide + 1);
+  const nextSlide = () => {
+    if (currentSlide < content.length - 1) {
+      goToSlide(currentSlide + 1);
+    }
+  };
 
-  const prevSlide = () =>
-    currentSlide > 0 &&
-    goToSlide(currentSlide - 1);
+  const prevSlide = () => {
+    if (currentSlide > 0) {
+      goToSlide(currentSlide - 1);
+    }
+  };
 
+  // Keep the slide counter synchronized with horizontal scrolling.
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
 
     const handleScroll = () => {
+      const slideWidth = container.clientWidth || window.innerWidth;
+
       setCurrentSlide(
-        Math.round(container.scrollLeft / window.innerWidth)
+        Math.round(container.scrollLeft / slideWidth)
       );
     };
 
-    container.addEventListener("scroll", handleScroll);
+    container.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
 
     return () => {
       container.removeEventListener("scroll", handleScroll);
     };
   }, []);
 
+  // Allow mouse-wheel scrolling to move horizontally.
   useEffect(() => {
     const element = scrollRef.current;
     if (!element) return;
 
     const handleWheel = (event) => {
-      if (event.deltaY === 0) return;
-
-      event.preventDefault();
-      element.scrollLeft += event.deltaY;
+      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        event.preventDefault();
+        element.scrollLeft += event.deltaY;
+      }
     };
 
     element.addEventListener("wheel", handleWheel, {
@@ -338,16 +383,14 @@ export default function ProjectDetails({ projectData }) {
             <motion.button
               key={`slide-dot-${index}`}
               type="button"
-              className={`slide-bubble ${
-                currentSlide === index ? "is-active" : ""
-              }`}
+              className="slide-bubble"
               onClick={() => goToSlide(index)}
               aria-label={`Go to slide ${index + 1}`}
               aria-current={
                 currentSlide === index ? "step" : undefined
               }
-              whileHover={{ scale: 1.25 }}
-              whileTap={{ scale: 0.88 }}
+              whileHover={{ scale: 1.2 }}
+              whileTap={{ scale: 0.9 }}
               transition={{
                 type: "spring",
                 stiffness: 420,
@@ -372,10 +415,9 @@ export default function ProjectDetails({ projectData }) {
 
       <motion.div
         ref={scrollRef}
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.9, opacity: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
         className="project-slides-track"
       >
         {content.map((section, index) => {
@@ -402,6 +444,7 @@ export default function ProjectDetails({ projectData }) {
                   isFirstSlide ? "project-text-column-first" : ""
                 }`}
               >
+                {/* Keep this class unchanged for your existing title font. */}
                 <h2 className="portfolio-title">
                   {section.title}
                 </h2>
@@ -412,14 +455,17 @@ export default function ProjectDetails({ projectData }) {
 
                 {isFirstSlide && parsed.role.length > 0 && (
                   <div className="project-detail-section">
-                    <h3 className="brief-subtitle">MY ROLE</h3>
+                    <h3
+                      className="brief-subtitle"
+                      style={{ color: ORANGE }}
+                    >
+                      MY ROLE
+                    </h3>
 
-                    <div className="project-copy">
-                      <ul className="project-copy-list">
-                        {parsed.role.map((role, i) => (
-                          <li key={i}>{role}</li>
-                        ))}
-                      </ul>
+                    <div className="project-copy section-copy">
+                      <p className="section-plain-text">
+                        {parsed.role.join(", ")}
+                      </p>
                     </div>
                   </div>
                 )}
@@ -468,13 +514,7 @@ export default function ProjectDetails({ projectData }) {
                       : ""
                   }`}
                 >
-                  <video
-                    controls
-                    muted
-                    loop
-                    autoPlay
-                    playsInline
-                  >
+                  <video controls muted loop autoPlay playsInline>
                     <source
                       src={section.video}
                       type="video/mp4"
@@ -531,31 +571,44 @@ export default function ProjectDetails({ projectData }) {
           overflow: hidden;
         }
 
+        /* Horizontal scrolling track */
         .project-slides-track {
           position: relative;
           z-index: 1;
           display: flex;
-          overflow-x: scroll;
-          overflow-y: hidden;
-          scroll-snap-type: x mandatory;
-          height: 100vh;
+          flex-direction: row;
+          flex-wrap: nowrap;
           width: 100vw;
-          background: transparent;
+          height: 100vh;
+          overflow-x: auto !important;
+          overflow-y: hidden !important;
+          scroll-snap-type: x mandatory;
+          scroll-behavior: smooth;
+          -webkit-overflow-scrolling: touch;
+          touch-action: pan-x;
+          overscroll-behavior-x: contain;
           scrollbar-width: none;
+          background: transparent;
         }
 
         .project-slides-track::-webkit-scrollbar {
           display: none;
         }
 
+        /* Each slide must retain its own full viewport width. */
         .project-slide {
           position: relative;
-          flex: 0 0 100vw;
+          flex: 0 0 100vw !important;
+          width: 100vw;
+          min-width: 100vw;
+          max-width: 100vw;
           height: 100vh;
           scroll-snap-align: start;
+          scroll-snap-stop: always;
           background: transparent;
           display: flex;
           flex-direction: row;
+          flex-wrap: nowrap;
           justify-content: space-between;
           align-items: center;
           padding: 2rem clamp(4.5rem, 6vw, 6.5rem);
@@ -569,6 +622,7 @@ export default function ProjectDetails({ projectData }) {
           max-height: 84vh;
           overflow-y: auto;
           padding-right: 0.5rem;
+          flex-shrink: 0;
         }
 
         .project-text-column-first {
@@ -580,10 +634,11 @@ export default function ProjectDetails({ projectData }) {
         .project-media-column {
           width: 80%;
           height: 86vh;
+          min-width: 0;
           display: flex;
           justify-content: center;
           align-items: center;
-          min-width: 0;
+          flex-shrink: 1;
         }
 
         .project-media-column-first {
@@ -623,13 +678,16 @@ export default function ProjectDetails({ projectData }) {
           display: flex;
           justify-content: center;
           align-items: center;
+          flex-shrink: 0;
         }
 
+        /* All section labels use the same orange styling. */
         .brief-subtitle {
           color: ${ORANGE} !important;
-          font-size: 0.64rem;
+          font-size: 0.68rem !important;
           font-weight: 800;
           letter-spacing: 0.075em;
+          line-height: 1.2;
           margin: 0.65rem 0 0.25rem;
           display: flex;
           align-items: center;
@@ -637,18 +695,36 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .brief-heading-icon {
-          color: ${ORANGE};
-          font-size: 0.78rem;
+          color: ${ORANGE} !important;
+          font-size: 0.72rem;
           line-height: 1;
         }
 
         .project-detail-section {
-          margin-top: 0.55rem;
+          margin-top: 0.5rem;
         }
 
+        /* General copy */
         .project-copy {
-          font-size: 0.72rem;
-          line-height: 1.42;
+          font-size: 0.68rem !important;
+          line-height: 1.4;
+          color: #292824;
+        }
+
+        /* Goals, Challenges, Solutions, and My Role copy */
+        .section-copy {
+          font-size: 0.6rem !important;
+          line-height: 1.35 !important;
+          color: #292824;
+        }
+
+        .section-plain-text {
+          margin: 0 !important;
+          padding: 0 !important;
+          font-size: 0.6rem !important;
+          line-height: 1.35 !important;
+          font-weight: 400;
+          text-indent: 0;
           color: #292824;
         }
 
@@ -666,6 +742,8 @@ export default function ProjectDetails({ projectData }) {
           padding-left: 0.1rem;
         }
 
+        /* Tool icon sizing: hard limits prevent global image rules
+           from stretching the icons. */
         .tool-icon-list {
           display: flex;
           flex-wrap: wrap;
@@ -678,16 +756,24 @@ export default function ProjectDetails({ projectData }) {
           display: inline-flex;
           align-items: center;
           gap: 0.28rem;
-          font-size: 0.62rem;
+          font-size: 0.62rem !important;
           line-height: 1.2;
           color: #292824;
+          min-width: 0;
         }
 
-        .tool-icon {
-          width: clamp(0.78rem, 1vw, 0.95rem);
-          height: clamp(0.78rem, 1vw, 0.95rem);
-          object-fit: contain;
-          flex: 0 0 auto;
+        .tool-icon-item img.tool-icon {
+          display: block !important;
+          width: 0.7rem !important;
+          height: 0.7rem !important;
+          min-width: 0.7rem !important;
+          min-height: 0.7rem !important;
+          max-width: 0.7rem !important;
+          max-height: 0.7rem !important;
+          flex: 0 0 0.7rem !important;
+          object-fit: contain !important;
+          padding: 0 !important;
+          margin: 0 !important;
         }
 
         .project-site-link {
@@ -712,6 +798,7 @@ export default function ProjectDetails({ projectData }) {
           border-radius: 20px;
           font-size: 0.68rem;
           white-space: nowrap;
+          pointer-events: none;
         }
 
         .slide-pagination {
@@ -755,6 +842,8 @@ export default function ProjectDetails({ projectData }) {
           place-items: center;
           width: 0.72rem;
           height: 0.72rem;
+          min-width: 0.72rem;
+          min-height: 0.72rem;
           padding: 0;
           border: 0;
           border-radius: 50%;
@@ -805,15 +894,30 @@ export default function ProjectDetails({ projectData }) {
           }
 
           .project-copy {
-            font-size: 0.68rem;
+            font-size: 0.64rem !important;
+          }
+
+          .section-copy,
+          .section-plain-text {
+            font-size: 0.58rem !important;
           }
 
           .brief-subtitle {
-            font-size: 0.6rem;
+            font-size: 0.64rem !important;
           }
 
           .tool-icon-item {
-            font-size: 0.58rem;
+            font-size: 0.58rem !important;
+          }
+
+          .tool-icon-item img.tool-icon {
+            width: 0.65rem !important;
+            height: 0.65rem !important;
+            min-width: 0.65rem !important;
+            min-height: 0.65rem !important;
+            max-width: 0.65rem !important;
+            max-height: 0.65rem !important;
+            flex-basis: 0.65rem !important;
           }
         }
 
