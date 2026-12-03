@@ -21,6 +21,7 @@ const TOOL_ICONS = {
 };
 
 const ORANGE = "#e84834";
+const TOOLS_PER_ROW = 6;
 
 function cleanBullet(line) {
   return line.replace(/^\s*(?:[•●▪◦*-]|\d+[.)])\s*/, "").trim();
@@ -92,11 +93,7 @@ function renderSectionText(value) {
     .filter(Boolean)
     .join(" ");
 
-  return (
-    <p className="section-plain-text">
-      {text}
-    </p>
-  );
+  return <p className="section-plain-text">{text}</p>;
 }
 
 function splitDescription(description = "") {
@@ -112,9 +109,7 @@ function splitDescription(description = "") {
     const label = match[1].toLowerCase().replace(/\s+/g, " ");
     const valueStart = match.index + match[0].length;
     const valueEnd =
-      index + 1 < matches.length
-        ? matches[index + 1].index
-        : source.length;
+      index + 1 < matches.length ? matches[index + 1].index : source.length;
 
     sections[label] = source.slice(valueStart, valueEnd).trim();
   });
@@ -124,8 +119,7 @@ function splitDescription(description = "") {
     : source.trim();
 
   const roleText = sections["my role"] || "";
-  const toolsText =
-    sections["tools"] || sections["tools & technologies"] || "";
+  const toolsText = sections["tools"] || sections["tools & technologies"] || "";
 
   const toItems = (value) =>
     value
@@ -142,41 +136,47 @@ function splitDescription(description = "") {
   };
 }
 
+// Tools sit on one row. A new row only starts after TOOLS_PER_ROW icons.
 function ToolList({ tools }) {
   if (!tools?.length) return null;
 
+  const rows = [];
+  for (let i = 0; i < tools.length; i += TOOLS_PER_ROW) {
+    rows.push(tools.slice(i, i + TOOLS_PER_ROW));
+  }
+
   return (
     <div className="project-detail-section">
-      <h3 className="brief-subtitle">TOOLS</h3>
+      <h3 className="brief-subtitle" style={{ color: ORANGE }}>
+        TOOLS
+      </h3>
 
       <div className="tool-icon-list">
-        {tools.map((tool) => {
-          const slug = TOOL_ICONS[tool];
+        {rows.map((row, rowIndex) => (
+          <div className="tool-icon-row" key={rowIndex}>
+            {row.map((tool) => {
+              const slug = TOOL_ICONS[tool];
 
-          return (
-            <div className="tool-icon-item" key={tool} title={tool}>
-              {slug && (
-                <img
-                  className="tool-icon"
-                  src={`https://cdn.simpleicons.org/${slug}`}
-                  alt=""
-                  loading="lazy"
-                  style={{
-                    width: "0.7rem",
-                    height: "0.7rem",
-                    maxWidth: "0.7rem",
-                    maxHeight: "0.7rem",
-                  }}
-                  onError={(event) => {
-                    event.currentTarget.style.display = "none";
-                  }}
-                />
-              )}
+              return (
+                <div className="tool-icon-item" key={tool} title={tool}>
+                  {slug && (
+                    <img
+                      className="tool-icon"
+                      src={`https://cdn.simpleicons.org/${slug}`}
+                      alt=""
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.style.display = "none";
+                      }}
+                    />
+                  )}
 
-              <span>{tool}</span>
-            </div>
-          );
-        })}
+                  <span>{tool}</span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -187,28 +187,19 @@ function LabeledContent({ label, value }) {
 
   return (
     <div className="project-detail-section">
-      <h3
-        className="brief-subtitle"
-        style={{ color: ORANGE }}
-      >
+      <h3 className="brief-subtitle" style={{ color: ORANGE }}>
         <span
           className="brief-heading-icon"
           aria-hidden="true"
           style={{ color: ORANGE }}
         >
-          {label === "GOALS"
-            ? "◎"
-            : label === "CHALLENGES"
-            ? "◇"
-            : "✓"}
+          {label === "GOALS" ? "◎" : label === "CHALLENGES" ? "◇" : "✓"}
         </span>
 
         {label}
       </h3>
 
-      <div className="project-copy section-copy">
-        {renderSectionText(value)}
-      </div>
+      <div className="section-copy">{renderSectionText(value)}</div>
     </div>
   );
 }
@@ -216,35 +207,37 @@ function LabeledContent({ label, value }) {
 export default function ProjectDetails({ projectData }) {
   const router = useRouter();
   const { slug } = router.query;
-
   const content = projectData?.project || [];
-  const scrollRef = useRef(null);
 
+  const scrollRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showInstruction, setShowInstruction] = useState(true);
   const [isPortrait, setIsPortrait] = useState(false);
 
+  // Check device orientation
   useEffect(() => {
     const checkOrientation = () => {
-      setIsPortrait(window.innerHeight > window.innerWidth);
+      const portrait = window.innerHeight > window.innerWidth;
+      setIsPortrait(portrait);
     };
 
-    checkOrientation();
-    window.addEventListener("resize", checkOrientation);
-
-    return () => {
-      window.removeEventListener("resize", checkOrientation);
-    };
+    if (typeof window !== "undefined") {
+      checkOrientation();
+      window.addEventListener("resize", checkOrientation);
+      return () => window.removeEventListener("resize", checkOrientation);
+    }
   }, []);
 
+  // ---------------------------------------------------------------
+  // HORIZONTAL SCROLL CODE: UNCHANGED FROM ORIGINAL
+  // ---------------------------------------------------------------
+
+  // Navigation functions
   const goToSlide = (index) => {
     setShowInstruction(false);
-
-    const container = scrollRef.current;
-
-    if (container) {
-      container.scrollTo({
-        left: container.clientWidth * index,
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({
+        left: window.innerWidth * index,
         behavior: "smooth",
       });
     }
@@ -262,66 +255,64 @@ export default function ProjectDetails({ projectData }) {
     }
   };
 
-  // Keep the slide counter synchronized with horizontal scrolling.
+  // Scroll handling
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
 
     const handleScroll = () => {
-      const slideWidth = container.clientWidth || window.innerWidth;
-
-      setCurrentSlide(
-        Math.round(container.scrollLeft / slideWidth)
-      );
+      const slideIndex = Math.round(container.scrollLeft / window.innerWidth);
+      setCurrentSlide(slideIndex);
     };
 
-    container.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-
-    return () => {
-      container.removeEventListener("scroll", handleScroll);
-    };
+    container.addEventListener("scroll", handleScroll);
+    return () => container.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Allow mouse-wheel scrolling to move horizontally.
+  // Wheel handling for horizontal scroll
   useEffect(() => {
-    const element = scrollRef.current;
-    if (!element) return;
+    const el = scrollRef.current;
+    if (!el) return;
 
-    const handleWheel = (event) => {
-      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-        event.preventDefault();
-        element.scrollLeft += event.deltaY;
-      }
+    const handleWheel = (e) => {
+      if (e.deltaY === 0) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
     };
 
-    element.addEventListener("wheel", handleWheel, {
-      passive: false,
-    });
-
-    return () => {
-      element.removeEventListener("wheel", handleWheel);
-    };
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleWheel);
   }, []);
 
+  // Prevent body scroll
   useEffect(() => {
-    const bodyOverflow = document.body.style.overflow;
-    const htmlOverflow = document.documentElement.style.overflow;
+    const originalBodyStyle = document.body.style.overflow;
+    const originalHtmlStyle = document.documentElement.style.overflow;
 
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = bodyOverflow;
-      document.documentElement.style.overflow = htmlOverflow;
+      document.body.style.overflow = originalBodyStyle;
+      document.documentElement.style.overflow = originalHtmlStyle;
     };
   }, []);
+
+  // ---------------------------------------------------------------
+  // END HORIZONTAL SCROLL CODE
+  // ---------------------------------------------------------------
+
+  const goBack = () => {
+    router.back();
+  };
 
   return (
     <div
       className="project-details-shell"
       style={{
+        position: "relative",
+        height: "100vh",
+        width: "100vw",
         backgroundColor: "#f9f9f9",
         backgroundImage: projectData?.meta?.background
           ? `url("${projectData.meta.background}")`
@@ -331,23 +322,28 @@ export default function ProjectDetails({ projectData }) {
         backgroundRepeat: "no-repeat",
       }}
     >
+      {/* Portrait mode warning */}
       {isPortrait && (
         <div className="portrait-warning">
           <div>
-            <h2>For A Better Viewing Experience</h2>
+            <h2 style={{ marginBottom: "1rem" }}>
+              For A Better Viewing Experience
+            </h2>
             <p>Please rotate your device to landscape mode.</p>
           </div>
         </div>
       )}
 
+      {/* Back Button */}
       <button
-        onClick={() => router.back()}
+        onClick={goBack}
         className="backButton"
         aria-label="Back to previous page"
       >
         Back
       </button>
 
+      {/* Navigation Arrows */}
       {currentSlide > 0 && (
         <button
           onClick={prevSlide}
@@ -363,15 +359,14 @@ export default function ProjectDetails({ projectData }) {
           onClick={nextSlide}
           className="navArrow rightArrow"
           aria-label="Next slide"
+          data-label="viewed next slide"
         >
           →
         </button>
       )}
 
-      <nav
-        className="slide-pagination"
-        aria-label="Project slide navigation"
-      >
+      {/* Pagination */}
+      <nav className="slide-pagination" aria-label="Project slide navigation">
         <span className="slide-pagination-count">
           {String(currentSlide + 1).padStart(2, "0")}
           <span>/</span>
@@ -386,26 +381,16 @@ export default function ProjectDetails({ projectData }) {
               className="slide-bubble"
               onClick={() => goToSlide(index)}
               aria-label={`Go to slide ${index + 1}`}
-              aria-current={
-                currentSlide === index ? "step" : undefined
-              }
+              aria-current={currentSlide === index ? "step" : undefined}
               whileHover={{ scale: 1.2 }}
               whileTap={{ scale: 0.9 }}
-              transition={{
-                type: "spring",
-                stiffness: 420,
-                damping: 24,
-              }}
+              transition={{ type: "spring", stiffness: 420, damping: 24 }}
             >
               {currentSlide === index && (
                 <motion.span
                   className="slide-bubble-active"
                   layoutId="active-project-slide-bubble"
-                  transition={{
-                    type: "spring",
-                    stiffness: 360,
-                    damping: 30,
-                  }}
+                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
                 />
               )}
             </motion.button>
@@ -413,41 +398,56 @@ export default function ProjectDetails({ projectData }) {
         </div>
       </nav>
 
+      {/* Slides Container: UNCHANGED FROM ORIGINAL */}
       <motion.div
         ref={scrollRef}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="project-slides-track"
+        initial={{ scale: 0.95, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.9, opacity: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        style={{
+          display: "flex",
+          overflowX: "scroll",
+          overflowY: "hidden",
+          scrollSnapType: "mandatory",
+          height: "100vh",
+          width: "100vw",
+        }}
       >
-        {content.map((section, index) => {
+        {content.map((section, i) => {
           const isLogofolio = slug === "logofolio";
           const hasImages = isLogofolio && section.images;
           const hasSingleImage = !isLogofolio && section.image;
-          const isFirstSlide = index === 0 && !isLogofolio;
+          const isFirstSlide = i === 0 && !isLogofolio;
 
           const parsed = isFirstSlide
             ? splitDescription(section.description)
-            : {
-                intro: section.description,
-                role: [],
-                tools: [],
-              };
+            : { intro: section.description, role: [], tools: [] };
 
           return (
             <section
-              className="project-slide"
-              key={`${slug}-${index}`}
+              key={i}
+              style={{
+                flex: "0 0 100vw",
+                height: "100vh",
+                scrollSnapAlign: "start",
+                background: "transparent",
+                display: "flex",
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "2rem",
+                boxSizing: "border-box",
+                gap: "2rem",
+              }}
             >
+              {/* Text Content */}
               <div
                 className={`project-text-column ${
                   isFirstSlide ? "project-text-column-first" : ""
                 }`}
               >
-                {/* Keep this class unchanged for your existing title font. */}
-                <h2 className="portfolio-title">
-                  {section.title}
-                </h2>
+                <h2 className="portfolio-title">{section.title}</h2>
 
                 <div className="brief-description project-copy">
                   {renderFormattedText(parsed.intro)}
@@ -455,14 +455,10 @@ export default function ProjectDetails({ projectData }) {
 
                 {isFirstSlide && parsed.role.length > 0 && (
                   <div className="project-detail-section">
-                    <h3
-                      className="brief-subtitle"
-                      style={{ color: ORANGE }}
-                    >
+                    <h3 className="brief-subtitle" style={{ color: ORANGE }}>
                       MY ROLE
                     </h3>
-
-                    <div className="project-copy section-copy">
+                    <div className="section-copy">
                       <p className="section-plain-text">
                         {parsed.role.join(", ")}
                       </p>
@@ -470,22 +466,15 @@ export default function ProjectDetails({ projectData }) {
                   </div>
                 )}
 
-                {isFirstSlide && (
-                  <ToolList tools={parsed.tools} />
-                )}
+                {isFirstSlide && <ToolList tools={parsed.tools} />}
 
                 {isFirstSlide && (
                   <>
-                    <LabeledContent
-                      label="GOALS"
-                      value={section.goals}
-                    />
-
+                    <LabeledContent label="GOALS" value={section.goals} />
                     <LabeledContent
                       label="CHALLENGES"
                       value={section.challenges}
                     />
-
                     <LabeledContent
                       label="SOLUTIONS"
                       value={section.solutions}
@@ -496,6 +485,7 @@ export default function ProjectDetails({ projectData }) {
                 {section.link && (
                   <p className="project-site-link">
                     <a
+                      data-label="clicked project link for CCS"
                       href={section.link}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -506,34 +496,25 @@ export default function ProjectDetails({ projectData }) {
                 )}
               </div>
 
+              {/* Media Content */}
               {section.video ? (
                 <div
                   className={`project-media-column ${
-                    isFirstSlide
-                      ? "project-media-column-first"
-                      : ""
+                    isFirstSlide ? "project-media-column-first" : ""
                   }`}
                 >
                   <video controls muted loop autoPlay playsInline>
-                    <source
-                      src={section.video}
-                      type="video/mp4"
-                    />
+                    <source src={section.video} type="video/mp4" />
                     Your browser does not support the video tag.
                   </video>
                 </div>
               ) : hasSingleImage ? (
                 <div
                   className={`project-media-column ${
-                    isFirstSlide
-                      ? "project-media-column-first"
-                      : ""
+                    isFirstSlide ? "project-media-column-first" : ""
                   }`}
                 >
-                  <img
-                    src={section.image}
-                    alt={section.title}
-                  />
+                  <img src={section.image} alt={section.title} />
                 </div>
               ) : hasImages ? (
                 <>
@@ -543,7 +524,6 @@ export default function ProjectDetails({ projectData }) {
                       alt={`${section.title} (White)`}
                     />
                   </div>
-
                   <div className="logofolio-media-column">
                     <img
                       src={section.images.black}
@@ -553,7 +533,8 @@ export default function ProjectDetails({ projectData }) {
                 </>
               ) : null}
 
-              {index === 0 && showInstruction && (
+              {/* Instruction Overlay */}
+              {i === 0 && showInstruction && (
                 <div className="scroll-instruction">
                   Click arrows or scroll horizontally →
                 </div>
@@ -563,64 +544,19 @@ export default function ProjectDetails({ projectData }) {
         })}
       </motion.div>
 
-      <style jsx>{`
-        .project-details-shell {
-          position: relative;
-          height: 100vh;
-          width: 100vw;
-          overflow: hidden;
-        }
-
-        /* Horizontal scrolling track */
-        .project-slides-track {
-          position: relative;
-          z-index: 1;
-          display: flex;
-          flex-direction: row;
-          flex-wrap: nowrap;
-          width: 100vw;
-          height: 100vh;
-          overflow-x: auto !important;
-          overflow-y: hidden !important;
-          scroll-snap-type: x mandatory;
-          scroll-behavior: smooth;
-          -webkit-overflow-scrolling: touch;
-          touch-action: pan-x;
-          overscroll-behavior-x: contain;
-          scrollbar-width: none;
-          background: transparent;
-        }
-
-        .project-slides-track::-webkit-scrollbar {
-          display: none;
-        }
-
-        /* Each slide must retain its own full viewport width. */
-        .project-slide {
-          position: relative;
-          flex: 0 0 100vw !important;
-          width: 100vw;
-          min-width: 100vw;
-          max-width: 100vw;
-          height: 100vh;
-          scroll-snap-align: start;
-          scroll-snap-stop: always;
-          background: transparent;
-          display: flex;
-          flex-direction: row;
-          flex-wrap: nowrap;
-          justify-content: space-between;
-          align-items: center;
-          padding: 2rem clamp(4.5rem, 6vw, 6.5rem);
-          box-sizing: border-box;
-          gap: clamp(1rem, 2vw, 2rem);
-        }
-
+      {/*
+        "global" is required here. Scoped styled-jsx styles do not reach
+        elements rendered inside child components (ToolList, LabeledContent),
+        which is why the labels and icons were ignoring their styles.
+        No scroll or snap rules live in this block.
+      */}
+      <style jsx global>{`
         .project-text-column {
           width: 20%;
           min-width: 180px;
           max-height: 84vh;
           overflow-y: auto;
+          overflow-x: hidden;
           padding-right: 0.5rem;
           flex-shrink: 0;
         }
@@ -665,7 +601,6 @@ export default function ProjectDetails({ projectData }) {
           width: 88%;
           max-width: 100%;
           max-height: 72vh;
-          object-fit: contain;
         }
 
         .project-media-column video {
@@ -681,10 +616,10 @@ export default function ProjectDetails({ projectData }) {
           flex-shrink: 0;
         }
 
-        /* All section labels use the same orange styling. */
-        .brief-subtitle {
+        /* Labels: always orange, larger than the section text */
+        .project-details-shell .brief-subtitle {
           color: ${ORANGE} !important;
-          font-size: 0.68rem !important;
+          font-size: 0.72rem !important;
           font-weight: 800;
           letter-spacing: 0.075em;
           line-height: 1.2;
@@ -694,7 +629,7 @@ export default function ProjectDetails({ projectData }) {
           gap: 0.35rem;
         }
 
-        .brief-heading-icon {
+        .project-details-shell .brief-heading-icon {
           color: ${ORANGE} !important;
           font-size: 0.72rem;
           line-height: 1;
@@ -704,28 +639,25 @@ export default function ProjectDetails({ projectData }) {
           margin-top: 0.5rem;
         }
 
-        /* General copy */
-        .project-copy {
+        .project-details-shell .project-copy {
           font-size: 0.68rem !important;
           line-height: 1.4;
           color: #292824;
         }
 
-        /* Goals, Challenges, Solutions, and My Role copy */
-        .section-copy {
-          font-size: 0.6rem !important;
+        /* Section text (role, goals, challenges, solutions): smaller than labels */
+        .project-details-shell .section-copy,
+        .project-details-shell .section-plain-text {
+          font-size: 0.58rem !important;
           line-height: 1.35 !important;
+          font-weight: 400;
           color: #292824;
         }
 
-        .section-plain-text {
+        .project-details-shell .section-plain-text {
           margin: 0 !important;
           padding: 0 !important;
-          font-size: 0.6rem !important;
-          line-height: 1.35 !important;
-          font-weight: 400;
           text-indent: 0;
-          color: #292824;
         }
 
         .project-copy-paragraph {
@@ -742,24 +674,35 @@ export default function ProjectDetails({ projectData }) {
           padding-left: 0.1rem;
         }
 
-        /* Tool icon sizing: hard limits prevent global image rules
-           from stretching the icons. */
+        /* Tools: each row is a single line of up to 6 items, then a new row */
         .tool-icon-list {
           display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 0.35rem 0.65rem;
+          flex-direction: column;
+          gap: 0.3rem;
           margin-top: 0.35rem;
+        }
+
+        .tool-icon-row {
+          display: flex;
+          flex-wrap: nowrap;
+          align-items: center;
+          gap: 0.5rem;
         }
 
         .tool-icon-item {
           display: inline-flex;
           align-items: center;
-          gap: 0.28rem;
-          font-size: 0.62rem !important;
+          gap: 0.25rem;
+          min-width: 0;
+          font-size: 0.58rem !important;
           line-height: 1.2;
           color: #292824;
-          min-width: 0;
+          white-space: nowrap;
+        }
+
+        .tool-icon-item span {
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .tool-icon-item img.tool-icon {
@@ -774,6 +717,9 @@ export default function ProjectDetails({ projectData }) {
           object-fit: contain !important;
           padding: 0 !important;
           margin: 0 !important;
+          border-radius: 0 !important;
+          box-shadow: none !important;
+          background: transparent !important;
         }
 
         .project-site-link {
@@ -873,11 +819,6 @@ export default function ProjectDetails({ projectData }) {
         }
 
         @media (max-width: 1000px) {
-          .project-slide {
-            padding: 1.25rem clamp(3.5rem, 7vw, 4.5rem);
-            gap: 1rem;
-          }
-
           .project-text-column-first {
             width: 42%;
             min-width: 220px;
@@ -893,31 +834,25 @@ export default function ProjectDetails({ projectData }) {
             max-height: 68vh;
           }
 
-          .project-copy {
+          .project-details-shell .project-copy {
             font-size: 0.64rem !important;
           }
 
-          .section-copy,
-          .section-plain-text {
-            font-size: 0.58rem !important;
+          .project-details-shell .section-copy,
+          .project-details-shell .section-plain-text {
+            font-size: 0.55rem !important;
           }
 
-          .brief-subtitle {
-            font-size: 0.64rem !important;
+          .project-details-shell .brief-subtitle {
+            font-size: 0.66rem !important;
+          }
+
+          .tool-icon-row {
+            gap: 0.35rem;
           }
 
           .tool-icon-item {
-            font-size: 0.58rem !important;
-          }
-
-          .tool-icon-item img.tool-icon {
-            width: 0.65rem !important;
-            height: 0.65rem !important;
-            min-width: 0.65rem !important;
-            min-height: 0.65rem !important;
-            max-width: 0.65rem !important;
-            max-height: 0.65rem !important;
-            flex-basis: 0.65rem !important;
+            font-size: 0.55rem !important;
           }
         }
 
@@ -936,7 +871,7 @@ export default function ProjectDetails({ projectData }) {
             max-height: 64vh;
           }
 
-          .brief-subtitle {
+          .project-details-shell .brief-subtitle {
             margin-top: 0.45rem;
           }
 
@@ -951,11 +886,12 @@ export default function ProjectDetails({ projectData }) {
 
 export async function getStaticPaths() {
   const projects = projectDetails.projects || {};
+  const paths = Object.keys(projects).map((slug) => ({
+    params: { slug },
+  }));
 
   return {
-    paths: Object.keys(projects).map((slug) => ({
-      params: { slug },
-    })),
+    paths,
     fallback: false,
   };
 }
@@ -964,6 +900,8 @@ export async function getStaticProps({ params }) {
   const projectData = projectDetails.projects[params.slug] || null;
 
   return {
-    props: { projectData },
+    props: {
+      projectData,
+    },
   };
 }
