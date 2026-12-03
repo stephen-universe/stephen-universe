@@ -1,27 +1,40 @@
 import { useRef, useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/router";
 import projectDetails from "../../../content/data/projects.json";
 
-const TOOL_ICONS = {
-  "Next.js": "nextdotjs",
-  React: "react",
-  TypeScript: "typescript",
-  "Tailwind CSS": "tailwindcss",
-  Supabase: "supabase",
-  TinaCMS: "tinacms",
-  "Adobe Illustrator": "adobeillustrator",
-  "Adobe Photoshop": "adobephotoshop",
-  "Adobe InDesign": "adobeindesign",
-  "Adobe After Effects": "adobeaftereffects",
-  Figma: "figma",
-  "Adobe XD": "adobexd",
-  Framer: "framer",
-  JavaScript: "javascript",
-};
-
 const ORANGE = "#e84834";
 const TOOLS_PER_ROW = 6;
+
+// Icon slugs for cdn.simpleicons.org. Keys are matched case-insensitively.
+const TOOL_ICONS = {
+  "next.js": "nextdotjs",
+  react: "react",
+  typescript: "typescript",
+  "tailwind css": "tailwindcss",
+  supabase: "supabase",
+  tinacms: "tinacms",
+  javascript: "javascript",
+  figma: "figma",
+  framer: "framer",
+  notion: "notion",
+  "adobe xd": "adobexd",
+  "adobe illustrator": "adobeillustrator",
+  illustrator: "adobeillustrator",
+  "adobe photoshop": "adobephotoshop",
+  photoshop: "adobephotoshop",
+  "adobe indesign": "adobeindesign",
+  indesign: "adobeindesign",
+  "adobe after effects": "adobeaftereffects",
+  "after effects": "adobeaftereffects",
+};
+
+// Fallback canvas used when a project has no meta.background image.
+const DEFAULT_CANVAS = [
+  "radial-gradient(ellipse at 4% 0%, rgba(232, 72, 52, 0.16), transparent 22%)",
+  "radial-gradient(ellipse at 96% 100%, rgba(232, 72, 52, 0.14), transparent 24%)",
+  "linear-gradient(90deg, #fcfcfc, #f4f3f2)",
+].join(", ");
 
 function cleanBullet(line) {
   return line.replace(/^\s*(?:[•●▪◦*-]|\d+[.)])\s*/, "").trim();
@@ -121,22 +134,115 @@ function splitDescription(description = "") {
   const roleText = sections["my role"] || "";
   const toolsText = sections["tools"] || sections["tools & technologies"] || "";
 
-  const toItems = (value) =>
+  const toItems = (value, splitter) =>
     value
-      .split(
-        /\n|;|,(?=\s*(?:Next\.js|React|TypeScript|Tailwind|Supabase|Adobe|Figma|Framer|JavaScript))/i
-      )
+      .split(splitter)
       .map(cleanBullet)
       .filter(Boolean);
 
   return {
     intro,
-    role: toItems(roleText),
-    tools: toItems(toolsText),
+    role: toItems(roleText, /\n|;/),
+    tools: toItems(toolsText, /\n|;|,/),
   };
 }
 
-// Tools sit on one row. A new row only starts after TOOLS_PER_ROW icons.
+/* ------------------------------------------------------------------ */
+/* Small inline icons for the Goals / Challenges / Solutions labels     */
+/* ------------------------------------------------------------------ */
+
+const iconProps = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.7,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": "true",
+};
+
+function TargetIcon() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1.4" />
+    </svg>
+  );
+}
+
+function MountainIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M2.5 20 9.5 7l4.2 7.6 2.1-3.2L21.5 20Z" />
+    </svg>
+  );
+}
+
+function BulbIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M9.5 18h5M10.5 21h3" />
+      <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.2 1.1 2.2h5c0-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3Z" />
+    </svg>
+  );
+}
+
+const LABEL_ICONS = {
+  Goals: TargetIcon,
+  Challenges: MountainIcon,
+  Solutions: BulbIcon,
+};
+
+function LabeledContent({ label, value }) {
+  if (!value) return null;
+
+  const Icon = LABEL_ICONS[label];
+
+  return (
+    <div className="labeled-block">
+      <span className="labeled-icon" style={{ color: ORANGE }}>
+        {Icon && <Icon />}
+      </span>
+
+      <h3 className="brief-subtitle" style={{ color: ORANGE }}>
+        {label}:
+      </h3>
+
+      <div className="section-copy">{renderSectionText(value)}</div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Tools: icons only, one row, new row only after TOOLS_PER_ROW items   */
+/* ------------------------------------------------------------------ */
+
+function ToolIcon({ tool }) {
+  const [failed, setFailed] = useState(false);
+  const slug = TOOL_ICONS[tool.toLowerCase()];
+
+  if (!slug || failed) {
+    return (
+      <span className="tool-chip" title={tool}>
+        {tool}
+      </span>
+    );
+  }
+
+  return (
+    <span className="tool-tile" title={tool} role="img" aria-label={tool}>
+      <img
+        className="tool-icon"
+        src={`https://cdn.simpleicons.org/${slug}`}
+        alt=""
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    </span>
+  );
+}
+
 function ToolList({ tools }) {
   if (!tools?.length) return null;
 
@@ -146,60 +252,14 @@ function ToolList({ tools }) {
   }
 
   return (
-    <div className="project-detail-section">
-      <h3 className="brief-subtitle" style={{ color: ORANGE }}>
-        TOOLS
-      </h3>
-
-      <div className="tool-icon-list">
-        {rows.map((row, rowIndex) => (
-          <div className="tool-icon-row" key={rowIndex}>
-            {row.map((tool) => {
-              const slug = TOOL_ICONS[tool];
-
-              return (
-                <div className="tool-icon-item" key={tool} title={tool}>
-                  {slug && (
-                    <img
-                      className="tool-icon"
-                      src={`https://cdn.simpleicons.org/${slug}`}
-                      alt=""
-                      loading="lazy"
-                      onError={(event) => {
-                        event.currentTarget.style.display = "none";
-                      }}
-                    />
-                  )}
-
-                  <span>{tool}</span>
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function LabeledContent({ label, value }) {
-  if (!value) return null;
-
-  return (
-    <div className="project-detail-section">
-      <h3 className="brief-subtitle" style={{ color: ORANGE }}>
-        <span
-          className="brief-heading-icon"
-          aria-hidden="true"
-          style={{ color: ORANGE }}
-        >
-          {label === "GOALS" ? "◎" : label === "CHALLENGES" ? "◇" : "✓"}
-        </span>
-
-        {label}
-      </h3>
-
-      <div className="section-copy">{renderSectionText(value)}</div>
+    <div className="tool-icon-list">
+      {rows.map((row, rowIndex) => (
+        <div className="tool-icon-row" key={rowIndex}>
+          {row.map((tool) => (
+            <ToolIcon tool={tool} key={tool} />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -213,6 +273,11 @@ export default function ProjectDetails({ projectData }) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showInstruction, setShowInstruction] = useState(true);
   const [isPortrait, setIsPortrait] = useState(false);
+
+  // One canvas image shared by every slide of the project.
+  const canvasImage = projectData?.meta?.background
+    ? `url("${projectData.meta.background}")`
+    : DEFAULT_CANVAS;
 
   // Check device orientation
   useEffect(() => {
@@ -314,12 +379,6 @@ export default function ProjectDetails({ projectData }) {
         height: "100vh",
         width: "100vw",
         backgroundColor: "#f9f9f9",
-        backgroundImage: projectData?.meta?.background
-          ? `url("${projectData.meta.background}")`
-          : "none",
-        backgroundPosition: "center",
-        backgroundSize: "cover",
-        backgroundRepeat: "no-repeat",
       }}
     >
       {/* Portrait mode warning */}
@@ -365,36 +424,49 @@ export default function ProjectDetails({ projectData }) {
         </button>
       )}
 
-      {/* Pagination */}
+      {/* Pill pagination */}
       <nav className="slide-pagination" aria-label="Project slide navigation">
-        <span className="slide-pagination-count">
-          {String(currentSlide + 1).padStart(2, "0")}
-          <span>/</span>
-          {String(content.length).padStart(2, "0")}
+        <span className="slide-count" aria-live="polite">
+          <span className="slide-count-window">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={currentSlide}
+                className="slide-count-current"
+                initial={{ y: "70%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                exit={{ y: "-70%", opacity: 0 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+              >
+                {currentSlide + 1}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+          <span className="slide-count-total">/ {content.length}</span>
         </span>
 
-        <div className="slide-pagination-bubbles">
-          {content.map((_, index) => (
-            <motion.button
-              key={`slide-dot-${index}`}
-              type="button"
-              className="slide-bubble"
-              onClick={() => goToSlide(index)}
-              aria-label={`Go to slide ${index + 1}`}
-              aria-current={currentSlide === index ? "step" : undefined}
-              whileHover={{ scale: 1.2 }}
-              whileTap={{ scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 420, damping: 24 }}
-            >
-              {currentSlide === index && (
-                <motion.span
-                  className="slide-bubble-active"
-                  layoutId="active-project-slide-bubble"
-                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
-                />
-              )}
-            </motion.button>
-          ))}
+        <div className="slide-pills">
+          {content.map((_, index) => {
+            const active = currentSlide === index;
+
+            return (
+              <motion.button
+                key={`slide-pill-${index}`}
+                type="button"
+                className="slide-pill"
+                onClick={() => goToSlide(index)}
+                aria-label={`Go to slide ${index + 1}`}
+                aria-current={active ? "step" : undefined}
+                initial={false}
+                animate={{
+                  width: active ? 30 : 8,
+                  backgroundColor: active ? ORANGE : "rgba(41, 40, 36, 0.24)",
+                }}
+                whileHover={{ scaleY: 1.5 }}
+                whileTap={{ scale: 0.9 }}
+                transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              />
+            );
+          })}
         </div>
       </nav>
 
@@ -431,16 +503,29 @@ export default function ProjectDetails({ projectData }) {
                 flex: "0 0 100vw",
                 height: "100vh",
                 scrollSnapAlign: "start",
-                background: "transparent",
+                position: "relative",
+                /* Continuous canvas: every slide shows its own vertical
+                   slice of one image that is content.length screens wide. */
+                backgroundColor: "#f9f9f9",
+                backgroundImage: canvasImage,
+                backgroundRepeat: "no-repeat",
+                backgroundSize: `${content.length * 100}vw 100vh`,
+                backgroundPosition: `${-i * 100}vw 0`,
                 display: "flex",
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
-                padding: "2rem",
+                /* Wide side padding keeps content clear of the arrows. */
+                padding: "2rem clamp(5.5rem, 8vw, 8.5rem)",
                 boxSizing: "border-box",
                 gap: "2rem",
               }}
             >
+              {/* Curved dark panel behind the first slide's image */}
+              {isFirstSlide && (
+                <div className="first-slide-curve" aria-hidden="true" />
+              )}
+
               {/* Text Content */}
               <div
                 className={`project-text-column ${
@@ -453,33 +538,21 @@ export default function ProjectDetails({ projectData }) {
                   {renderFormattedText(parsed.intro)}
                 </div>
 
-                {isFirstSlide && parsed.role.length > 0 && (
-                  <div className="project-detail-section">
-                    <h3 className="brief-subtitle" style={{ color: ORANGE }}>
-                      MY ROLE
-                    </h3>
-                    <div className="section-copy">
-                      <p className="section-plain-text">
-                        {parsed.role.join(", ")}
-                      </p>
-                    </div>
-                  </div>
-                )}
+                {isFirstSlide && <div className="intro-rule" />}
 
-                {isFirstSlide && <ToolList tools={parsed.tools} />}
-
+                {/* Goals, Challenges, Solutions come first */}
                 {isFirstSlide && (
-                  <>
-                    <LabeledContent label="GOALS" value={section.goals} />
+                  <div className="gcs-group">
+                    <LabeledContent label="Goals" value={section.goals} />
                     <LabeledContent
-                      label="CHALLENGES"
+                      label="Challenges"
                       value={section.challenges}
                     />
                     <LabeledContent
-                      label="SOLUTIONS"
+                      label="Solutions"
                       value={section.solutions}
                     />
-                  </>
+                  </div>
                 )}
 
                 {section.link && (
@@ -494,6 +567,40 @@ export default function ProjectDetails({ projectData }) {
                     </a>
                   </p>
                 )}
+
+                {/* My Role and Tools sit together at the bottom */}
+                {isFirstSlide &&
+                  (parsed.role.length > 0 || parsed.tools.length > 0) && (
+                    <div className="project-meta-row">
+                      {parsed.role.length > 0 && (
+                        <div className="project-meta-block">
+                          <h3
+                            className="brief-subtitle"
+                            style={{ color: ORANGE }}
+                          >
+                            My Role
+                          </h3>
+                          <div className="section-copy">
+                            <p className="section-plain-text">
+                              {parsed.role.join(", ")}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {parsed.tools.length > 0 && (
+                        <div className="project-meta-block">
+                          <h3
+                            className="brief-subtitle"
+                            style={{ color: ORANGE }}
+                          >
+                            Tools
+                          </h3>
+                          <ToolList tools={parsed.tools} />
+                        </div>
+                      )}
+                    </div>
+                  )}
               </div>
 
               {/* Media Content */}
@@ -545,14 +652,21 @@ export default function ProjectDetails({ projectData }) {
       </motion.div>
 
       {/*
-        "global" is required here. Scoped styled-jsx styles do not reach
-        elements rendered inside child components (ToolList, LabeledContent),
-        which is why the labels and icons were ignoring their styles.
+        "global" is required: scoped styled-jsx styles do not reach elements
+        rendered inside child components (ToolList, LabeledContent).
         No scroll or snap rules live in this block.
       */}
       <style jsx global>{`
+        /* ---------- Columns ---------- */
+        .project-text-column,
+        .project-media-column,
+        .logofolio-media-column {
+          position: relative;
+          z-index: 1;
+        }
+
         .project-text-column {
-          width: 20%;
+          width: 22%;
           min-width: 180px;
           max-height: 84vh;
           overflow-y: auto;
@@ -561,15 +675,19 @@ export default function ProjectDetails({ projectData }) {
           flex-shrink: 0;
         }
 
+        /* First slide: text sits fully left of the curve, image on the panel */
         .project-text-column-first {
-          width: 39%;
+          width: 37%;
           min-width: 260px;
-          max-height: 82vh;
+          height: 84vh;
+          max-height: 84vh;
+          display: flex;
+          flex-direction: column;
         }
 
         .project-media-column {
-          width: 80%;
-          height: 86vh;
+          width: 74%;
+          height: 82vh;
           min-width: 0;
           display: flex;
           justify-content: center;
@@ -578,10 +696,9 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .project-media-column-first {
-          width: 54%;
+          width: 50%;
           height: 78vh;
-          padding: 0.75rem;
-          box-sizing: border-box;
+          padding: 0;
         }
 
         .project-media-column img,
@@ -596,11 +713,13 @@ export default function ProjectDetails({ projectData }) {
           background: #fff;
         }
 
+        /* First slide image blends into the dark curved panel */
         .project-media-column-first img,
         .project-media-column-first video {
-          width: 88%;
-          max-width: 100%;
           max-height: 72vh;
+          border-radius: 0;
+          box-shadow: none;
+          background: transparent;
         }
 
         .project-media-column video {
@@ -608,56 +727,44 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .logofolio-media-column {
-          width: 40%;
+          width: 36%;
           height: 75vh;
+          min-width: 0;
           display: flex;
           justify-content: center;
           align-items: center;
-          flex-shrink: 0;
+          flex-shrink: 1;
         }
 
-        /* Labels: always orange, larger than the section text */
-        .project-details-shell .brief-subtitle {
-          color: ${ORANGE} !important;
-          font-size: 0.72rem !important;
-          font-weight: 800;
-          letter-spacing: 0.075em;
-          line-height: 1.2;
-          margin: 0.65rem 0 0.25rem;
-          display: flex;
-          align-items: center;
-          gap: 0.35rem;
+        /* ---------- Curved panel (first slide only) ---------- */
+        .first-slide-curve {
+          position: absolute;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          width: 56vw;
+          z-index: 0;
+          pointer-events: none;
+          border-top-left-radius: 38% 55%;
+          border-bottom-left-radius: 50% 45%;
+          background: radial-gradient(
+              circle at 94% 6%,
+              rgba(232, 72, 52, 0.95),
+              transparent 36%
+            ),
+            radial-gradient(
+              circle at 72% 100%,
+              rgba(232, 72, 52, 0.6),
+              transparent 40%
+            ),
+            #141414;
         }
 
-        .project-details-shell .brief-heading-icon {
-          color: ${ORANGE} !important;
-          font-size: 0.72rem;
-          line-height: 1;
-        }
-
-        .project-detail-section {
-          margin-top: 0.5rem;
-        }
-
+        /* ---------- Type ---------- */
         .project-details-shell .project-copy {
-          font-size: 0.68rem !important;
+          font-size: clamp(0.78rem, 1vw, 1rem) !important;
           line-height: 1.4;
           color: #292824;
-        }
-
-        /* Section text (role, goals, challenges, solutions): smaller than labels */
-        .project-details-shell .section-copy,
-        .project-details-shell .section-plain-text {
-          font-size: 0.58rem !important;
-          line-height: 1.35 !important;
-          font-weight: 400;
-          color: #292824;
-        }
-
-        .project-details-shell .section-plain-text {
-          margin: 0 !important;
-          padding: 0 !important;
-          text-indent: 0;
         }
 
         .project-copy-paragraph {
@@ -674,12 +781,96 @@ export default function ProjectDetails({ projectData }) {
           padding-left: 0.1rem;
         }
 
-        /* Tools: each row is a single line of up to 6 items, then a new row */
+        .intro-rule {
+          width: 3.5rem;
+          height: 2px;
+          margin: 0.4rem 0 0.9rem;
+          background: ${ORANGE};
+          flex-shrink: 0;
+        }
+
+        /* Labels: always orange, larger than the section text */
+        .project-details-shell .brief-subtitle {
+          color: ${ORANGE} !important;
+          font-size: clamp(0.8rem, 0.98vw, 1rem) !important;
+          font-weight: 700;
+          line-height: 1.2;
+          margin: 0 !important;
+          padding: 0 !important;
+          text-transform: none;
+          letter-spacing: 0;
+        }
+
+        /* Section text: smaller than labels */
+        .project-details-shell .section-copy,
+        .project-details-shell .section-plain-text {
+          font-size: clamp(0.66rem, 0.8vw, 0.86rem) !important;
+          line-height: 1.4 !important;
+          font-weight: 400;
+          color: #292824;
+        }
+
+        .project-details-shell .section-plain-text {
+          margin: 0 !important;
+          padding: 0 !important;
+          text-indent: 0;
+        }
+
+        /* ---------- Goals / Challenges / Solutions ---------- */
+        .gcs-group {
+          display: flex;
+          flex-direction: column;
+          gap: 0.85rem;
+        }
+
+        .labeled-block {
+          display: grid;
+          grid-template-columns: 1.3rem 1fr;
+          column-gap: 0.7rem;
+          row-gap: 0.15rem;
+          align-items: start;
+        }
+
+        .labeled-icon {
+          grid-row: 1 / span 2;
+          width: 1.3rem;
+          height: 1.3rem;
+          display: block;
+          margin-top: 0.05rem;
+        }
+
+        .labeled-icon svg {
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+
+        /* ---------- My Role | Tools row ---------- */
+        .project-meta-row {
+          margin-top: auto;
+          display: flex;
+          align-items: stretch;
+          gap: 1.1rem;
+          padding-top: 0.8rem;
+        }
+
+        .project-meta-block {
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.4rem;
+        }
+
+        .project-meta-block + .project-meta-block {
+          border-left: 1px solid rgba(41, 40, 36, 0.35);
+          padding-left: 1.1rem;
+        }
+
+        /* Tools: icons only, one row, new row only after 6 */
         .tool-icon-list {
           display: flex;
           flex-direction: column;
-          gap: 0.3rem;
-          margin-top: 0.35rem;
+          gap: 0.4rem;
         }
 
         .tool-icon-row {
@@ -689,31 +880,26 @@ export default function ProjectDetails({ projectData }) {
           gap: 0.5rem;
         }
 
-        .tool-icon-item {
+        .tool-tile {
           display: inline-flex;
           align-items: center;
-          gap: 0.25rem;
-          min-width: 0;
-          font-size: 0.58rem !important;
-          line-height: 1.2;
-          color: #292824;
-          white-space: nowrap;
+          justify-content: center;
+          flex: 0 0 auto;
+          width: clamp(1.5rem, 1.9vw, 2rem);
+          height: clamp(1.5rem, 1.9vw, 2rem);
+          padding: 0.28rem;
+          box-sizing: border-box;
+          border-radius: 0.45rem;
+          background: #fff;
+          box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
         }
 
-        .tool-icon-item span {
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .tool-icon-item img.tool-icon {
+        .tool-tile img.tool-icon {
           display: block !important;
-          width: 0.7rem !important;
-          height: 0.7rem !important;
-          min-width: 0.7rem !important;
-          min-height: 0.7rem !important;
-          max-width: 0.7rem !important;
-          max-height: 0.7rem !important;
-          flex: 0 0 0.7rem !important;
+          width: 100% !important;
+          height: 100% !important;
+          max-width: 100% !important;
+          max-height: 100% !important;
           object-fit: contain !important;
           padding: 0 !important;
           margin: 0 !important;
@@ -722,9 +908,23 @@ export default function ProjectDetails({ projectData }) {
           background: transparent !important;
         }
 
+        .tool-chip {
+          display: inline-flex;
+          align-items: center;
+          padding: 0.2rem 0.5rem;
+          border-radius: 999px;
+          background: #fff;
+          box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+          font-size: clamp(0.6rem, 0.72vw, 0.75rem);
+          line-height: 1.2;
+          color: #292824;
+          white-space: nowrap;
+        }
+
+        /* ---------- Misc ---------- */
         .project-site-link {
           margin-top: 0.55rem;
-          font-size: 0.68rem;
+          font-size: clamp(0.7rem, 0.85vw, 0.9rem);
         }
 
         .project-site-link a {
@@ -735,79 +935,93 @@ export default function ProjectDetails({ projectData }) {
         .scroll-instruction {
           position: absolute;
           z-index: 3;
-          bottom: 4.5rem;
+          bottom: 1.4rem;
           left: 50%;
           transform: translateX(-50%);
           background: rgba(0, 0, 0, 0.6);
           color: white;
           padding: 0.4rem 0.8rem;
           border-radius: 20px;
-          font-size: 0.68rem;
+          font-size: 0.7rem;
           white-space: nowrap;
           pointer-events: none;
         }
 
+        /* ---------- Pill pagination ---------- */
         .slide-pagination {
           position: absolute;
           z-index: 10;
-          left: 50%;
-          bottom: 1.15rem;
-          transform: translateX(-50%);
+          right: clamp(5.5rem, 8vw, 8.5rem);
+          bottom: 1.4rem;
           display: flex;
           align-items: center;
-          gap: 0.8rem;
-          padding: 0.4rem 0.75rem;
+          gap: 0.85rem;
+          padding: 0.45rem 0.9rem;
           border: 1px solid rgba(41, 40, 36, 0.12);
           border-radius: 999px;
           background: rgba(255, 255, 255, 0.78);
           backdrop-filter: blur(12px);
         }
 
-        .slide-pagination-count {
-          font-size: 0.62rem;
-          letter-spacing: 0.08em;
+        .slide-count {
+          display: inline-flex;
+          align-items: baseline;
+          gap: 0.3rem;
+          font-size: 0.7rem;
+          letter-spacing: 0.06em;
           font-variant-numeric: tabular-nums;
           color: #292824;
           white-space: nowrap;
         }
 
-        .slide-pagination-count span {
-          opacity: 0.45;
-          padding: 0 0.12rem;
+        .slide-count-window {
+          position: relative;
+          display: inline-block;
+          overflow: hidden;
+          min-width: 0.7rem;
+          height: 1.1em;
+          line-height: 1.1em;
+          text-align: right;
         }
 
-        .slide-pagination-bubbles {
+        .slide-count-current {
+          display: inline-block;
+        }
+
+        .slide-count-total {
+          opacity: 0.5;
+        }
+
+        .slide-pills {
           display: flex;
           align-items: center;
-          gap: 0.28rem;
+          gap: 0.3rem;
         }
 
-        .slide-bubble {
+        .slide-pill {
           position: relative;
-          display: grid;
-          place-items: center;
-          width: 0.72rem;
-          height: 0.72rem;
-          min-width: 0.72rem;
-          min-height: 0.72rem;
+          display: block;
+          height: 8px;
+          min-width: 8px;
           padding: 0;
           border: 0;
-          border-radius: 50%;
-          background: rgba(41, 40, 36, 0.22);
+          border-radius: 999px;
           cursor: pointer;
         }
 
-        .slide-bubble-active {
+        /* Larger invisible hit area */
+        .slide-pill::before {
+          content: "";
           position: absolute;
-          inset: 0;
-          border-radius: 50%;
-          background: ${ORANGE};
-          box-shadow: 0 0 0.55rem rgba(232, 72, 52, 0.35);
+          inset: -8px -3px;
         }
 
         .portrait-warning {
           position: fixed;
-          inset: 0;
+          top: 0;
+          left: 0;
+          width: 100vw;
+          height: 100vh;
           background: rgba(0, 0, 0, 0.85);
           color: white;
           z-index: 999;
@@ -820,46 +1034,35 @@ export default function ProjectDetails({ projectData }) {
 
         @media (max-width: 1000px) {
           .project-text-column-first {
-            width: 42%;
+            width: 38%;
             min-width: 220px;
           }
 
           .project-media-column-first {
-            width: 52%;
+            width: 48%;
           }
 
-          .project-media-column-first img,
-          .project-media-column-first video {
-            width: 92%;
-            max-height: 68vh;
+          .first-slide-curve {
+            width: 58vw;
           }
 
-          .project-details-shell .project-copy {
-            font-size: 0.64rem !important;
+          .project-meta-row {
+            gap: 0.8rem;
           }
 
-          .project-details-shell .section-copy,
-          .project-details-shell .section-plain-text {
-            font-size: 0.55rem !important;
-          }
-
-          .project-details-shell .brief-subtitle {
-            font-size: 0.66rem !important;
-          }
-
-          .tool-icon-row {
-            gap: 0.35rem;
-          }
-
-          .tool-icon-item {
-            font-size: 0.55rem !important;
+          .project-meta-block + .project-meta-block {
+            padding-left: 0.8rem;
           }
         }
 
         @media (max-height: 650px) {
           .project-text-column,
           .project-text-column-first {
-            max-height: 76vh;
+            max-height: 78vh;
+          }
+
+          .project-text-column-first {
+            height: 78vh;
           }
 
           .project-media-column-first {
@@ -871,12 +1074,8 @@ export default function ProjectDetails({ projectData }) {
             max-height: 64vh;
           }
 
-          .project-details-shell .brief-subtitle {
-            margin-top: 0.45rem;
-          }
-
-          .project-detail-section {
-            margin-top: 0.35rem;
+          .gcs-group {
+            gap: 0.55rem;
           }
         }
       `}</style>
