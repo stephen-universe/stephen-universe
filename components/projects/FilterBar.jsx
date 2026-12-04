@@ -15,7 +15,6 @@ const PREFERRED_FILTERS = [
   "Logo Design",
   "Product Design",
   "UI/UX",
-  "Web Design",
   "Web Development",
   "Art Direction",
   "Packaging",
