@@ -5,6 +5,7 @@ import {
   useScroll,
   useTransform,
   useSpring,
+  useMotionValue,
   useReducedMotion,
 } from "framer-motion";
 import { useInView } from "react-intersection-observer";
@@ -201,81 +202,156 @@ const ProfileLinks = ({ links }) => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Animated arrow: from the work history down to the resume buttons     */
+/* Spaceship flight: rides the timeline rail, then sweeps down and      */
+/* lands above the resume buttons. Driven by scroll, so it reverses     */
+/* when you scroll back up.                                             */
 /* ------------------------------------------------------------------ */
 
-const StoryArrow = ({ text = "Get to know me" }) => {
+const clamp01 = (n) => Math.min(1, Math.max(0, n));
+
+const FlightPath = ({ containerRef }) => {
   const reduceMotion = useReducedMotion();
+  const [geo, setGeo] = useState(null); // { w, h, d }
+  const geoRef = useRef(null); // { y0, yL } for the progress maths
+  const pathRef = useRef(null);
+  const trailRef = useRef(null);
+  const shipRef = useRef(null);
+  const labelRef = useRef(null);
+
+  const target = useMotionValue(0);
+  const progress = useSpring(target, { stiffness: 120, damping: 26, mass: 0.5 });
+
+  // 1) Measure the real positions: first dot, last dot, and the label
+  //    above the buttons. Re-measured whenever the layout changes.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    const measure = () => {
+      const c = container.getBoundingClientRect();
+      const dots = container.querySelectorAll(".timeline-dot");
+      const label = container.querySelector(".story-label");
+      labelRef.current = label;
+
+      if (!dots.length || !label) {
+        geoRef.current = null;
+        setGeo(null);
+        if (label) label.style.opacity = "1";
+        return;
+      }
+
+      const first = dots[0].getBoundingClientRect();
+      const last = dots[dots.length - 1].getBoundingClientRect();
+      const lb = label.getBoundingClientRect();
+
+      const x0 = first.left - c.left + first.width / 2;
+      const y0 = first.top - c.top + first.height / 2;
+      const y1 = last.top - c.top + last.height / 2;
+      const xL = lb.left - c.left + lb.width / 2;
+      const yL = Math.max(lb.top - c.top - 12, y1 + 60);
+
+      const h = Math.max(yL - y1, 60) * 0.5;
+      const d = `M ${x0} ${y0} V ${y1} C ${x0} ${y1 + h}, ${xL} ${yL - h}, ${xL} ${yL}`;
+
+      geoRef.current = { y0, yL };
+      setGeo({ w: c.width, h: c.height, d });
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(container);
+    window.addEventListener("resize", measure);
+    window.addEventListener("load", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("load", measure);
+    };
+  }, [containerRef]);
+
+  // 2) Scroll position -> 0..1 progress along the route.
+  useEffect(() => {
+    if (reduceMotion) {
+      target.set(1);
+      return undefined;
+    }
+    const container = containerRef.current;
+    if (!container) return undefined;
+
+    const update = () => {
+      const g = geoRef.current;
+      if (!g) return;
+      const top = container.getBoundingClientRect().top;
+      const line = window.innerHeight * 0.62;
+      const startAbs = top + g.y0;
+      const endAbs = top + g.yL;
+      target.set(clamp01((line - startAbs) / Math.max(endAbs - startAbs, 1)));
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [containerRef, geo, reduceMotion, target]);
+
+  // 3) Place the ship + trail for a given progress value.
+  useEffect(() => {
+    const render = (v) => {
+      const path = pathRef.current;
+      const ship = shipRef.current;
+      const trail = trailRef.current;
+      if (!path || !ship || !trail) return;
+
+      const L = path.getTotalLength();
+      const at = L * v;
+      const pt = path.getPointAtLength(at);
+      const a = path.getPointAtLength(Math.max(0, at - 3));
+      const b = path.getPointAtLength(Math.min(L, at + 3));
+      const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+
+      ship.setAttribute("transform", `translate(${pt.x} ${pt.y}) rotate(${angle})`);
+      trail.style.strokeDasharray = `${L}`;
+      trail.style.strokeDashoffset = `${L - at}`;
+
+      if (labelRef.current) {
+        labelRef.current.style.opacity = String(clamp01((v - 0.8) / 0.2));
+      }
+    };
+
+    render(progress.get());
+    return progress.on("change", render);
+  }, [geo, progress]);
+
+  if (!geo) return null;
 
   return (
-    <motion.div
-      className="story-arrow"
+    <svg
+      className="flight-svg"
+      width={geo.w}
+      height={geo.h}
+      viewBox={`0 0 ${geo.w} ${geo.h}`}
       aria-hidden="true"
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.6 }}
     >
-      <motion.span
-        className="story-arrow-label"
-        variants={{
-          hidden: { opacity: 0, y: 8 },
-          show: { opacity: 1, y: 0, transition: { delay: 0.15, duration: 0.5 } },
-        }}
-      >
-        {text}
-      </motion.span>
+      {/* Faint planned route */}
+      <path ref={pathRef} d={geo.d} className="flight-route" />
+      {/* Bright trail, drawn up to the ship */}
+      <path ref={trailRef} d={geo.d} className="flight-trail" />
 
-      <svg viewBox="0 0 200 72" className="story-arrow-svg" fill="none">
-        {/* Line draws itself */}
-        <motion.path
-          d="M6 8 C 44 4, 86 10, 100 34 S 104 54, 100 62"
-          className="story-arrow-line"
-          variants={{
-            hidden: { pathLength: 0, opacity: 0 },
-            show: {
-              pathLength: 1,
-              opacity: 1,
-              transition: { duration: 1.2, ease: "easeInOut", delay: 0.35 },
-            },
-          }}
-        />
-
-        {/* Dashes keep flowing toward the buttons once it has drawn */}
-        <motion.path
-          d="M6 8 C 44 4, 86 10, 100 34 S 104 54, 100 62"
-          className="story-arrow-flow"
-          variants={{
-            hidden: { opacity: 0 },
-            show: { opacity: 1, transition: { delay: 1.6, duration: 0.4 } },
-          }}
-        />
-
-        {/* Arrowhead bobs gently */}
-        <motion.g
-          variants={{
-            hidden: { opacity: 0 },
-            show: { opacity: 1, transition: { delay: 1.4, duration: 0.3 } },
-          }}
-        >
-          <motion.path
-            d="M92 54 L100 64 L108 54"
-            className="story-arrow-head"
-            animate={reduceMotion ? undefined : { y: [0, 5, 0] }}
-            transition={{
-              repeat: Infinity,
-              duration: 1.4,
-              ease: "easeInOut",
-              delay: 1.8,
-            }}
-          />
-        </motion.g>
-      </svg>
-    </motion.div>
+      <g ref={shipRef}>
+        <path className="ship-flame" d="M-9 -3.2 L-23 0 L-9 3.2 Z" />
+        <path className="ship-body" d="M14 0 L-9 -8 L-4.5 0 L-9 8 Z" />
+        <circle className="ship-core" cx="1" cy="0" r="2" />
+      </g>
+    </svg>
   );
 };
 
 const MaskText = ({ dateString }) => {
   const [scrollDirection, setScrollDirection] = useState("down");
+  const columnsRef = useRef(null);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -327,7 +403,7 @@ const MaskText = ({ dateString }) => {
       </div>
 
       <div className="lineMask" style={{ overflow: "hidden" }}>
-        <div className="columns is-multiline is-12 is-desktop is-mobile">
+        <div ref={columnsRef} className="columns is-multiline is-12 is-desktop is-mobile">
           <div className="column is-6-desktop is-12-mobile is-6-tablet">
             <motion.p
               custom={0}
@@ -387,11 +463,12 @@ const MaskText = ({ dateString }) => {
               </div>
 
               <div className="links-cell">
-                <StoryArrow text="Get to know me" />
+                <span className="story-label">Get to know me</span>
                 <ProfileLinks links={appData.profileLinks} />
               </div>
             </div>
           </div>
+          <FlightPath containerRef={columnsRef} />
         </div>
       </div>
 
@@ -542,60 +619,78 @@ const MaskText = ({ dateString }) => {
           gap: 0.35rem;
         }
 
-        /* ---------- "Get to know me" arrow ---------- */
-        .story-arrow {
-          --accent: #e84834;
-          align-self: stretch;
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 0.2rem;
+        /* ---------- Spaceship flight ---------- */
+        .text-animation-body .lineMask .columns {
+          position: relative;
         }
 
-        .story-arrow-label {
-          font-family: monospace;
-          font-size: clamp(0.62rem, 0.9vw, 0.85rem);
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          color: var(--accent);
-          white-space: nowrap;
-        }
-
-        .story-arrow-svg {
-          width: 100%;
-          max-width: 15rem;
-          height: auto;
+        .flight-svg {
+          position: absolute;
+          left: 0;
+          top: 0;
+          z-index: 2;
           overflow: visible;
+          pointer-events: none;
         }
 
-        .story-arrow-line,
-        .story-arrow-head,
-        .story-arrow-flow {
-          stroke: var(--accent);
-          stroke-width: 2;
-          stroke-linecap: round;
-          stroke-linejoin: round;
+        .flight-route {
           fill: none;
+          stroke: rgba(232, 72, 52, 0.28);
+          stroke-width: 1.5;
+          stroke-dasharray: 2 9;
+          stroke-linecap: round;
         }
 
-        .story-arrow-line {
-          opacity: 0.45;
+        .flight-trail {
+          fill: none;
+          stroke: #e84834;
+          stroke-width: 2.5;
+          stroke-linecap: round;
+          filter: drop-shadow(0 0 5px rgba(232, 72, 52, 0.85));
         }
 
-        .story-arrow-flow {
-          stroke-dasharray: 5 11;
-          animation: story-arrow-flow 1.1s linear infinite;
-          filter: drop-shadow(0 0 4px rgba(232, 72, 52, 0.7));
+        .ship-body {
+          fill: #ffffff;
+          stroke: #e84834;
+          stroke-width: 1.5;
+          stroke-linejoin: round;
+          filter: drop-shadow(0 0 6px rgba(232, 72, 52, 0.9));
         }
 
-        @keyframes story-arrow-flow {
+        .ship-core {
+          fill: #e84834;
+        }
+
+        .ship-flame {
+          fill: #ff9a3c;
+          transform-box: fill-box;
+          transform-origin: 100% 50%;
+          animation: ship-flame 0.14s ease-in-out infinite alternate;
+        }
+
+        @keyframes ship-flame {
+          from {
+            transform: scaleX(0.6);
+            opacity: 0.7;
+          }
           to {
-            stroke-dashoffset: -32;
+            transform: scaleX(1.15);
+            opacity: 1;
           }
         }
 
+        .story-label {
+          font-family: monospace;
+          font-size: clamp(0.62rem, 0.9vw, 0.85rem);
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          color: #e84834;
+          white-space: nowrap;
+          opacity: 0;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          .story-arrow-flow {
+          .ship-flame {
             animation: none;
           }
         }
