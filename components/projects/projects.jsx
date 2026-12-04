@@ -32,8 +32,8 @@ export default function Projects({ activeTag = "All" }) {
     <div
       className="container"
       style={{
-        paddingTop: "clamp(9.5rem, 22vh, 13rem)",
-        paddingBottom: "4rem",
+        paddingTop: "clamp(7.5rem, 15vh, 9.5rem)",
+        paddingBottom: "3rem",
       }}
     >
       <Titles
