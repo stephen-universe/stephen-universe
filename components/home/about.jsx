@@ -533,23 +533,77 @@ const MaskText = ({ dateString }) => {
           }
         }
 
-        /* ---------- Core / Field systems: identical skill pills ---------- */
+        /* ---------- Core / Field systems ---------- */
+        /* Two columns share the same rows (subgrid), so the skill tiles
+           start on the same line no matter how long each paragraph is. */
+        .systems-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+          grid-template-rows: auto auto auto auto;
+          column-gap: clamp(1rem, 3vw, 3rem);
+          justify-content: center;
+          padding-left: 0.75rem;
+          padding-right: 0.75rem;
+        }
+
+        .systems-col {
+          display: grid;
+          grid-template-rows: subgrid;
+          grid-row: 1 / span 4;
+          row-gap: 0;
+          min-width: 0;
+        }
+
+        .systems-grid > .text-animation-border-right {
+          grid-row: 1 / span 4;
+          align-self: stretch;
+        }
+
+        .systems-col .my-process-p {
+          align-self: start;
+        }
+
+        /* ---------- Skill tiles: padded, all the same size ---------- */
         .skills-list {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 0.6rem;
+          gap: 0.8rem;
+          align-self: start;
         }
 
+        /* Every tile is at least two lines tall, so a one-line skill is
+           the same size as one that wraps. */
         .skills-list .my-process-text {
-          display: block;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           box-sizing: border-box;
-          width: min(100%, 22rem);
+          width: min(100%, 24rem);
+          min-height: calc(2.7em + 1.8rem);
+          padding: 0.9rem 1.4rem;
           text-align: center;
           font-size: clamp(0.7rem, 1.05vw, 0.95rem);
           line-height: 1.35;
           white-space: normal;
           overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 768px) {
+          .systems-grid {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: none;
+          }
+
+          .systems-col {
+            display: block;
+            grid-row: auto;
+            margin-bottom: 2rem;
+          }
+
+          .systems-grid > .text-animation-border-right {
+            grid-row: auto;
+          }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -788,14 +842,14 @@ export default function About() {
         </div>
 
         <div
-          className="columns is-multiline is-desktop is-mobile is-flex is-justify-content-center has-text-centered"
+          className="systems-grid has-text-centered"
           style={{
             paddingTop: "10vw",
             position: "relative",
             zIndex: 1,
           }}
         >
-          <div className="column is-full-mobile is-5-tablet is-5-desktop">
+          <div className="systems-col">
             <h2 className="emoji" style={{ textShadow: "none" }}>🚀</h2>
             <h2 className="title">{appData.coreSystems.title}</h2>
             <p className="my-process-p">{appData.coreSystems.desc}</p>
@@ -808,7 +862,7 @@ export default function About() {
 
           <div className="text-animation-border-right"></div>
 
-          <div className="column is-full-mobile is-5-tablet is-5-desktop">
+          <div className="systems-col">
             <h2 className="emoji" style={{ textShadow: "none" }}>👨🏾‍🚀</h2>
             <h2 className="title">{appData.fieldSystems.title}</h2>
             <p className="my-process-p">{appData.fieldSystems.desc}</p>
