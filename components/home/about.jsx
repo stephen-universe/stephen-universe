@@ -289,27 +289,33 @@ const MaskText = ({ dateString }) => {
             </motion.p>
           </div>
 
-          {/* Blue orb with the resume + LinkedIn links always to its right */}
-          <div className="column is-12 orb-links-row">
-            <motion.div
-              className="orb"
-              role="presentation"
-              aria-hidden="true"
-              animate={{
-                boxShadow: [
-                  "0 0 25px rgba(0, 174, 255, 0.2)",
-                  "0 0 35px rgba(0, 174, 255, 0.2)",
-                  "0 0 25px rgba(0, 174, 255, 0.2)",
-                ],
-              }}
-              transition={{
-                duration: 6,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            />
+          {/* Row of two equal halves: blue orb | resume + LinkedIn links */}
+          <div className="column is-12">
+            <div className="orb-links-row">
+              <div className="orb-cell">
+                <motion.div
+                  className="orb"
+                  role="presentation"
+                  aria-hidden="true"
+                  animate={{
+                    boxShadow: [
+                      "0 0 25px rgba(0, 174, 255, 0.2)",
+                      "0 0 35px rgba(0, 174, 255, 0.2)",
+                      "0 0 25px rgba(0, 174, 255, 0.2)",
+                    ],
+                  }}
+                  transition={{
+                    duration: 6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                />
+              </div>
 
-            <ProfileLinks links={appData.profileLinks} />
+              <div className="links-cell">
+                <ProfileLinks links={appData.profileLinks} />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -438,20 +444,27 @@ const MaskText = ({ dateString }) => {
           color: var(--accent);
         }
 
-        /* ---------- Orb + resume/LinkedIn row ---------- */
+        /* ---------- Orb | links: two equal halves ---------- */
         .orb-links-row {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-items: center;
+          column-gap: clamp(0.75rem, 3vw, 2.5rem);
+          width: 100%;
+          margin-top: clamp(1.5rem, 4vw, 3rem);
+        }
+
+        .orb-cell,
+        .links-cell {
           display: flex;
-          flex-flow: row nowrap;
           align-items: center;
           justify-content: center;
-          gap: clamp(0.75rem, 3vw, 2rem);
-          margin-top: clamp(2rem, 6vw, 4rem);
-          clear: both;
+          min-width: 0;
         }
 
         .orb-links-row .orb {
           flex: 0 0 auto;
-          width: clamp(4.5rem, 20vw, 11rem);
+          width: min(100%, clamp(4.5rem, 20vw, 11rem));
           height: auto;
           aspect-ratio: 1 / 1;
           padding: 0 !important;
@@ -461,15 +474,9 @@ const MaskText = ({ dateString }) => {
         }
 
         .orb-links-row .profile-links {
-          flex: 0 1 auto;
-          min-width: 0;
+          align-items: center;
+          max-width: 100%;
           padding: 0;
-        }
-
-        @media (min-width: 769px) {
-          .orb-links-row {
-            justify-content: flex-start;
-          }
         }
 
         /* ---------- Resume + LinkedIn links ---------- */
@@ -477,11 +484,12 @@ const MaskText = ({ dateString }) => {
           display: flex;
           flex-direction: column;
           justify-content: center;
-          align-items: flex-start;
+          align-items: center;
           gap: 0.75rem;
         }
 
         .profile-link {
+          max-width: 100%;
           display: inline-flex;
           align-items: center;
           gap: 0.55rem;
@@ -510,11 +518,38 @@ const MaskText = ({ dateString }) => {
           flex: 0 0 auto;
         }
 
+        @media (min-width: 1100px) {
+          .profile-link {
+            font-size: 1rem;
+            padding: 0.7rem 1.35rem;
+          }
+        }
+
         @media (max-width: 480px) {
           .profile-link {
-            font-size: 0.78rem;
-            padding: 0.5rem 0.85rem;
+            font-size: 0.75rem;
+            padding: 0.5rem 0.8rem;
+            gap: 0.4rem;
           }
+        }
+
+        /* ---------- Core / Field systems: identical skill pills ---------- */
+        .skills-list {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0.6rem;
+        }
+
+        .skills-list .my-process-text {
+          display: block;
+          box-sizing: border-box;
+          width: min(100%, 22rem);
+          text-align: center;
+          font-size: clamp(0.7rem, 1.05vw, 0.95rem);
+          line-height: 1.35;
+          white-space: normal;
+          overflow-wrap: anywhere;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -764,12 +799,11 @@ export default function About() {
             <h2 className="emoji" style={{ textShadow: "none" }}>🚀</h2>
             <h2 className="title">{appData.coreSystems.title}</h2>
             <p className="my-process-p">{appData.coreSystems.desc}</p>
-            {Object.values(appData.coreSystems.skills).map((skill, index) => (
-              <React.Fragment key={index}>
-                <StarCode>{skill}</StarCode>
-                <br />
-              </React.Fragment>
-            ))}
+            <div className="skills-list">
+              {Object.values(appData.coreSystems.skills).map((skill, index) => (
+                <StarCode key={index}>{skill}</StarCode>
+              ))}
+            </div>
           </div>
 
           <div className="text-animation-border-right"></div>
@@ -778,12 +812,11 @@ export default function About() {
             <h2 className="emoji" style={{ textShadow: "none" }}>👨🏾‍🚀</h2>
             <h2 className="title">{appData.fieldSystems.title}</h2>
             <p className="my-process-p">{appData.fieldSystems.desc}</p>
-            {Object.values(appData.fieldSystems.skills).map((skill, index) => (
-              <React.Fragment key={index}>
-                <StarCode>{skill}</StarCode>
-                <br />
-              </React.Fragment>
-            ))}
+            <div className="skills-list">
+              {Object.values(appData.fieldSystems.skills).map((skill, index) => (
+                <StarCode key={index}>{skill}</StarCode>
+              ))}
+            </div>
           </div>
         </div>
       </div>
