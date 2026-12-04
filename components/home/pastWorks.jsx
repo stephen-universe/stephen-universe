@@ -1,5 +1,5 @@
 // The featured-projects section (the file that exports InitializeContact)
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SpaceCard from "./spaceCard";
 import appData from "../../content/data/home.json";
@@ -8,6 +8,8 @@ const MAX_PROJECTS = 3;
 
 export default function InitializeContact() {
   const [isMounted, setIsMounted] = useState(false);
+  const scrollerRef = useRef(null);
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
     setIsMounted(true); // Component is now in the browser
@@ -16,6 +18,33 @@ export default function InitializeContact() {
   if (!isMounted) return null;
 
   const projects = appData.projectSection.projects.slice(0, MAX_PROJECTS);
+
+  // Small screens: which card is centered in the swipe deck
+  const handleScroll = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0;
+    let min = Infinity;
+    el.querySelectorAll(".mission-slot").forEach((slot, i) => {
+      const dist = Math.abs(slot.offsetLeft + slot.offsetWidth / 2 - mid);
+      if (dist < min) {
+        min = dist;
+        best = i;
+      }
+    });
+    setActive(best);
+  };
+
+  const goTo = (i) => {
+    const el = scrollerRef.current;
+    const slot = el && el.querySelectorAll(".mission-slot")[i];
+    if (!slot) return;
+    el.scrollTo({
+      left: slot.offsetLeft + slot.offsetWidth / 2 - el.clientWidth / 2,
+      behavior: "smooth",
+    });
+  };
 
   return (
     <>
@@ -40,7 +69,7 @@ export default function InitializeContact() {
               {appData.projectSection.title}
             </div>
 
-            <div className="mission-grid">
+            <div className="mission-grid" ref={scrollerRef} onScroll={handleScroll}>
               <span className="mission-nebula" aria-hidden="true" />
               {projects.map((project, index) => {
                 const n = index + 1;
@@ -57,7 +86,22 @@ export default function InitializeContact() {
               })}
             </div>
 
-            <div className="has-text-centered" style={{ marginTop: "3rem" }}>
+            {/* Swipe dots (small screens only) */}
+            <div className="mission-dots" role="tablist" aria-label="Choose a project">
+              {projects.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  role="tab"
+                  aria-selected={active === i}
+                  aria-label={`Go to project ${i + 1}`}
+                  className={`mission-dot ${active === i ? "is-active" : ""}`}
+                  onClick={() => goTo(i)}
+                />
+              ))}
+            </div>
+
+            <div className="has-text-centered" style={{ marginTop: "2rem" }}>
               <button
                 data-label="viewed more projects"
                 className="button white is-link has-text-centered is-primary"
@@ -116,15 +160,62 @@ export default function InitializeContact() {
           filter: blur(10px);
         }
 
+        .mission-dots {
+          display: none;
+        }
+
+        /* Small screens: a swipeable deck of cards, one centered at a time */
         @media (max-width: 899px) {
           .mission-grid {
-            grid-template-columns: minmax(0, 1fr);
-            max-width: 30rem;
-            margin: 0 auto;
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            margin-inline: -5vw;
+            padding: 1.75rem calc((100vw - min(78vw, 24rem)) / 2) 2.25rem;
+          }
+
+          .mission-grid::-webkit-scrollbar {
+            display: none;
+          }
+
+          .mission-nebula {
+            display: none;
+          }
+
+          .mission-slot {
+            flex: 0 0 min(78vw, 24rem);
+            scroll-snap-align: center;
           }
 
           .mission-slot:nth-child(3) {
             margin-top: 0;
+          }
+
+          .mission-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+          }
+
+          .mission-dot {
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: width 0.3s ease, background 0.3s ease;
+          }
+
+          .mission-dot.is-active {
+            width: 26px;
+            background: #e84834;
           }
         }
       `}</style>
