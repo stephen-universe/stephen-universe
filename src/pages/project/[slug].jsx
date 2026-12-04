@@ -9,7 +9,7 @@ import { useRouter } from "next/router";
 import projectDetails from "../../../content/data/projects.json";
 
 const ORANGE = "#e84834";
-const TOOLS_PER_ROW = 6;
+const TOOLS_PER_ROW = 5;
 const ROLE_MAX_CHARS = 24;
 
 /* ------------------------------------------------------------------ */
