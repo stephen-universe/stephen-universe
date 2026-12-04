@@ -60,6 +60,26 @@
   font-size: 2rem;
 }
 
+/* Orb keeps its own shape no matter how tall the row gets */
+.text-animation-body .lineMask .columns > .orb {
+  align-self: flex-start !important;
+}
+
+/* Timeline text scales with the screen and wraps long strings */
+.timeline-content {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.timeline-period { font-size: clamp(0.62rem, 0.75vw, 0.76rem); }
+.timeline-title { font-size: clamp(1rem, 1.4vw, 1.25rem); }
+.timeline-org { font-size: clamp(0.82rem, 1.05vw, 1rem); }
+.timeline-desc,
+.timeline-highlights { font-size: clamp(0.8rem, 1vw, 0.94rem); }
+
+@media (max-width: 768px) {
+  .timeline-item { column-gap: 0.8rem; padding-bottom: 1.8rem; }
+}
+
 // --- Orb Planet ---
 // --- Rotating Planet-like Text Bubble ---
 .rotating-text {
