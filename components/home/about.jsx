@@ -47,7 +47,7 @@ function getCurrentDateTime() {
     "December",
   ];
   return {
-dateString: `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`,
+    dateString: `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`,
     timeString: `${String(now.getHours()).padStart(2, "0")}:${String(
       now.getMinutes()
     ).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`,
@@ -171,7 +171,7 @@ const ProfileLinks = ({ links }) => {
   if (!links || (!links.resumeUrl && !links.linkedinUrl)) return null;
 
   return (
-    <div className="profile-links column is-4-desktop is-6-tablet is-12-mobile">
+    <div className="profile-links">
       {links.resumeUrl && (
         <a
           className="profile-link"
@@ -289,26 +289,28 @@ const MaskText = ({ dateString }) => {
             </motion.p>
           </div>
 
-          <motion.div
-            className="orb has-text-centered column is-3-desktop is-3-tablet is-0-mobile"
-            role="presentation"
-            aria-hidden="true"
-            animate={{
-              boxShadow: [
-                '0 0 25px rgba(0, 174, 255, 0.2)',
-                '0 0 35px rgba(0, 174, 255, 0.2)',
-                '0 0 25px rgba(0, 174, 255, 0.2)'
-              ]
-            }}
-            transition={{
-              duration: 6,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          />
+          {/* Blue orb with the resume + LinkedIn links always to its right */}
+          <div className="column is-12 orb-links-row">
+            <motion.div
+              className="orb"
+              role="presentation"
+              aria-hidden="true"
+              animate={{
+                boxShadow: [
+                  "0 0 25px rgba(0, 174, 255, 0.2)",
+                  "0 0 35px rgba(0, 174, 255, 0.2)",
+                  "0 0 25px rgba(0, 174, 255, 0.2)",
+                ],
+              }}
+              transition={{
+                duration: 6,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            />
 
-          {/* Resume download and LinkedIn, to the right of the blue orb */}
-          <ProfileLinks links={appData.profileLinks} />
+            <ProfileLinks links={appData.profileLinks} />
+          </div>
         </div>
       </div>
 
@@ -436,6 +438,40 @@ const MaskText = ({ dateString }) => {
           color: var(--accent);
         }
 
+        /* ---------- Orb + resume/LinkedIn row ---------- */
+        .orb-links-row {
+          display: flex;
+          flex-flow: row nowrap;
+          align-items: center;
+          justify-content: center;
+          gap: clamp(0.75rem, 3vw, 2rem);
+          margin-top: clamp(2rem, 6vw, 4rem);
+          clear: both;
+        }
+
+        .orb-links-row .orb {
+          flex: 0 0 auto;
+          width: clamp(4.5rem, 20vw, 11rem);
+          height: auto;
+          aspect-ratio: 1 / 1;
+          padding: 0 !important;
+          margin: 0 !important;
+          border-radius: 50%;
+          transform: none;
+        }
+
+        .orb-links-row .profile-links {
+          flex: 0 1 auto;
+          min-width: 0;
+          padding: 0;
+        }
+
+        @media (min-width: 769px) {
+          .orb-links-row {
+            justify-content: flex-start;
+          }
+        }
+
         /* ---------- Resume + LinkedIn links ---------- */
         .profile-links {
           display: flex;
@@ -472,6 +508,13 @@ const MaskText = ({ dateString }) => {
           width: 1rem;
           height: 1rem;
           flex: 0 0 auto;
+        }
+
+        @media (max-width: 480px) {
+          .profile-link {
+            font-size: 0.78rem;
+            padding: 0.5rem 0.85rem;
+          }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -538,7 +581,7 @@ const RotatingWord = ({ inView }) => {
 };
 
 const ParallaxImage = ({ src, alt, initialX, initialY, index, containerRef }) => {
-  const [ref, inView] = useInView({ threshold: 0.00, triggerOnce: false });
+  const [ref, inView] = useInView({ threshold: 0.0, triggerOnce: false });
   const imageRef = useRef(null);
 
   useEffect(() => {
@@ -585,7 +628,7 @@ const ParallaxImage = ({ src, alt, initialX, initialY, index, containerRef }) =>
         height={800}
         className="parallax-door"
         style={{
-          position: 'absolute',
+          position: "absolute",
           willChange: "transform",
         }}
       />
@@ -668,7 +711,7 @@ export default function About() {
         <div className="text-animation-text">
           <p>// About</p>
         </div>
-<Clock />
+        <Clock />
 
         <MaskText dateString={dateTime.dateString} />
 
@@ -687,7 +730,10 @@ export default function About() {
             <p>{appData.doorMessages.message1}</p>
             <p>{appData.doorMessages.message2}</p>
             <Link href={appData.contact.link}>
-              <button data-label="CTA start mission" className="mission-start is-primary is-rounded">
+              <button
+                data-label="CTA start mission"
+                className="mission-start is-primary is-rounded"
+              >
                 {appData.doorMessages.message3}
               </button>
             </Link>
@@ -717,12 +763,11 @@ export default function About() {
           <div className="column is-full-mobile is-5-tablet is-5-desktop">
             <h2 className="emoji" style={{ textShadow: "none" }}>🚀</h2>
             <h2 className="title">{appData.coreSystems.title}</h2>
-            <p className="my-process-p">
-              {appData.coreSystems.desc}
-            </p>
+            <p className="my-process-p">{appData.coreSystems.desc}</p>
             {Object.values(appData.coreSystems.skills).map((skill, index) => (
               <React.Fragment key={index}>
-                <StarCode>{skill}</StarCode><br />
+                <StarCode>{skill}</StarCode>
+                <br />
               </React.Fragment>
             ))}
           </div>
@@ -732,12 +777,11 @@ export default function About() {
           <div className="column is-full-mobile is-5-tablet is-5-desktop">
             <h2 className="emoji" style={{ textShadow: "none" }}>👨🏾‍🚀</h2>
             <h2 className="title">{appData.fieldSystems.title}</h2>
-            <p className="my-process-p">
-              {appData.fieldSystems.desc}
-            </p>
+            <p className="my-process-p">{appData.fieldSystems.desc}</p>
             {Object.values(appData.fieldSystems.skills).map((skill, index) => (
               <React.Fragment key={index}>
-                <StarCode>{skill}</StarCode><br />
+                <StarCode>{skill}</StarCode>
+                <br />
               </React.Fragment>
             ))}
           </div>
