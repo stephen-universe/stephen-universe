@@ -12,28 +12,50 @@ const ORANGE = "#e84834";
 const TOOLS_PER_ROW = 6;
 const ROLE_MAX_CHARS = 24;
 
-// Icon slugs for cdn.simpleicons.org. Keys are matched case-insensitively.
-const TOOL_ICONS = {
-  "next.js": "nextdotjs",
-  react: "react",
-  typescript: "typescript",
-  "tailwind css": "tailwindcss",
-  supabase: "supabase",
-  tinacms: "tinacms",
-  javascript: "javascript",
-  figma: "figma",
-  framer: "framer",
-  notion: "notion",
-  "adobe xd": "adobexd",
-  "adobe illustrator": "adobeillustrator",
-  illustrator: "adobeillustrator",
-  "adobe photoshop": "adobephotoshop",
-  photoshop: "adobephotoshop",
-  "adobe indesign": "adobeindesign",
-  indesign: "adobeindesign",
-  "adobe after effects": "adobeaftereffects",
-  "after effects": "adobeaftereffects",
+/* ------------------------------------------------------------------ */
+/* Tool icon sources, tried in order until one loads:                   */
+/*  1. Your own file: /public/images/tools/<key>.svg (or /public/images)  */
+/*  2. Devicon CDN                                                      */
+/*  3. Simple Icons CDN                                                 */
+/*  4. A small initials badge (the full name never shows as text)       */
+/* ------------------------------------------------------------------ */
+const dev = (name) => [
+  `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${name}/${name}-original.svg`,
+  `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${name}/${name}-plain.svg`,
+];
+const simple = (slug) => `https://cdn.simpleicons.org/${slug}`;
+
+const TOOLS = {
+  "next.js": { key: "nextjs", sources: [...dev("nextjs"), simple("nextdotjs")], badge: "Nx" },
+  react: { key: "react", sources: [...dev("react"), simple("react")], badge: "Re" },
+  typescript: { key: "typescript", sources: [...dev("typescript"), simple("typescript")], badge: "Ts" },
+  "tailwind css": { key: "tailwindcss", sources: [...dev("tailwindcss"), simple("tailwindcss")], badge: "Tw" },
+  supabase: { key: "supabase", sources: [...dev("supabase"), simple("supabase")], badge: "Sb" },
+  tinacms: { key: "tinacms", sources: [simple("tina")], badge: "Ti" },
+  javascript: { key: "javascript", sources: [...dev("javascript"), simple("javascript")], badge: "Js" },
+  figma: { key: "figma", sources: [...dev("figma"), simple("figma")], badge: "Fi" },
+  framer: { key: "framer", sources: [...dev("framermotion"), simple("framer")], badge: "Fr" },
+  notion: { key: "notion", sources: [...dev("notion"), simple("notion")], badge: "No" },
+  "adobe photoshop": { key: "photoshop", sources: [...dev("photoshop")], badge: "Ps" },
+  "adobe illustrator": { key: "illustrator", sources: [...dev("illustrator")], badge: "Ai" },
+  "adobe indesign": { key: "indesign", sources: [...dev("indesign")], badge: "Id" },
+  "adobe after effects": { key: "aftereffects", sources: [...dev("aftereffects")], badge: "Ae" },
+  "adobe xd": { key: "xd", sources: [...dev("xd")], badge: "Xd" },
 };
+
+// Short names resolve to the full entry.
+const TOOL_ALIASES = {
+  photoshop: "adobe photoshop",
+  illustrator: "adobe illustrator",
+  indesign: "adobe indesign",
+  "after effects": "adobe after effects",
+  xd: "adobe xd",
+};
+
+function lookupTool(name) {
+  const k = String(name).toLowerCase().trim();
+  return TOOLS[TOOL_ALIASES[k] || k] || null;
+}
 
 // Used only when a project has no meta.background.
 const DEFAULT_CANVAS = [
@@ -299,31 +321,64 @@ function LabeledContent({ label, value }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Tools: icons only, up to TOOLS_PER_ROW per row                       */
+/* Tools: icons only, up to TOOLS_PER_ROW per row.                      */
+/* Name shows as alt text, and as a tooltip on hover / focus / click.   */
 /* ------------------------------------------------------------------ */
 
 function ToolIcon({ tool }) {
-  const [failed, setFailed] = useState(false);
-  const slug = TOOL_ICONS[tool.toLowerCase()];
+  const entry = lookupTool(tool);
+  const sources = entry
+    ? [
+        `/images/tools/${entry.key}.svg`,
+        `/images/${entry.key}.svg`,
+        ...entry.sources,
+      ]
+    : [];
 
-  if (!slug || failed) {
-    return (
-      <span className="tool-chip" title={tool}>
-        {tool}
-      </span>
-    );
-  }
+  const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  // Click/tap toggles the name; tapping elsewhere closes it.
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+
+  const exhausted = index >= sources.length;
+  const badge = entry?.badge || tool.replace(/^adobe\s+/i, "").slice(0, 2);
 
   return (
-    <span className="tool-tile" title={tool} role="img" aria-label={tool}>
-      <img
-        className="tool-icon"
-        src={`https://cdn.simpleicons.org/${slug}`}
-        alt=""
-        loading="lazy"
-        onError={() => setFailed(true)}
-      />
-    </span>
+    <button
+      type="button"
+      ref={ref}
+      className={`tool-tile ${open ? "is-open" : ""}`}
+      onClick={() => setOpen((v) => !v)}
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+      aria-label={tool}
+    >
+      {exhausted ? (
+        <span className="tool-badge" aria-hidden="true">
+          {badge}
+        </span>
+      ) : (
+        <img
+          key={sources[index]}
+          className="tool-icon"
+          src={sources[index]}
+          alt={tool}
+          loading="lazy"
+          onError={() => setIndex((i) => i + 1)}
+        />
+      )}
+      <span className="tool-tip" role="tooltip">
+        {tool}
+      </span>
+    </button>
   );
 }
 
@@ -1056,6 +1111,7 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .tool-tile {
+          position: relative;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -1064,9 +1120,17 @@ export default function ProjectDetails({ projectData }) {
           height: clamp(1.5rem, 1.9vw, 2rem);
           padding: 0.28rem;
           box-sizing: border-box;
+          border: 0;
           border-radius: 0.45rem;
           background: #fff;
           box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+          cursor: pointer;
+          font-family: inherit;
+        }
+
+        .tool-tile:focus-visible {
+          outline: 2px solid ${ORANGE};
+          outline-offset: 2px;
         }
 
         .tool-tile img.tool-icon {
@@ -1083,17 +1147,37 @@ export default function ProjectDetails({ projectData }) {
           background: transparent !important;
         }
 
-        .tool-chip {
-          display: inline-flex;
-          align-items: center;
-          padding: 0.2rem 0.5rem;
+        .tool-badge {
+          font-size: clamp(0.5rem, 0.62vw, 0.65rem);
+          font-weight: 700;
+          color: ${ORANGE};
+          line-height: 1;
+        }
+
+        /* Name only on hover, keyboard focus, or click/tap */
+        .tool-tip {
+          position: absolute;
+          bottom: calc(100% + 6px);
+          left: 50%;
+          transform: translate(-50%, 4px);
+          padding: 0.25rem 0.55rem;
           border-radius: 999px;
-          background: #fff;
-          box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
-          font-size: clamp(0.6rem, 0.72vw, 0.75rem);
+          background: rgba(20, 20, 20, 0.92);
+          color: #fff;
+          font-size: 0.65rem;
           line-height: 1.2;
-          color: #292824;
           white-space: nowrap;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.15s, transform 0.15s;
+          z-index: 5;
+        }
+
+        .tool-tile:hover .tool-tip,
+        .tool-tile:focus-visible .tool-tip,
+        .tool-tile.is-open .tool-tip {
+          opacity: 1;
+          transform: translate(-50%, 0);
         }
 
         /* ---------- Misc ---------- */
