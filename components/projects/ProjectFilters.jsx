@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import projectDetails from "../../content/data/projects.json";
 
@@ -66,7 +68,13 @@ export function ProjectFilterItem({ tags, activeTag, children, ...rest }) {
 /* Filter bar                                                          */
 /* ------------------------------------------------------------------ */
 export default function ProjectFilters({ active, onChange }) {
-  return (
+  // Rendered into document.body so no transformed / overflow-hidden
+  // ancestor (SmoothScroll, Layouts) can make it scroll with the page.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+
+  return createPortal(
     <>
       <nav className="space-filters" aria-label="Filter projects">
         <div className="space-filters-track">
@@ -111,16 +119,30 @@ export default function ProjectFilters({ active, onChange }) {
       </nav>
 
       <style jsx global>{`
-        /* Sits in normal flow right above the first project, then sticks
-           under the header while the projects scroll beneath it.
-           Set --header-height on a parent (or edit the fallback). */
+        /* Fixed to the viewport, centered, just under the header.
+           Set --header-height on :root (or edit the 5rem fallback). */
         .space-filters {
-          position: sticky;
-          top: calc(var(--header-height, 4.5rem) + 0.5rem);
-          z-index: 20;
+          position: fixed;
+          top: calc(var(--header-height, 5rem) + 0.75rem);
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 50;
           width: fit-content;
           max-width: min(92vw, 980px);
-          margin: 0 auto 1.5rem;
+          margin: 0;
+        }
+
+        /* Solid-enough band behind the pills so titles that scroll up
+           beneath the bar stay readable instead of colliding with it. */
+        .space-filters::before {
+          content: "";
+          position: absolute;
+          inset: -0.75rem -1.5rem;
+          z-index: -1;
+          border-radius: 999px;
+          background: rgba(6, 6, 12, 0.72);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
         }
 
         .space-filters-track {
@@ -228,6 +250,7 @@ export default function ProjectFilters({ active, onChange }) {
           .space-chip.is-active .space-chip-star { animation: none; }
         }
       `}</style>
-    </>
+    </>,
+    document.body
   );
 }
