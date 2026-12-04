@@ -27,7 +27,15 @@ export default function Projects({ activeTag = "All" }) {
   );
 
   return (
-    <div className="container">
+    // Top padding reserves room for the fixed filter bar so it never covers
+    // the first title; bottom padding gives the list breathing room.
+    <div
+      className="container"
+      style={{
+        paddingTop: "clamp(9.5rem, 22vh, 13rem)",
+        paddingBottom: "4rem",
+      }}
+    >
       <Titles
         data={visible}
         selectedProject={selectedProject}
