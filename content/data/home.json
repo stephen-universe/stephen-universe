@@ -8,7 +8,7 @@
     "line1": "Hi",
     "line2": "My name is",
     "line3": "Stephen Warren",
-    "line4": "A brand designer & developer."
+    "line4": "A product designer & front-end developer."
   },
   "doorMessages": {
     "message1": "Take A Step",
@@ -44,24 +44,19 @@
   "experience": [
     {
       "period": "Feb 2016 to Present",
-      "title": "Founder & Lead Designer",
+      "title": "Lead Designer",
       "org": "AVX Studios"
     },
      {
-      "period": "Feb 2016 to Present",
-      "title": "Founder & Lead Designer",
-      "org": "AVX Studios"
+      "period": "August 2021 to Jan 2022",
+      "title": "Marketing Manager",
+      "org": "360 Works"
      },
      {
-      "period": "Feb 2016 to Present",
-      "title": "Founder & Lead Designer",
-      "org": "AVX Studios"
-     },
-     {
-      "period": "Feb 2016 to Present",
-      "title": "Founder & Lead Designer",
-      "org": "AVX Studios"
-    }
+      "period": "Feb 2020 to Dec 2020",
+      "title": "Digital Designer",
+      "org": "Jen & Co,"
+     }
   ],
   "profileLinks": {
     "resumeUrl": "",
