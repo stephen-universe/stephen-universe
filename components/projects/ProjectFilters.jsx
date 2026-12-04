@@ -5,10 +5,12 @@ import projectDetails from "../../content/data/projects.json";
 
 export const ORANGE = "#e84834";
 
-// Hard-coded filters. Each label must match a tag in projects.json
-// (case-insensitive). "All" shows everything.
-export const FILTERS = [
-  "All",
+/* ------------------------------------------------------------------ */
+/* Hard-coded filter order. A filter only appears if at least one      */
+/* project in projects.json actually has that tag, so there are never  */
+/* empty filters or "0" counts.                                        */
+/* ------------------------------------------------------------------ */
+const PREFERRED_FILTERS = [
   "Brand Identity",
   "Logo Design",
   "Product Design",
@@ -24,15 +26,20 @@ export function matchesFilter(tags = [], active = "All") {
   return tags.some((t) => t.toLowerCase() === active.toLowerCase());
 }
 
+const allProjects = Object.values(projectDetails.projects || {});
+
 function countFor(filter) {
-  const projects = Object.values(projectDetails.projects || {});
-  if (filter === "All") return projects.length;
-  return projects.filter((p) => matchesFilter(p.meta?.tags, filter)).length;
+  if (filter === "All") return allProjects.length;
+  return allProjects.filter((p) => matchesFilter(p.meta?.tags, filter)).length;
 }
+
+export const FILTERS = [
+  "All",
+  ...PREFERRED_FILTERS.filter((tag) => countFor(tag) > 0),
+];
 
 /* ------------------------------------------------------------------ */
 /* Motion: projects drift in from deep space, and warp out into it.    */
-/* Use these as props on a motion element inside <AnimatePresence>.    */
 /* ------------------------------------------------------------------ */
 export const spaceItemMotion = {
   layout: true,
@@ -119,30 +126,16 @@ export default function ProjectFilters({ active, onChange }) {
       </nav>
 
       <style jsx global>{`
-        /* Fixed to the viewport, centered, just under the header.
-           Set --header-height on :root (or edit the 5rem fallback). */
+        /* position: fixed, centered with auto margins (no transform) */
         .space-filters {
           position: fixed;
-          top: calc(var(--header-height, 5rem) + 0.75rem);
-          left: 50%;
-          transform: translateX(-50%);
           z-index: 50;
+          top: clamp(4.5rem, 9vh, 6.5rem);
+          left: 0;
+          right: 0;
           width: fit-content;
           max-width: min(92vw, 980px);
-          margin: 0;
-        }
-
-        /* Solid-enough band behind the pills so titles that scroll up
-           beneath the bar stay readable instead of colliding with it. */
-        .space-filters::before {
-          content: "";
-          position: absolute;
-          inset: -0.75rem -1.5rem;
-          z-index: -1;
-          border-radius: 999px;
-          background: rgba(6, 6, 12, 0.72);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
+          margin: 0 auto;
         }
 
         .space-filters-track {
