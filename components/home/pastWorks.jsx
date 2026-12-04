@@ -1,76 +1,133 @@
-import { useRef, useEffect, useState } from "react";
-import TiltCard from "./tiltCards";
+// The featured-projects section (the file that exports InitializeContact)
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import SpaceCard from "./spaceCard";
 import appData from "../../content/data/home.json";
 
+const MAX_PROJECTS = 3;
+
 export default function InitializeContact() {
-  const containerRef = useRef(null); // Remove TypeScript's HTMLDivElement if not needed
-  const [scale, setScale] = useState(1);
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true); // Component is now in the browser
-    if (!isMounted) return; // Skip if not mounted
+  }, []);
 
-    const handleScroll = () => {
-      if (!containerRef.current) return;
-      const containerRect = containerRef.current.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const start = viewportHeight;
-      const end = -containerRect.height;
+  if (!isMounted) return null;
 
-      const progress = Math.min(
-        Math.max((viewportHeight - containerRect.top) / (viewportHeight + containerRect.height), 0),
-        1
-      );
-      setScale(1 - progress * 0.2);
-    };
+  const projects = appData.projectSection.projects.slice(0, MAX_PROJECTS);
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isMounted]);
-
-  if (!isMounted) return null; // Optional: Return a loader here if needed
-
-  return (      
+  return (
     <>
-      <div className="text-animation-container" ref={containerRef}>
+      <div className="text-animation-container">
         <div className="row">
           <div className="text-animation-border-top"></div>
           <div className="text-animation-text">
             <p>// Case Studies</p>
           </div>
           <div className="text-animation-clock">
-            <i className="fa-solid fa-lightbulb" style={{paddingRight: "0.41rem"}}></i>    Discover <br/>
-            <i className="fa-duotone fa-solid fa-magnifying-glass" style={{paddingRight: "0.21rem"}}></i>   Define <br/>
-            <i className="fa-solid fa-pencil" style={{paddingRight: "0.21rem"}}></i>   Design <br/>
+            <i className="fa-solid fa-lightbulb" style={{ paddingRight: "0.41rem" }}></i> Discover <br />
+            <i className="fa-duotone fa-solid fa-magnifying-glass" style={{ paddingRight: "0.21rem" }}></i> Define <br />
+            <i className="fa-solid fa-pencil" style={{ paddingRight: "0.21rem" }}></i> Design <br />
             <i className="fa-solid fa-cloud-arrow-up"></i> Deploy
           </div>
 
           <div className="project-spacing">
-            <div className="has-text-centered title" style={{ marginBottom: "3rem", marginTop: "3rem" }}>
+            <div
+              className="has-text-centered title"
+              style={{ marginBottom: "3rem", marginTop: "3rem" }}
+            >
               {appData.projectSection.title}
             </div>
-            <div className="columns is-multiline is-12 is-desktop is-mobile">
-              {appData.projectSection.projects.map((project, index) => (
-                <div key={index} className="column is-12-mobile is-6-tablet is-6-desktop has-text-centered">
-                  <TiltCard
-                    image={project[`image${index + 1}`]}
-                    link={project[`url${index + 1}`]}
-                  />
-                </div>
-              ))}
-              <div className="column is-12-mobile is-12-tablet is-12-deskto has-text-centered">
-                <button data-label="viewed more projects" className="button white is-link has-text-centered is-primary">
-                  <Link href={appData.projectSection.viewAllLink.url}>
-                    {appData.projectSection.viewAllLink.text}
-                  </Link>
-                </button>
-              </div>
-            </div> 
-          </div>  
+
+            <div className="mission-grid">
+              <span className="mission-nebula" aria-hidden="true" />
+              {projects.map((project, index) => {
+                const n = index + 1;
+                return (
+                  <div key={index} className="mission-slot">
+                    <SpaceCard
+                      index={index}
+                      image={project[`image${n}`]}
+                      link={project[`url${n}`]}
+                      title={project[`title${n}`] || project.title}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="has-text-centered" style={{ marginTop: "3rem" }}>
+              <button
+                data-label="viewed more projects"
+                className="button white is-link has-text-centered is-primary"
+              >
+                <Link href={appData.projectSection.viewAllLink.url}>
+                  {appData.projectSection.viewAllLink.text}
+                </Link>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
+
+      <style jsx global>{`
+        /* Three "planets": the middle one sits lower, like an orbit */
+        .mission-grid {
+          position: relative;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: clamp(1.25rem, 3vw, 3rem);
+          align-items: start;
+          padding: 1rem 0 2rem;
+        }
+
+        .mission-slot {
+          position: relative;
+          z-index: 1;
+          min-width: 0;
+        }
+
+        .mission-slot:nth-child(3) {
+          margin-top: clamp(2rem, 5vw, 4.5rem);
+        }
+
+        /* Soft nebula glows behind the cards */
+        .mission-nebula {
+          position: absolute;
+          inset: -10% -6%;
+          z-index: 0;
+          pointer-events: none;
+          background: radial-gradient(
+              ellipse 34% 40% at 18% 30%,
+              rgba(232, 72, 52, 0.18),
+              transparent 70%
+            ),
+            radial-gradient(
+              ellipse 30% 36% at 82% 70%,
+              rgba(0, 174, 255, 0.14),
+              transparent 70%
+            ),
+            radial-gradient(
+              ellipse 26% 30% at 52% 40%,
+              rgba(140, 90, 255, 0.1),
+              transparent 70%
+            );
+          filter: blur(10px);
+        }
+
+        @media (max-width: 899px) {
+          .mission-grid {
+            grid-template-columns: minmax(0, 1fr);
+            max-width: 30rem;
+            margin: 0 auto;
+          }
+
+          .mission-slot:nth-child(3) {
+            margin-top: 0;
+          }
+        }
+      `}</style>
     </>
   );
 }
