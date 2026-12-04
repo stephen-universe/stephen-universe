@@ -200,6 +200,80 @@ const ProfileLinks = ({ links }) => {
   );
 };
 
+/* ------------------------------------------------------------------ */
+/* Animated arrow: from the work history down to the resume buttons     */
+/* ------------------------------------------------------------------ */
+
+const StoryArrow = ({ text = "Get to know me" }) => {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      className="story-arrow"
+      aria-hidden="true"
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount: 0.6 }}
+    >
+      <motion.span
+        className="story-arrow-label"
+        variants={{
+          hidden: { opacity: 0, y: 8 },
+          show: { opacity: 1, y: 0, transition: { delay: 0.15, duration: 0.5 } },
+        }}
+      >
+        {text}
+      </motion.span>
+
+      <svg viewBox="0 0 200 72" className="story-arrow-svg" fill="none">
+        {/* Line draws itself */}
+        <motion.path
+          d="M6 8 C 44 4, 86 10, 100 34 S 104 54, 100 62"
+          className="story-arrow-line"
+          variants={{
+            hidden: { pathLength: 0, opacity: 0 },
+            show: {
+              pathLength: 1,
+              opacity: 1,
+              transition: { duration: 1.2, ease: "easeInOut", delay: 0.35 },
+            },
+          }}
+        />
+
+        {/* Dashes keep flowing toward the buttons once it has drawn */}
+        <motion.path
+          d="M6 8 C 44 4, 86 10, 100 34 S 104 54, 100 62"
+          className="story-arrow-flow"
+          variants={{
+            hidden: { opacity: 0 },
+            show: { opacity: 1, transition: { delay: 1.6, duration: 0.4 } },
+          }}
+        />
+
+        {/* Arrowhead bobs gently */}
+        <motion.g
+          variants={{
+            hidden: { opacity: 0 },
+            show: { opacity: 1, transition: { delay: 1.4, duration: 0.3 } },
+          }}
+        >
+          <motion.path
+            d="M92 54 L100 64 L108 54"
+            className="story-arrow-head"
+            animate={reduceMotion ? undefined : { y: [0, 5, 0] }}
+            transition={{
+              repeat: Infinity,
+              duration: 1.4,
+              ease: "easeInOut",
+              delay: 1.8,
+            }}
+          />
+        </motion.g>
+      </svg>
+    </motion.div>
+  );
+};
+
 const MaskText = ({ dateString }) => {
   const [scrollDirection, setScrollDirection] = useState("down");
 
@@ -313,6 +387,7 @@ const MaskText = ({ dateString }) => {
               </div>
 
               <div className="links-cell">
+                <StoryArrow text="Get to know me" />
                 <ProfileLinks links={appData.profileLinks} />
               </div>
             </div>
@@ -460,6 +535,69 @@ const MaskText = ({ dateString }) => {
           align-items: center;
           justify-content: center;
           min-width: 0;
+        }
+
+        .links-cell {
+          flex-direction: column;
+          gap: 0.35rem;
+        }
+
+        /* ---------- "Get to know me" arrow ---------- */
+        .story-arrow {
+          --accent: #e84834;
+          align-self: stretch;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.2rem;
+        }
+
+        .story-arrow-label {
+          font-family: monospace;
+          font-size: clamp(0.62rem, 0.9vw, 0.85rem);
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--accent);
+          white-space: nowrap;
+        }
+
+        .story-arrow-svg {
+          width: 100%;
+          max-width: 15rem;
+          height: auto;
+          overflow: visible;
+        }
+
+        .story-arrow-line,
+        .story-arrow-head,
+        .story-arrow-flow {
+          stroke: var(--accent);
+          stroke-width: 2;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          fill: none;
+        }
+
+        .story-arrow-line {
+          opacity: 0.45;
+        }
+
+        .story-arrow-flow {
+          stroke-dasharray: 5 11;
+          animation: story-arrow-flow 1.1s linear infinite;
+          filter: drop-shadow(0 0 4px rgba(232, 72, 52, 0.7));
+        }
+
+        @keyframes story-arrow-flow {
+          to {
+            stroke-dashoffset: -32;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .story-arrow-flow {
+            animation: none;
+          }
         }
 
         .orb-links-row .orb {
