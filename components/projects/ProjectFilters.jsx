@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import projectDetails from "../../content/data/projects.json";
@@ -78,12 +78,45 @@ export default function ProjectFilters({ active, onChange }) {
   // Rendered into document.body so no transformed / overflow-hidden
   // ancestor (SmoothScroll, Layouts) can make it scroll with the page.
   const [mounted, setMounted] = useState(false);
+  const navRef = useRef(null);
   useEffect(() => setMounted(true), []);
+
+  // Safety net: if some ancestor of <body> has a transform/filter, CSS
+  // "fixed" turns into "absolute" and the bar scrolls away. This measures
+  // any drift and cancels it, so the bar always stays where it is placed.
+  useEffect(() => {
+    if (!mounted) return undefined;
+    const el = navRef.current;
+    if (!el) return undefined;
+
+    let frame = 0;
+    const pin = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        el.style.transform = "";
+        const wanted = parseFloat(getComputedStyle(el).top) || 0;
+        const drift = wanted - el.getBoundingClientRect().top;
+        if (Math.abs(drift) > 0.5) {
+          el.style.transform = `translate3d(0, ${drift}px, 0)`;
+        }
+      });
+    };
+
+    pin();
+    window.addEventListener("scroll", pin, { passive: true });
+    window.addEventListener("resize", pin);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", pin);
+      window.removeEventListener("resize", pin);
+    };
+  }, [mounted]);
+
   if (!mounted) return null;
 
   return createPortal(
     <>
-      <nav className="space-filters" aria-label="Filter projects">
+      <nav ref={navRef} className="space-filters" aria-label="Filter projects">
         <div className="space-filters-track">
           {FILTERS.map((filter) => {
             const isActive = active === filter;
@@ -136,6 +169,8 @@ export default function ProjectFilters({ active, onChange }) {
           width: fit-content;
           max-width: min(92vw, 980px);
           margin: 0 auto;
+          padding: 0.4rem 0;
+          will-change: transform;
         }
 
         .space-filters-track {
@@ -143,7 +178,7 @@ export default function ProjectFilters({ active, onChange }) {
           flex-wrap: wrap;
           justify-content: center;
           gap: 0.45rem;
-          padding: 0.5rem 0.6rem;
+          padding: 0.6rem 0.75rem;
           border-radius: 999px;
           border: 1px solid rgba(255, 255, 255, 0.12);
           background:
@@ -151,7 +186,7 @@ export default function ProjectFilters({ active, onChange }) {
             radial-gradient(1px 1px at 38% 75%, rgba(255,255,255,0.5), transparent),
             radial-gradient(1px 1px at 64% 25%, rgba(255,255,255,0.6), transparent),
             radial-gradient(1px 1px at 88% 68%, rgba(255,255,255,0.5), transparent),
-            rgba(10, 10, 16, 0.55);
+            rgba(10, 10, 16, 0.78);
           backdrop-filter: blur(14px);
           -webkit-backdrop-filter: blur(14px);
         }
