@@ -1,7 +1,7 @@
 // components/projects/projects.jsx  (the file the page imports as Projects)
 import { useMemo, useState } from "react";
 import Titles from "./titles";
-import { matchesFilter } from "./ProjectFilters";
+import FilterBar, { matchesFilter } from "./FilterBar";
 import appData from "../../content/data/projects.json";
 
 // Dynamically transform all projects from the JSON (tags included)
@@ -17,8 +17,11 @@ const data = Object.keys(appData.projects).map((projectKey) => {
   };
 });
 
-export default function Projects({ activeTag = "All" }) {
+// The filter state lives here (not in the page), so changing a filter only
+// re-renders this list and never the Earth background.
+export default function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const [activeTag, setActiveTag] = useState("All");
 
   // Only projects whose JSON tags include the active filter
   const visible = useMemo(
@@ -29,6 +32,8 @@ export default function Projects({ activeTag = "All" }) {
   return (
     // Top padding reserves room for the fixed filter bar so it never covers
     // the first title; bottom padding gives the list breathing room.
+    <>
+    <FilterBar active={activeTag} onChange={setActiveTag} />
     <div
       className="container"
       style={{
@@ -42,5 +47,6 @@ export default function Projects({ activeTag = "All" }) {
         setSelectedProject={setSelectedProject}
       />
     </div>
+    </>
   );
 }
