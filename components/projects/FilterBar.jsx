@@ -146,7 +146,6 @@ export default function FilterBar({ active, onChange }) {
         .space-filters {
           position: fixed;
           z-index: 50;
-          top: clamp(4rem, 8vh, 5.5rem);
           left: 0;
           right: 0;
           width: fit-content;
