@@ -572,49 +572,46 @@ function FxLayer({ fx, count, speed = 0.5 }) {
   );
   const stroke = { fill: "none", strokeLinecap: "round", vectorEffect: "non-scaling-stroke" };
 
-  /* Velvet: black-green satin in wide, soft folds. No strands, no hard
-     edges. Each fold is a stack of heavily blurred strokes: a deep body,
-     a dark valley beneath it, a soft green sheen along the crest, and a
-     slow highlight that travels along the fold like light on fabric.
+  /* Velvet: black-green satin built from plain CSS gradients, no SVG
+     filters. The body is one static element whose gradient tile repeats
+     across every slide; two thin sheens glide over it with transform only,
+     so the browser never repaints or re-blurs anything while it moves.
      Colors: base black, deep green, brand green, pale highlight. */
   if (fx.kind === "velvet") {
-    const folds = [
-      { y: 170, amp: 120, len: 360, phase: 0.2, w: 320, o: 1 },
-      { y: 470, amp: 150, len: 430, phase: 2.3, w: 380, o: 0.95 },
-      { y: 780, amp: 110, len: 340, phase: 4.2, w: 310, o: 1 },
-    ];
-    const region = {
-      filterUnits: "userSpaceOnUse",
-      x: -300,
-      y: -500,
-      width: W + 600,
-      height: 1900,
+    const rgba = (hex, a) => {
+      const h = String(hex).replace("#", "");
+      const n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
     };
-    return art(
-      <>
-        <defs>
-          <filter id="vel-b1" {...region}><feGaussianBlur stdDeviation="60 34" /></filter>
-          <filter id="vel-b2" {...region}><feGaussianBlur stdDeviation="26 14" /></filter>
-          <filter id="vel-b3" {...region}><feGaussianBlur stdDeviation="9 5" /></filter>
-        </defs>
-        <rect x="0" y="0" width={W} height="900" fill={c(0)} />
-        {folds.map((f, l) => {
-          const center = (x) => {
-            const t = x / f.len + f.phase;
-            return f.y + Math.sin(t) * f.amp + Math.sin(t * 0.5 + 1.3) * f.amp * 0.35;
-          };
-          const at = (dy) => line((x) => center(x) + dy, 24);
-          return (
-            <g key={l} className="fx-flow" style={{ animationDelay: `${-l * 4.1}s`, opacity: f.o }}>
-              <path {...stroke} d={at(0)} stroke={c(1)} strokeOpacity="0.9" strokeWidth={f.w} filter="url(#vel-b1)" />
-              <path {...stroke} d={at(f.w * 0.42)} stroke={c(0)} strokeOpacity="0.95" strokeWidth={f.w * 0.55} filter="url(#vel-b1)" />
-              <path {...stroke} d={at(-f.w * 0.22)} stroke={c(2)} strokeOpacity="0.2" strokeWidth={f.w * 0.22} filter="url(#vel-b2)" />
-              <path {...stroke} d={at(-f.w * 0.27)} stroke={c(3)} strokeOpacity="0.1" strokeWidth={f.w * 0.07} filter="url(#vel-b3)" />
-              <path {...stroke} className="fx-sheen" d={at(-f.w * 0.24)} stroke={c(2)} strokeOpacity="0.35" strokeWidth={f.w * 0.12} filter="url(#vel-b2)" />
-            </g>
-          );
-        })}
-      </>
+    const body = [
+      /* satin crests: soft, glossy ridges */
+      `linear-gradient(104deg, transparent 30%, ${rgba(c(2), 0.1)} 40%, ${rgba(c(3), 0.08)} 43%, transparent 54%)`,
+      `linear-gradient(104deg, transparent 62%, ${rgba(c(2), 0.08)} 71%, ${rgba(c(3), 0.05)} 73%, transparent 82%)`,
+      /* valleys: deep shadow between folds */
+      `linear-gradient(104deg, transparent 44%, ${rgba(c(0), 0.75)} 54%, transparent 66%)`,
+      `linear-gradient(104deg, transparent 8%, ${rgba(c(0), 0.6)} 18%, transparent 30%)`,
+      /* body of the cloth: deep green pools */
+      `radial-gradient(ellipse 30% 42% at 30% 28%, ${c(1)} 0%, transparent 72%)`,
+      `radial-gradient(ellipse 30% 46% at 70% 72%, ${c(1)} 0%, transparent 72%)`,
+      `radial-gradient(ellipse 24% 34% at 50% 50%, ${rgba(c(1), 0.7)} 0%, transparent 70%)`,
+    ].join(",");
+    const sheen = (a) =>
+      `radial-gradient(ellipse 14% 40% at 32% 30%, ${rgba(c(2), a)} 0%, transparent 100%), radial-gradient(ellipse 12% 36% at 76% 70%, ${rgba(c(3), a * 0.6)} 0%, transparent 100%)`;
+    return (
+      <div className="fx-layer" style={style}>
+        <span
+          className="fx-velvet-body"
+          style={{ backgroundColor: c(0), backgroundImage: body }}
+        />
+        <span
+          className="fx-velvet-sheen"
+          style={{ backgroundImage: sheen(0.2), animationDuration: "70s" }}
+        />
+        <span
+          className="fx-velvet-sheen is-reverse"
+          style={{ backgroundImage: sheen(0.12), animationDuration: "110s" }}
+        />
+      </div>
     );
   }
 
@@ -1988,6 +1985,11 @@ export default function ProjectDetails({ projectData }) {
         @media (prefers-reduced-motion: reduce) {
           .fx-flow, .fx-breathe, .fx-dash, .fx-water, .fx-swell, .fx-sheen { animation: none !important; }
         }
+
+        .fx-velvet-body { left: 0; top: 0; width: 100%; height: 100%; background-size: 130vw 100%; background-repeat: repeat-x; }
+        .fx-velvet-sheen { left: 0; top: 0; height: 100%; width: calc(100% + 100vw); background-size: 100vw 100%; background-repeat: repeat-x; will-change: transform; animation: fx-water 70s linear infinite; }
+        .fx-velvet-sheen.is-reverse { animation-direction: reverse; }
+        @media (prefers-reduced-motion: reduce) { .fx-velvet-sheen { animation: none !important; } }
 
         .intro-rule { box-shadow: 0 3px 0 -1px var(--trim); }
 
