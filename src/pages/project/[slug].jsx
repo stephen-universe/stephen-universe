@@ -6,6 +6,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { useRouter } from "next/router";
+import Head from "next/head";
 import projectDetails from "../../../content/data/projects.json";
 
 const ORANGE = "#e84834";
@@ -307,7 +308,7 @@ function LabeledContent({ label, value }) {
 
   return (
     <div className="labeled-block">
-      <span className="labeled-icon" style={{ color: ORANGE }}>
+      <span className="labeled-icon" style={{ color: `var(--accent, ${ORANGE})` }}>
         {Icon && <Icon />}
       </span>
 
@@ -466,6 +467,8 @@ export default function ProjectDetails({ projectData }) {
   const router = useRouter();
   const { slug } = router.query;
   const content = projectData?.project || [];
+  // Optional per-project art direction (meta.theme in projects.json)
+  const theme = projectData?.meta?.theme || null;
 
   const scrollRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -583,6 +586,12 @@ export default function ProjectDetails({ projectData }) {
         backgroundColor: "#f9f9f9",
       }}
     >
+      {theme?.fonts && (
+        <Head>
+          <link rel="stylesheet" href={theme.fonts} />
+        </Head>
+      )}
+
       {/* Continuous background canvas: one layer as wide as all slides */}
       <div className="canvas-clip" aria-hidden="true">
         <motion.div
@@ -734,6 +743,25 @@ export default function ProjectDetails({ projectData }) {
 
           const roleLines = roleText ? wrapLines(roleText) : [];
 
+          // Themed projects alternate dark / light slides
+          const dark =
+            !!theme &&
+            (theme.mode === "dark" || (theme.mode !== "light" && i % 2 === 0));
+          const skin = theme
+            ? {
+                bg: dark ? theme.ink : theme.paper,
+                fg: dark ? theme.paper : theme.ink,
+                vars: {
+                  "--fg": dark ? theme.paper : theme.ink,
+                  "--muted": dark ? "#B9B4A8" : "#4A463E",
+                  "--accent": dark ? theme.accentDark : theme.accentLight,
+                  "--stripe-a": theme.accentDark,
+                  "--stripe-b": theme.ink,
+                  "--display": theme.display,
+                },
+              }
+            : null;
+
           return (
             <section
               key={i}
@@ -742,7 +770,10 @@ export default function ProjectDetails({ projectData }) {
                 height: "100vh",
                 scrollSnapAlign: "start",
                 position: "relative",
-                background: "transparent",
+                background: skin ? skin.bg : "transparent",
+                color: skin ? skin.fg : undefined,
+                fontFamily: skin ? theme.body : undefined,
+                ...(skin ? skin.vars : {}),
                 display: "flex",
                 flexDirection: "row",
                 justifyContent: "space-between",
@@ -753,6 +784,19 @@ export default function ProjectDetails({ projectData }) {
                 gap: "2rem",
               }}
             >
+              {skin && (
+                <>
+                  <div className="cd-chrome" aria-hidden="true">
+                    <span>{theme.short || projectData.meta.title} / Case Study</span>
+                    <span>
+                      {String(i + 1).padStart(2, "0")} /{" "}
+                      {String(content.length).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <div className="cd-stripe" aria-hidden="true" />
+                </>
+              )}
+
               {/* First slide: the project's image or video fills the curve */}
               {isFirstSlide && (
                 <div
@@ -768,13 +812,40 @@ export default function ProjectDetails({ projectData }) {
               <div
                 className={`project-text-column ${
                   isFirstSlide ? "project-text-column-first" : ""
-                }`}
+                } ${skin ? "project-text-column-themed" : ""}`}
               >
-                <h2 className="portfolio-title">{section.title}</h2>
+                {skin && (
+                  <div className="cd-eyebrow">
+                    {isFirstSlide
+                      ? (projectData.meta.tags || []).join(" · ")
+                      : String(i + 1).padStart(2, "0")}
+                  </div>
+                )}
+
+                <h2 className={`portfolio-title ${skin ? "cd-title" : ""}`}>
+                  {section.title}
+                </h2>
+
+                {skin && section.tagline && (
+                  <p className="cd-tagline">{section.tagline}</p>
+                )}
 
                 <div className="brief-description project-copy">
                   {renderFormattedText(parsed.intro)}
                 </div>
+
+                {skin &&
+                  section.showPalette &&
+                  Array.isArray(projectData.meta.palette) && (
+                    <div className="cd-swatches">
+                      {projectData.meta.palette.map((c) => (
+                        <span className="cd-swatch" key={c.name}>
+                          <i style={{ background: c.color }} />
+                          {c.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                 {isFirstSlide && <div className="intro-rule" />}
 
@@ -794,7 +865,7 @@ export default function ProjectDetails({ projectData }) {
                 )}
 
                 {section.link && (
-                  <p className="project-site-link">
+                  <p className={`project-site-link ${skin ? "cd-cta" : ""}`}>
                     <a
                       data-label="clicked project link for CCS"
                       href={section.link}
@@ -1026,7 +1097,7 @@ export default function ProjectDetails({ projectData }) {
         .project-details-shell .project-copy {
           font-size: clamp(0.78rem, 1vw, 1rem) !important;
           line-height: 1.4;
-          color: #292824;
+          color: var(--fg, #292824);
         }
 
         .project-copy-paragraph {
@@ -1047,13 +1118,13 @@ export default function ProjectDetails({ projectData }) {
           width: 3.5rem;
           height: 2px;
           margin: 0.4rem 0 0.9rem;
-          background: ${ORANGE};
+          background: var(--accent, ${ORANGE});
           flex-shrink: 0;
         }
 
         /* Labels: always orange, larger than the section text */
         .project-details-shell .brief-subtitle {
-          color: ${ORANGE} !important;
+          color: var(--accent, ${ORANGE}) !important;
           font-size: clamp(0.8rem, 0.98vw, 1rem) !important;
           font-weight: 700;
           line-height: 1.2;
@@ -1069,7 +1140,7 @@ export default function ProjectDetails({ projectData }) {
           font-size: clamp(0.66rem, 0.8vw, 0.86rem) !important;
           line-height: 1.4 !important;
           font-weight: 400;
-          color: #292824;
+          color: var(--fg, #292824);
         }
 
         .project-details-shell .section-plain-text {
@@ -1094,7 +1165,7 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .project-details-shell .section-list li::marker {
-          color: ${ORANGE};
+          color: var(--accent, ${ORANGE});
         }
 
         /* ---------- Goals / Challenges / Solutions ---------- */
@@ -1242,6 +1313,121 @@ export default function ProjectDetails({ projectData }) {
         .tool-tile.is-open .tool-tip {
           opacity: 1;
           transform: translate(-50%, 0);
+        }
+
+        /* ---------- Art-directed (themed) slides ---------- */
+        .project-text-column-themed {
+          width: 28%;
+        }
+
+        .project-text-column-themed.project-text-column-first {
+          width: 37%;
+        }
+
+        .cd-chrome {
+          position: absolute;
+          z-index: 2;
+          top: 1.4rem;
+          right: clamp(5.5rem, 8vw, 8.5rem);
+          display: flex;
+          gap: 1.4rem;
+          font-family: var(--display);
+          font-size: 0.78rem;
+          font-weight: 600;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+
+        .cd-stripe {
+          position: absolute;
+          z-index: 2;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 12px;
+          background: repeating-linear-gradient(
+            135deg,
+            var(--stripe-a) 0 14px,
+            var(--stripe-b) 14px 28px
+          );
+        }
+
+        .cd-eyebrow {
+          font-family: var(--display);
+          font-size: 0.9rem;
+          font-weight: 700;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          color: var(--accent);
+          margin-bottom: 0.4rem;
+        }
+
+        .project-details-shell .portfolio-title.cd-title {
+          font-family: var(--display) !important;
+          font-weight: 700;
+          text-transform: uppercase;
+          font-size: clamp(1.9rem, 3.6vw, 3.4rem) !important;
+          line-height: 0.95 !important;
+          color: var(--fg) !important;
+          text-shadow: none !important;
+          margin: 0 0 0.5rem !important;
+        }
+
+        .cd-tagline {
+          margin: 0 0 0.9rem;
+          font-family: var(--display);
+          font-size: clamp(1rem, 1.5vw, 1.5rem);
+          font-weight: 600;
+          line-height: 1.1;
+          color: var(--accent);
+        }
+
+        .project-details-shell .project-copy-paragraph:nth-child(n + 2) {
+          color: var(--muted);
+        }
+
+        .cd-swatches {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem 1rem;
+          margin: 0.6rem 0 0.4rem;
+        }
+
+        .cd-swatch {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          font-family: var(--display);
+          font-size: 0.78rem;
+          font-weight: 600;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+        }
+
+        .cd-swatch i {
+          width: 1.5rem;
+          height: 1.5rem;
+          border-radius: 50%;
+          border: 1px solid rgba(128, 128, 128, 0.6);
+        }
+
+        .project-site-link.cd-cta a {
+          display: inline-block;
+          padding: 0.7rem 1.4rem;
+          border-radius: 2px;
+          background: var(--stripe-a);
+          color: var(--stripe-b);
+          font-family: var(--display);
+          font-size: 0.95rem;
+          font-weight: 700;
+          letter-spacing: 0.16em;
+          text-decoration: none;
+          text-transform: uppercase;
+        }
+
+        .project-site-link.cd-cta a::after {
+          content: " \\2192";
         }
 
         /* ---------- Mockup frames ---------- */
@@ -1448,7 +1634,7 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .project-site-link a {
-          color: ${ORANGE};
+          color: var(--accent, ${ORANGE});
           text-decoration: underline;
         }
 
