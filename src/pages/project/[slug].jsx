@@ -635,6 +635,43 @@ function FxLayer({ fx, count }) {
   return null;
 }
 
+/* Logofolio gallery: hairline grid of marks. Click a cell to see the
+   dark and light versions together with the project's description. */
+function LogoGrid({ items, title, onZoom }) {
+  return (
+    <div className="logo-grid-wrap">
+      <h2 className="portfolio-title cd-title logo-grid-title">{title}</h2>
+      <div className="logo-grid" role="list">
+        {items.map((item, idx) => (
+          <button
+            type="button"
+            role="listitem"
+            key={item.title}
+            className="logo-cell"
+            aria-label={`Open ${item.title}`}
+            onClick={() =>
+              onZoom({
+                pair: [item.images.black, item.images.white],
+                title: item.title,
+                description: item.description,
+              })
+            }
+          >
+            <span className="logo-cell-art">
+              <img className="lc-a" src={item.images.black} alt={item.title} loading="lazy" />
+              <img className="lc-b" src={item.images.white} alt="" aria-hidden="true" loading="lazy" />
+            </span>
+            <span className="logo-cell-cap">
+              <b>{item.title}</b>
+              <i>{String(idx + 1).padStart(2, "0")}</i>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ProjectDetails({ projectData }) {
   const router = useRouter();
   const { slug } = router.query;
@@ -683,6 +720,7 @@ export default function ProjectDetails({ projectData }) {
         "--stripe-a": T.accentDark,
         "--stripe-b": T.stripeB || T.ink,
         "--display": T.display,
+        "--mono": T.mono || T.display,
       },
     };
   };
@@ -1052,29 +1090,64 @@ export default function ProjectDetails({ projectData }) {
                 </div>
               )}
 
+              {section.grid && (
+                <LogoGrid items={section.grid} title={section.title} onZoom={setZoom} />
+              )}
+
               {/* Text Content */}
+              {!section.grid && (
               <div
                 className={`project-text-column project-text-column-themed ${
                   isFirstSlide ? "project-text-column-first" : ""
-                } ${hasImages ? "project-text-column-logos" : ""}`}
+                } ${hasImages ? "project-text-column-logos" : ""} ${
+                  section.ghost ? "project-text-column-hero" : ""
+                }`}
               >
-                {T.chrome && (
+                {section.ghost && (
+                  <div className="ghost-num" aria-hidden="true">
+                    {section.ghost}
+                  </div>
+                )}
+
+                {(T.chrome || section.chapter) && (
                   <div className="cd-eyebrow">
-                    {isFirstSlide
+                    {section.chapter
+                      ? section.chapter
+                      : isFirstSlide
                       ? (projectData.meta.tags || []).join(" · ")
                       : String(i + 1).padStart(2, "0")}
                   </div>
                 )}
 
-                <h2 className={`portfolio-title cd-title ${T.caps ? "is-caps" : ""}`}>
+                <h2
+                  className={`portfolio-title cd-title ${T.caps ? "is-caps" : ""} ${
+                    section.ghost ? "is-hero" : ""
+                  }`}
+                >
                   {section.title}
                 </h2>
 
                 {section.tagline && <p className="cd-tagline">{section.tagline}</p>}
 
+                {section.story && (
+                  <blockquote
+                    className={`cd-story ${currentSlide === i ? "is-live" : ""}`}
+                  >
+                    {section.story}
+                  </blockquote>
+                )}
+
                 <div className="brief-description project-copy">
                   {renderFormattedText(parsed.intro)}
                 </div>
+
+                {section.ghost && (
+                  <div className="hero-tags">
+                    {(projectData.meta.tags || []).map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                )}
 
                 {section.showPalette &&
                   Array.isArray(projectData.meta.palette) && (
@@ -1144,6 +1217,7 @@ export default function ProjectDetails({ projectData }) {
                     </div>
                   )}
               </div>
+              )}
 
               {/* Media Content (slides after the first) */}
               {!isFirstSlide && mediaSrc ? (
@@ -1203,9 +1277,22 @@ export default function ProjectDetails({ projectData }) {
             transition={{ duration: 0.18 }}
             onClick={() => setZoom(null)}
             role="dialog"
-            aria-label={zoom.alt || "Enlarged image"}
+            aria-label={zoom.alt || zoom.title || "Enlarged image"}
           >
-            <img src={zoom.src} alt={zoom.alt} />
+            {zoom.pair ? (
+              <div className="lightbox-pair" onClick={(e) => e.stopPropagation()}>
+                <div className="lightbox-pair-imgs">
+                  <img src={zoom.pair[0]} alt={`${zoom.title} on dark`} />
+                  <img src={zoom.pair[1]} alt={`${zoom.title} on light`} />
+                </div>
+                <div className="lightbox-cap">
+                  <b>{zoom.title}</b>
+                  <p>{zoom.description}</p>
+                </div>
+              </div>
+            ) : (
+              <img src={zoom.src} alt={zoom.alt} />
+            )}
             <button
               type="button"
               className="lightbox-close"
@@ -1484,6 +1571,199 @@ export default function ProjectDetails({ projectData }) {
           cursor: pointer;
         }
 
+        .lightbox-pair {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1rem;
+          cursor: default;
+        }
+
+        .lightbox-pair-imgs {
+          display: flex;
+          gap: 1rem;
+          justify-content: center;
+        }
+
+        .lightbox-pair-imgs img {
+          max-width: 46vw;
+          max-height: 66vh;
+        }
+
+        .lightbox-cap {
+          max-width: 62ch;
+          color: #f1f1f1;
+          text-align: center;
+          font-size: 0.9rem;
+          line-height: 1.45;
+        }
+
+        .lightbox-cap b {
+          display: block;
+          margin-bottom: 0.3rem;
+          font-size: 1.05rem;
+        }
+
+        .lightbox-cap p {
+          margin: 0;
+          color: #cfcfcf;
+        }
+
+        /* ---------- Logofolio gallery ---------- */
+        .logo-grid-wrap {
+          position: relative;
+          z-index: 1;
+          flex: 1 1 0;
+          min-width: 0;
+          height: 84vh;
+          display: flex;
+          flex-direction: column;
+          gap: 1.1rem;
+        }
+
+        .project-details-shell .portfolio-title.cd-title.logo-grid-title {
+          font-size: clamp(1.4rem, 2.4vw, 2.2rem) !important;
+          margin: 0 !important;
+        }
+
+        .logo-grid {
+          flex: 1;
+          min-height: 0;
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          grid-template-rows: repeat(2, 1fr);
+          gap: 1px;
+          background: color-mix(in srgb, var(--fg) 24%, transparent);
+          border: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
+        }
+
+        .logo-cell {
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          padding: 0;
+          border: 0;
+          background: var(--ink, #000);
+          color: var(--fg);
+          font: inherit;
+          text-align: left;
+          cursor: pointer;
+        }
+
+        .logo-cell:focus-visible {
+          outline: 2px solid var(--accent);
+          outline-offset: -2px;
+        }
+
+        .logo-cell-art {
+          position: relative;
+          flex: 1;
+          min-height: 0;
+          display: block;
+          overflow: hidden;
+        }
+
+        .logo-cell-art img {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          padding: 6%;
+          object-fit: contain;
+          transition: opacity 0.35s ease;
+        }
+
+        .logo-cell-art .lc-b { opacity: 0; }
+
+        .logo-cell:hover .lc-b,
+        .logo-cell:focus-visible .lc-b { opacity: 1; }
+
+        .logo-cell-cap {
+          display: flex;
+          justify-content: space-between;
+          gap: 0.6rem;
+          padding: 0.6rem 0.8rem;
+          border-top: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
+          font-size: clamp(0.66rem, 0.8vw, 0.82rem);
+        }
+
+        .logo-cell-cap i {
+          font-family: var(--mono);
+          font-style: normal;
+          opacity: 0.55;
+        }
+
+        /* Big title with a ghost number behind it */
+        .project-text-column-themed.project-text-column-hero {
+          width: 64%;
+          max-height: none;
+          overflow: visible;
+        }
+
+        .ghost-num {
+          position: absolute;
+          top: -0.1em;
+          left: -0.05em;
+          z-index: -1;
+          font-family: var(--display);
+          font-weight: 600;
+          font-size: clamp(9rem, 22vw, 20rem);
+          line-height: 0.8;
+          letter-spacing: -0.06em;
+          color: var(--fg);
+          opacity: 0.07;
+          pointer-events: none;
+          user-select: none;
+        }
+
+        .project-details-shell .portfolio-title.cd-title.is-hero {
+          font-size: clamp(3.4rem, 9vw, 8.5rem) !important;
+          font-weight: 500;
+          letter-spacing: -0.045em;
+          line-height: 0.9 !important;
+          margin: 0 0 1.4rem !important;
+        }
+
+        .hero-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          margin-top: 1.1rem;
+        }
+
+        .hero-tags span {
+          padding: 0.25rem 0.8rem;
+          border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent);
+          border-radius: 999px;
+          font-family: var(--mono);
+          font-size: 0.72rem;
+        }
+
+        /* Story line shown beside each slide's copy */
+        .cd-story {
+          margin: 0 0 0.9rem;
+          padding-left: 0.9rem;
+          border-left: 3px solid var(--accent);
+          font-family: var(--display);
+          font-size: clamp(1.05rem, 1.55vw, 1.55rem);
+          font-weight: 700;
+          line-height: 1.2;
+          color: var(--accent);
+        }
+
+        .cd-story.is-live {
+          animation: story-in 0.9s ease 0.15s both;
+        }
+
+        @keyframes story-in {
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .cd-story.is-live { animation: none; }
+        }
+
         /* ---------- First slide: media fills the curved area ---------- */
         .first-slide-media {
           position: absolute;
@@ -1758,7 +2038,7 @@ export default function ProjectDetails({ projectData }) {
           right: clamp(5.5rem, 8vw, 8.5rem);
           display: flex;
           gap: 1.4rem;
-          font-family: var(--display);
+          font-family: var(--mono, var(--display));
           font-size: 0.78rem;
           font-weight: 600;
           letter-spacing: 0.18em;
