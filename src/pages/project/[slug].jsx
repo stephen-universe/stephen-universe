@@ -94,6 +94,12 @@ function lookupTool(name) {
   return TOOLS[TOOL_ALIASES[k] || k] || null;
 }
 
+// Largest title size that still fits the longest word inside its column.
+function titleFit(title, caps) {
+  const longest = Math.max(1, ...String(title).split(/\s+/).map((w) => w.length));
+  return `${(86 / (longest * (caps ? 0.64 : 0.56))).toFixed(1)}cqi`;
+}
+
 const BULLET_RE = /^(?:[•●▪◦*-]|\d+[.)])\s+/;
 
 // Placeholder text in the JSON that should never be shown on the page.
@@ -110,7 +116,7 @@ function isVideoSrc(src = "") {
 }
 
 // onZoom (optional) makes an image click-to-enlarge.
-function MediaFile({ src, alt = "", controls = false, onZoom }) {
+function MediaFile({ src, alt = "", controls = false, onZoom, onMeta }) {
   if (!src) return null;
 
   if (isVideoSrc(src)) {
@@ -123,6 +129,7 @@ function MediaFile({ src, alt = "", controls = false, onZoom }) {
         autoPlay
         playsInline
         aria-label={alt || undefined}
+        onLoadedMetadata={(e) => onMeta && onMeta(e.target.videoWidth, e.target.videoHeight)}
       />
     );
   }
@@ -133,6 +140,8 @@ function MediaFile({ src, alt = "", controls = false, onZoom }) {
         src={src}
         alt={alt}
         className="zoomable"
+        ref={(el) => el && el.complete && el.naturalWidth && onMeta && onMeta(el.naturalWidth, el.naturalHeight)}
+        onLoad={(e) => onMeta && onMeta(e.target.naturalWidth, e.target.naturalHeight)}
         tabIndex={0}
         role="button"
         title="Click to enlarge"
@@ -482,12 +491,13 @@ function hostOf(link) {
   }
 }
 
-function Mockup({ type = "float", host = "", children }) {
-  if (type === "none") return children;
+function Mockup({ type = "float", host = "", ar = 0, children }) {
+  const st = ar ? { "--ar": ar } : undefined;
+  if (type === "none") return <div className="mk mk-none" style={st}>{children}</div>;
 
   if (type === "browser") {
     return (
-      <div className="mk mk-browser">
+      <div className="mk mk-browser" style={st}>
         <div className="mk-bar" aria-hidden="true">
           <i /> <i /> <i />
           {host && <span className="mk-url">{host}</span>}
@@ -499,7 +509,7 @@ function Mockup({ type = "float", host = "", children }) {
 
   if (type === "laptop") {
     return (
-      <div className="mk mk-laptop">
+      <div className="mk mk-laptop" style={st}>
         <div className="mk-lid">
           <span className="mk-cam" aria-hidden="true" />
           {children}
@@ -509,7 +519,25 @@ function Mockup({ type = "float", host = "", children }) {
     );
   }
 
-  return <div className={`mk mk-${type}`}>{children}</div>;
+  return <div className={`mk mk-${type}`} style={st}>{children}</div>;
+}
+
+// Slide image: sized from its own proportions so it grows to fill the column.
+function MediaBox({ section, src, type, host, mediaLeft, onZoom }) {
+  const [ar, setAr] = useState(0);
+  return (
+    <div className={`project-media-column ${mediaLeft ? "is-media-left" : ""}`}>
+      <Mockup type={type} host={host} ar={ar}>
+        <MediaFile
+          src={src}
+          alt={section.title}
+          controls
+          onZoom={onZoom}
+          onMeta={(w, h) => w && h && setAr((p) => (Math.abs(p - w / h) > 0.001 ? w / h : p))}
+        />
+      </Mockup>
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -543,37 +571,51 @@ function FxLayer({ fx, count, speed = 0.5 }) {
   );
   const stroke = { fill: "none", strokeLinecap: "round", vectorEffect: "non-scaling-stroke" };
 
-  /* Silk: locks of fine strands in a body wave. */
+  /* Silk: satin black hair in body waves. Each lock is a stack of soft,
+     blurred strokes (deep shadow, warm body, glossy highlight) so it reads
+     as a smooth tube catching light from above, with a brand-green rim and
+     a sheen that travels along it. Colors: shadow, body, rim, gloss. */
   if (fx.kind === "silk") {
+    const locks = [
+      { y: 125, amp: 72, len: 215, phase: 0.3, k: 1, o: 1 },
+      { y: 205, amp: 66, len: 215, phase: 0.95, k: 0.62, o: 0.8 },
+      { y: 790, amp: 92, len: 245, phase: 2.6, k: 1.2, o: 1 },
+      { y: 715, amp: 84, len: 245, phase: 3.2, k: 0.7, o: 0.75 },
+      { y: 455, amp: 50, len: 170, phase: 4.4, k: 0.5, o: 0.3 },
+    ];
     return art(
-      [
-        { y: 190, amp: 80, len: 150, phase: 0, n: 30 },
-        { y: 720, amp: 105, len: 185, phase: 2.2, n: 38 },
-        { y: 470, amp: 60, len: 125, phase: 4.1, n: 16 },
-      ].map((lock, l) => (
-        <g key={l} className="fx-flow" style={{ animationDelay: `${-l * 3}s`, opacity: l === 2 ? 0.45 : 1 }}>
-          {Array.from({ length: lock.n }).map((_, k) => {
-            const u = k / (lock.n - 1) - 0.5;
-            return (
-              <path
-                key={k}
-                {...stroke}
-                stroke={c(k % 7 === 0 ? 2 : k + l)}
-                strokeWidth={k % 7 === 0 ? 2.2 : 0.9}
-                d={line((x) => {
-                  const t = x / lock.len + lock.phase;
-                  return (
-                    lock.y +
-                    Math.sin(t + u * 0.7) * lock.amp +
-                    Math.sin(t * 2 + u) * lock.amp * 0.18 +
-                    u * (90 + 55 * Math.sin(x / 410 + l))
-                  );
-                }, 25)}
-              />
-            );
-          })}
-        </g>
-      ))
+      <>
+        <defs>
+          <filter id="silk-b1" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="14 7" /></filter>
+          <filter id="silk-b2" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="8 4" /></filter>
+          <filter id="silk-b3" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="3 1.5" /></filter>
+        </defs>
+        {locks.map((lk, l) => {
+          const center = (x) => {
+            const t = x / lk.len + lk.phase;
+            return lk.y + Math.sin(t) * lk.amp + Math.sin(t * 2 + 0.8) * lk.amp * 0.16;
+          };
+          const at = (dy) => line((x) => center(x) + dy, 20);
+          const w = (n) => n * lk.k;
+          return (
+            <g key={l} className="fx-flow" style={{ animationDelay: `${-l * 3.3}s`, opacity: lk.o }}>
+              <path {...stroke} d={at(0)} stroke={c(0)} strokeWidth={w(190)} />
+              <path {...stroke} d={at(-6)} stroke={c(1)} strokeOpacity="0.9" strokeWidth={w(140)} filter="url(#silk-b1)" />
+              <path {...stroke} d={at(-16)} stroke={c(3)} strokeOpacity="0.14" strokeWidth={w(96)} filter="url(#silk-b1)" />
+              <path {...stroke} d={at(-24)} stroke={c(3)} strokeOpacity="0.3" strokeWidth={w(50)} filter="url(#silk-b2)" />
+              <path {...stroke} d={at(-30)} stroke={c(3)} strokeOpacity="0.7" strokeWidth={w(12)} filter="url(#silk-b3)" />
+              <path {...stroke} className="fx-sheen" d={at(-30)} stroke={c(3)} strokeOpacity="0.9" strokeWidth={w(20)} filter="url(#silk-b2)" />
+              <path {...stroke} d={at(w(78))} stroke={c(2)} strokeOpacity="0.55" strokeWidth="4" filter="url(#silk-b3)" />
+              {Array.from({ length: 22 }).map((_, k) => {
+                const u = (k / 21 - 0.5) * w(150);
+                return (
+                  <path key={k} {...stroke} d={at(u + Math.sin(k * 7.3) * 2)} stroke={c(k % 4 === 0 ? 3 : 1)} strokeOpacity={0.07 + 0.2 * Math.cos((u / w(150)) * Math.PI)} strokeWidth="1" />
+                );
+              })}
+            </g>
+          );
+        })}
+      </>
     );
   }
 
@@ -762,35 +804,165 @@ function FxLayer({ fx, count, speed = 0.5 }) {
 
 /* ------------------------------------------------------------------ */
 /* Logofolio collages. Every slide mixes several marks from meta.logos.  */
-/* "black" files (including color) sit on black, "white" files on white. */
+/* Each file is inspected once: its empty margins are trimmed and its    */
+/* real background is detected (black or white, or the color painted     */
+/* into the file). The mark is then always shown on that background, so  */
+/* a naming mix-up in the JSON can never put a logo on the wrong ground. */
 /* ------------------------------------------------------------------ */
+const inspected = new Map();
+
+function inspect(src) {
+  if (inspected.has(src)) return inspected.get(src);
+  const job = new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * k));
+        const h = Math.max(1, Math.round(img.naturalHeight * k));
+        const cv = document.createElement("canvas");
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const px = ctx.getImageData(0, 0, w, h).data;
+        const at = (x, y) => (y * w + x) * 4;
+        const corners = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+        const clear = corners.filter((i) => px[i + 3] < 40).length >= 3;
+        const lum = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        let bg;
+        if (clear) {
+          let sum = 0;
+          let n = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            if (px[i + 3] > 128) {
+              sum += lum(px[i], px[i + 1], px[i + 2]);
+              n++;
+            }
+          }
+          bg = n && sum / n > 140 ? [0, 0, 0] : [255, 255, 255];
+        } else {
+          bg = [0, 1, 2].map((ch) => Math.round(corners.reduce((a, i) => a + px[i + ch], 0) / 4));
+        }
+        const empty = (i) =>
+          clear
+            ? px[i + 3] < 24
+            : Math.abs(px[i] - bg[0]) + Math.abs(px[i + 1] - bg[1]) + Math.abs(px[i + 2] - bg[2]) < 40;
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (!empty(at(x, y))) {
+              if (x < x0) x0 = x;
+              if (x > x1) x1 = x;
+              if (y < y0) y0 = y;
+              if (y > y1) y1 = y;
+            }
+          }
+        }
+        let out = src;
+        if (x1 > x0 && y1 > y0) {
+          const m = Math.round(Math.max(x1 - x0, y1 - y0) * 0.02);
+          const sx = Math.max(0, x0 - m), sy = Math.max(0, y0 - m);
+          const sw = Math.min(w, x1 + m + 1) - sx, sh = Math.min(h, y1 + m + 1) - sy;
+          const c2 = document.createElement("canvas");
+          c2.width = sw;
+          c2.height = sh;
+          const x2 = c2.getContext("2d");
+          x2.fillStyle = `rgb(${bg.join(",")})`;
+          if (!clear) x2.fillRect(0, 0, sw, sh);
+          x2.drawImage(cv, sx, sy, sw, sh, 0, 0, sw, sh);
+          out = c2.toDataURL("image/png");
+        }
+        resolve({ src: out, bg: `rgb(${bg.join(",")})`, dark: lum(bg[0], bg[1], bg[2]) < 128 });
+      } catch (e) {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  inspected.set(src, job);
+  return job;
+}
+
+// Returns each logo with .dark (on black) and .light (on white) versions.
+function useLogos(list) {
+  const key = JSON.stringify(list.map((l) => l.images));
+  const [found, setFound] = useState({});
+
+  useEffect(() => {
+    let live = true;
+    const srcs = list.flatMap((l) => [l.images.black, l.images.white]);
+    Promise.all(srcs.map(inspect)).then((res) => {
+      if (!live) return;
+      const next = {};
+      srcs.forEach((s, i) => (next[s] = res[i]));
+      setFound(next);
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return list.map((l) => {
+    const a = found[l.images.black];
+    const b = found[l.images.white];
+    let dark = { src: l.images.black, bg: "#000", dark: true };
+    let light = { src: l.images.white, bg: "#fff", dark: false };
+    if (a && b) {
+      if (!a.dark && b.dark) {
+        dark = b;
+        light = a;
+      } else {
+        dark = a;
+        light = b;
+      }
+    }
+    return { ...l, dark, light };
+  });
+}
+
 const WEIGHTS = [
   { name: "Regular", w: 400 },
   { name: "Medium", w: 500 },
   { name: "Semibold", w: 600 },
 ];
 
-function Collage({ section, logos, onZoom }) {
-  const get = (i) => logos[i % logos.length];
+function Mark({ l, tone, className = "", caption, scale, onZoom }) {
+  const v = tone === "w" ? l.light : l.dark;
+  return (
+    <button
+      type="button"
+      className={`m ${className}`}
+      style={{ background: v.bg, color: v.dark ? "#f4f4f4" : "#111" }}
+      aria-label={`Open ${l.title}`}
+      onClick={() =>
+        onZoom({
+          pair: [l.dark, l.light],
+          title: l.title,
+          description: l.description,
+        })
+      }
+    >
+      <span style={{ background: v.bg }}>
+        <img
+          src={v.src}
+          alt={l.title}
+          style={{ transform: `scale(${scale * (l.scale || 1)})` }}
+        />
+      </span>
+      {caption && <small>{caption}</small>}
+    </button>
+  );
+}
 
-  // One mark on its matching background. Click to see both versions.
-  const mark = (i, v = "k", className = "", caption) => {
-    const l = get(i);
-    return (
-      <button
-        type="button"
-        key={`${i}-${v}-${className}`}
-        className={`m ${v === "w" ? "on-w" : "on-k"} ${className}`}
-        aria-label={`Open ${l.title}`}
-        onClick={() =>
-          onZoom({ pair: [l.images.black, l.images.white], title: l.title, description: l.description })
-        }
-      >
-        <span><img src={v === "w" ? l.images.white : l.images.black} alt={l.title} /></span>
-        {caption && <small>{caption}</small>}
-      </button>
-    );
-  };
+function Collage({ section, logos: raw, scale = 1, onZoom }) {
+  const logos = useLogos(raw);
+  const get = (i) => logos[i % logos.length];
+  const mark = (i, v = "k", className = "", caption) => (
+    <Mark key={`${i}-${v}-${className}`} l={get(i)} tone={v} className={className} caption={caption} scale={scale} onZoom={onZoom} />
+  );
   const head = (n, text) => (
     <h4 className="cg-head"><b>{n}</b>{text}</h4>
   );
@@ -808,7 +980,21 @@ function Collage({ section, logos, onZoom }) {
           <h5>Role</h5>
           <p>Identity Design · Logo Design</p>
         </div>
-        <div className="ov-marks">{logos.map((_, i) => mark(i, "w"))}</div>
+        <div className="ov-marks">{logos.map((l, i) => mark(i, "w", "", `${String(i + 1).padStart(2, "0")} · ${l.title}`))}</div>
+      </div>
+    );
+  }
+
+  if (type === "gallery") {
+    return (
+      <div className="cg cg-gallery">
+        <div className="gl-head">
+          <h2>{section.title}</h2>
+          <p>Choose a logo to see its black and white versions</p>
+        </div>
+        <div className="gl-grid">
+          {logos.map((l, i) => mark(i, "w", "gl", `${String(i + 1).padStart(2, "0")} · ${l.title}`))}
+        </div>
       </div>
     );
   }
@@ -1370,7 +1556,7 @@ export default function ProjectDetails({ projectData }) {
               )}
 
               {boardType && (
-                <Collage section={section} logos={projectData.meta.logos || []} onZoom={setZoom} />
+                <Collage section={section} logos={projectData.meta.logos || []} scale={projectData.meta.logoScale || 1} onZoom={setZoom} />
               )}
 
               {/* Text Content */}
@@ -1402,6 +1588,7 @@ export default function ProjectDetails({ projectData }) {
                   className={`portfolio-title cd-title ${T.caps ? "is-caps" : ""} ${
                     section.ghost ? "is-hero" : ""
                   }`}
+                  style={{ "--title-fit": titleFit(section.title, T.caps) }}
                 >
                   {section.title}
                 </h2>
@@ -1500,23 +1687,14 @@ export default function ProjectDetails({ projectData }) {
 
               {/* Media Content (slides after the first) */}
               {!isFirstSlide && mediaSrc ? (
-                <div
-                  className={`project-media-column ${
-                    mediaLeft ? "is-media-left" : ""
-                  }`}
-                >
-                  <Mockup
-                    type={pickMockup(section, mediaSrc, T)}
-                    host={hostOf(section.link)}
-                  >
-                    <MediaFile
-                      src={mediaSrc}
-                      alt={section.title}
-                      controls
-                      onZoom={setZoom}
-                    />
-                  </Mockup>
-                </div>
+                <MediaBox
+                  section={section}
+                  src={mediaSrc}
+                  type={pickMockup(section, mediaSrc, T)}
+                  host={hostOf(section.link)}
+                  mediaLeft={mediaLeft}
+                  onZoom={setZoom}
+                />
               ) : hasImages ? (
                 <>
                   <div className="logofolio-media-column">
@@ -1559,15 +1737,17 @@ export default function ProjectDetails({ projectData }) {
             aria-label={zoom.alt || zoom.title || "Enlarged image"}
           >
             {zoom.pair ? (
-              <div className="lightbox-pair" onClick={(e) => e.stopPropagation()}>
-                <div className="lightbox-pair-imgs">
-                  <img src={zoom.pair[0]} alt={`${zoom.title} on dark`} />
-                  <img src={zoom.pair[1]} alt={`${zoom.title} on light`} />
+              <div className="logo-modal" onClick={(e) => e.stopPropagation()}>
+                <h3>{zoom.title}</h3>
+                <div className="logo-modal-pair">
+                  {zoom.pair.map((v, k) => (
+                    <figure key={k}>
+                      <img src={v.src} alt={`${zoom.title} on ${v.dark ? "black" : "white"}`} style={{ background: v.bg }} />
+                      <figcaption>{v.dark ? "On black" : "On white"}</figcaption>
+                    </figure>
+                  ))}
                 </div>
-                <div className="lightbox-cap">
-                  <b>{zoom.title}</b>
-                  <p>{zoom.description}</p>
-                </div>
+                {zoom.description && <p>{zoom.description}</p>}
               </div>
             ) : (
               <img src={zoom.src} alt={zoom.alt} />
@@ -1706,7 +1886,9 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .fx-layer > .fx-art { inset: 0; width: 100%; height: 100%; }
-        .fx-flow { animation: fx-flow 11s ease-in-out infinite alternate; }
+        .fx-flow { animation: fx-flow 13s ease-in-out infinite alternate; }
+        .fx-sheen { stroke-dasharray: 360 1500; animation: fx-sheen 15s linear infinite; }
+        @keyframes fx-sheen { to { stroke-dashoffset: -1860; } }
         .fx-breathe { animation: fx-breathe 9s ease-in-out infinite alternate; }
         .fx-dash { stroke-dasharray: 7 7; animation: fx-dash 3s linear infinite; }
         .fx-water { position: absolute; left: 0; bottom: 0; animation: fx-water 18s linear infinite; }
@@ -1722,7 +1904,7 @@ export default function ProjectDetails({ projectData }) {
         @keyframes fx-water { from { transform: translateX(0); } to { transform: translateX(-100vw); } }
 
         @media (prefers-reduced-motion: reduce) {
-          .fx-flow, .fx-breathe, .fx-dash, .fx-water, .fx-swell { animation: none !important; }
+          .fx-flow, .fx-breathe, .fx-dash, .fx-water, .fx-swell, .fx-sheen { animation: none !important; }
         }
 
         .intro-rule { box-shadow: 0 3px 0 -1px var(--trim); }
@@ -1737,27 +1919,28 @@ export default function ProjectDetails({ projectData }) {
         .pm-tote::before { content: ""; position: absolute; left: 27%; right: 27%; bottom: 100%; height: 22px; border: 5px solid #e9e6df; border-bottom: 0; border-radius: 30px 30px 0 0; }
         .pm-sticker { flex: 1; min-height: 0; aspect-ratio: 1; padding: 8%; box-sizing: border-box; border-radius: 50%; background: var(--ink, #000); border: 6px solid #fff; transform: rotate(-9deg); }
 
-        /* ---------- Logo backgrounds ----------
-           "-bw" and "-white" files sit only on white; all others only on black. */
-        img[src^="/images/logofolio/"] { background: #000; }
-        img[src^="/images/logofolio/"][src*="-bw."],
-        img[src^="/images/logofolio/"][src*="-white."] { background: #fff; }
+        .lightbox:has(.logo-modal) { background: rgba(10, 10, 10, 0.72); }
+        .logo-modal { position: relative; width: min(92vw, 980px); max-height: 92vh; overflow: auto; padding: 1.8rem 2rem 1.5rem; border-radius: 18px; background: #fff; color: #111; cursor: default; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5); }
+        .logo-modal h3 { margin: 0 0 1rem; font-size: clamp(1.3rem, 2.3vw, 2rem); font-weight: 600; letter-spacing: -0.02em; color: #111; }
+        .logo-modal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .logo-modal-pair figure { margin: 0; overflow: hidden; border: 1px solid #d9d9d9; border-radius: 10px; }
+        .logo-modal .logo-modal-pair img { display: block; width: 100%; max-width: none; max-height: none; aspect-ratio: 4 / 3; padding: 9%; box-sizing: border-box; object-fit: contain; border-radius: 0; }
+        .logo-modal figcaption { padding: 0.5rem 0.8rem; border-top: 1px solid #d9d9d9; background: #fff; color: #111; font-family: monospace; font-size: 0.7rem; }
+        .logo-modal p { max-width: 68ch; margin: 1rem 0 0; font-size: 0.88rem; line-height: 1.5; color: #333; }
 
-        .logo-cell-art, .lb-tile, .lb-tile.lb-sizes, .biz, .biz.a, .biz.b,
-        .app.me, .bn-tile, .poster, .clear-frame, .pm-sign, .pm-tote, .pm-sticker {
-          background: #000 !important;
-        }
+        .cg-mosaic .mo-row:nth-child(n + 4) { display: none; }
 
-        :is(.lb-tile:not(.lb-sizes), .biz, .app.me, .bn-tile, .poster, .clear-frame, .pm-sign, .pm-tote, .pm-sticker):has(> img:is([src*="-bw."], [src*="-white."])) {
-          background: #fff !important;
-        }
-
-        .logo-cell:is(:hover, :focus-visible) .logo-cell-art:has(.lc-b:is([src*="-bw."], [src*="-white."])) {
-          background: #fff !important;
-        }
-
-        .lb-tile:has(> img:is([src*="-bw."], [src*="-white."])) figcaption { color: #000; }
-        .pm-sticker { border-color: #8a8a90; }
+        .cg-gallery { grid-template-rows: auto 1fr; gap: 2.2vh; color: #14181a; }
+        .gl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+        .project-details-shell .gl-head h2 { margin: 0; font-size: clamp(1.8rem, 3.4vw, 3.2rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1; color: #14181a; }
+        .gl-head p { margin: 0; font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+        .gl-grid { min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 1px; background: #14181a; border: 1px solid #14181a; }
+        .gl-grid .m { position: relative; cursor: pointer; }
+        .gl-grid .m small { font-family: var(--mono); font-size: 0.66rem; border-top-color: rgba(128, 128, 128, 0.35); }
+        .gl-grid .m::after { content: "View both versions ↗"; position: absolute; top: 0.7rem; right: 0.8rem; padding: 0.2rem 0.55rem; border-radius: 999px; background: #14181a; color: #fff; font-family: var(--mono); font-size: 0.62rem; opacity: 0; transition: opacity 0.2s; }
+        .gl-grid .m:hover::after, .gl-grid .m:focus-visible::after { opacity: 1; }
+        .gl-grid .m img { transition: transform 0.35s ease; }
+        .gl-grid .m:hover img { transform: scale(1.06) !important; }
 
         /* ---------- UI chrome follows the current slide's tone ---------- */
         .project-details-shell.tone-dark .backButton {
@@ -1779,6 +1962,7 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .project-text-column {
+          container-type: inline-size;
           width: 22%;
           min-width: 180px;
           max-height: 84vh;
@@ -1817,15 +2001,24 @@ export default function ProjectDetails({ projectData }) {
           align-items: center;
         }
 
-        .project-media-column > img,
-        .project-media-column > video,
+        .project-media-column { container-type: size; }
+
+        .project-media-column .mk {
+          width: min(
+            calc((100cqw - 1.5rem) / var(--wf, 1)),
+            calc((100cqh - var(--ey, 0px) - 1.5rem) * var(--ar, 1.5) + var(--ex, 0px))
+          );
+          max-width: none;
+          max-height: none;
+        }
+
         .project-media-column .mk img,
         .project-media-column .mk video {
           display: block;
-          width: auto;
+          width: 100%;
           height: auto;
-          max-width: 100%;
-          max-height: calc(84vh - var(--mk-pad, 0.5rem));
+          max-width: none;
+          max-height: none;
           object-fit: contain;
           border-radius: 12px;
           background: transparent;
@@ -1943,22 +2136,22 @@ export default function ProjectDetails({ projectData }) {
         }
 
         /* ---------- Logofolio collages ---------- */
-        .cg { position: relative; z-index: 1; width: 100%; height: 78vh; min-width: 0; display: grid; --line: rgba(128, 128, 128, 0.38); }
+        .cg { position: relative; z-index: 1; width: 100%; height: 81vh; min-width: 0; display: grid; --line: rgba(128, 128, 128, 0.38); }
         .m { display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; color: inherit; font: inherit; text-align: left; cursor: zoom-in; overflow: hidden; }
         .m > span { position: relative; flex: 1; min-height: 0; width: 100%; }
-        .m img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4%; box-sizing: border-box; object-fit: contain; }
+        .m img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 7%; box-sizing: border-box; object-fit: contain; }
         .m.on-k, .m.on-k img { background: #000; }
         .m.on-w, .m.on-w img { background: #fff; }
         .m small { padding: 0.5rem 0.7rem; border-top: 1px solid var(--line); font-size: 0.7rem; }
         .m:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-        .cg-overview { grid-template-columns: 0.75fr 2fr; gap: 3vw; color: #14181a; }
+        .cg-overview { grid-template-columns: 0.55fr 2.45fr; gap: 2vw; color: #14181a; }
         .ov-copy { align-self: center; }
         .project-details-shell .ov-copy h2 { margin: 0 0 4vh; font-size: clamp(1.5rem, 2.7vw, 2.8rem); font-weight: 600; line-height: 1; text-transform: uppercase; color: #14181a; }
         .ov-copy h5 { margin: 2.4vh 0 0.2rem; font-size: 0.95rem; font-style: italic; font-weight: 500; }
         .ov-copy p { margin: 0; font-size: clamp(0.68rem, 0.85vw, 0.86rem); line-height: 1.45; }
         .ov-marks { min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); column-gap: 2vw; }
-        .ov-marks .m { padding: 0.6vh 0; border-bottom: 1px solid #b9b9b9; }
+        .ov-marks .m { padding: 2px 0; border-bottom: 1px solid #b9b9b9; }
         .ov-marks .m:nth-child(n + 7) { border-bottom: 0; }
 
         .cg-index { grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; border: solid var(--line); border-width: 1px 0 0 1px; }
@@ -1969,12 +2162,12 @@ export default function ProjectDetails({ projectData }) {
         section:has(.cg-mosaic, .cg-angled) .cd-chrome { padding: 0.45rem 0.8rem; background: #000; color: #fff; }
 
         .cg-mosaic { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.2vw; background: #2d2d2f; overflow: hidden; }
-        .mo-row { display: flex; gap: 1.2vw; flex: 0 0 27vh; width: 128vw; margin-left: -14vw; }
-        .mo-row:nth-child(even) { margin-left: -6vw; }
+        .mo-row { display: flex; gap: 1.2vw; flex: 0 0 36vh; width: 154vw; margin-left: -27vw; }
+        .mo-row:nth-child(even) { margin-left: -17vw; }
         .mo-row .m { flex: 1; }
         .mo-row:nth-child(2) .m:nth-child(3), .mo-row:nth-child(3) .m:nth-child(2) { flex: 1.7; }
 
-        .cg-guide { grid-template-columns: repeat(6, 1fr); grid-template-rows: 1.15fr 1fr 0.85fr; gap: 1px; background: #2c2c2e; border: 1px solid #2c2c2e; color: #f3efe8; }
+        .cg-guide { grid-template-columns: repeat(6, 1fr); grid-template-rows: 0.95fr 1.15fr 1fr; gap: 1px; background: #2c2c2e; border: 1px solid #2c2c2e; color: #f3efe8; }
         .cg-guide > div { min-width: 0; min-height: 0; background: #000; }
         .gd-intro { grid-column: span 2; display: flex; flex-direction: column; justify-content: center; padding: 1.5vw; }
         .project-details-shell .gd-intro h2 { margin: 0; font-size: clamp(1.8rem, 3.4vw, 3.4rem); font-weight: 400; letter-spacing: 0.18em; line-height: 1; color: #f3efe8; }
@@ -1987,7 +2180,7 @@ export default function ProjectDetails({ projectData }) {
         .gd-box > .m { flex: 1; }
         .cg-head { display: flex; gap: 0.7rem; align-items: center; margin: 0 0 0.5rem; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
         .cg-head::after { content: ""; flex: 1; height: 1px; background: #444; }
-        .xgrid { position: relative; flex: 1; min-height: 0; display: grid; grid-template: 18% 1fr 18% / 14% 1fr 14%; border: 1px solid #555; }
+        .xgrid { position: relative; flex: 1; min-height: 0; display: grid; grid-template: 11% 1fr 11% / 9% 1fr 9%; border: 1px solid #555; }
         .xgrid .m { grid-area: 2 / 2; outline: 1px solid #555; }
         .xgrid em { display: grid; place-items: center; font-size: 0.6rem; font-style: normal; border: 1px solid #555; }
         .xgrid .a { grid-area: 1 / 1; } .xgrid .b { grid-area: 1 / 3; } .xgrid .c { grid-area: 3 / 1; } .xgrid .d { grid-area: 3 / 3; }
@@ -2028,7 +2221,7 @@ export default function ProjectDetails({ projectData }) {
         .cg-system { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1.05fr; color: #fff; }
         .sy-space { min-height: 0; display: grid; place-items: center; background: #000; border: 1px solid #333; }
         .sy-space.w { background: #fff; color: #222; }
-        .dash { position: relative; width: 52%; height: 66%; border: 1px dashed #888; }
+        .dash { position: relative; width: 74%; height: 78%; border: 1px dashed #888; }
         .dash i { position: absolute; font-size: 0.62rem; font-style: normal; }
         .dash i:nth-child(1) { top: -1.4em; left: 50%; } .dash i:nth-child(2) { bottom: -1.4em; left: 50%; }
         .dash i:nth-child(3) { left: -2.2em; top: 45%; } .dash i:nth-child(4) { right: -2.2em; top: 45%; }
@@ -2423,7 +2616,8 @@ export default function ProjectDetails({ projectData }) {
         .project-details-shell .portfolio-title.cd-title {
           font-family: var(--display) !important;
           font-weight: var(--title-weight, 700);
-          font-size: clamp(1.9rem, 3.6vw, 3.4rem) !important;
+          font-size: min(clamp(1.9rem, 3.6vw, 3.4rem), var(--title-fit, 99rem)) !important;
+          overflow-wrap: break-word;
           line-height: 0.98 !important;
           letter-spacing: -0.02em;
           color: var(--fg) !important;
@@ -2525,10 +2719,11 @@ export default function ProjectDetails({ projectData }) {
             translateY(-4px);
         }
 
-        .mk-browser { --mk-pad: 3.5rem; }
-        .mk-laptop { --mk-pad: 7rem; }
-        .mk-card, .mk-desk, .mk-sketch { --mk-pad: 5.5rem; }
-        .mk-float { --mk-pad: 0.5rem; }
+        /* --ex / --ey: the frame's own width and height around the image */
+        .mk-browser { --ey: 32px; }
+        .mk-laptop { --ex: 20px; --ey: 40px; --wf: 1.12; }
+        .mk-card, .mk-desk { --ex: 52px; --ey: 52px; }
+        .mk-sketch { --ex: 44px; --ey: 44px; }
 
         /* Browser window */
         .mk-browser {
