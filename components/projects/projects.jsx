@@ -1,7 +1,7 @@
 // components/projects/projects.jsx  (the file the page imports as Projects)
 import { useMemo, useState } from "react";
 import Titles from "./titles";
-import FilterBar, { matchesFilter } from "./FilterBar";
+import FilterBar, { matchesFilter, FILTER_BAR_PINNED } from "./FilterBar";
 import appData from "../../content/data/projects.json";
 
 // Dynamically transform all projects from the JSON (tags included)
@@ -30,23 +30,24 @@ export default function Projects() {
   );
 
   return (
-    // Top padding reserves room for the fixed filter bar so it never covers
-    // the first title; bottom padding gives the list breathing room.
-    <>
-    <FilterBar active={activeTag} onChange={setActiveTag} />
     <div
       className="container"
       style={{
-        paddingTop: "clamp(7.5rem, 15vh, 9.5rem)",
+        // Room under the site header. The filter bar sits right here, above
+        // the first title (or, if pinned, this reserves space beneath it).
+        paddingTop: FILTER_BAR_PINNED
+          ? "clamp(7.5rem, 15vh, 9.5rem)"
+          : "clamp(5.5rem, 12vh, 7.5rem)",
         paddingBottom: "3rem",
       }}
     >
+      <FilterBar active={activeTag} onChange={setActiveTag} />
+
       <Titles
         data={visible}
         selectedProject={selectedProject}
         setSelectedProject={setSelectedProject}
       />
     </div>
-    </>
   );
 }
