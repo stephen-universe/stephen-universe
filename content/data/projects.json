@@ -7,89 +7,109 @@
         "speed": 0.5,
         "url": "/project/logofolio",
         "background": "",
-        "tags": ["Brand Identity", "Logo Design"],
+        "tags": [
+          "Brand Identity",
+          "Logo Design"
+        ],
         "theme": {
-          "mode": "light",
+          "mode": "dark",
           "short": "Logofolio",
-          "ink": "#121212",
-          "paper": "#F5F4F2",
+          "mono": "'JetBrains Mono', monospace",
+          "ink": "#000000",
+          "paper": "#FFFFFF",
           "accentDark": "#E84834",
           "accentLight": "#E84834",
-          "display": "'Bricolage Grotesque', sans-serif",
-          "body": "'Instrument Sans', sans-serif",
-          "fonts": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Sans:wght@400;500&display=swap",
+          "display": "'Inter Tight', sans-serif",
+          "body": "'Inter Tight', sans-serif",
+          "fonts": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap",
           "layout": "right",
           "mockup": "none",
-          "chrome": false,
+          "chrome": true,
           "stripe": false,
           "caps": false,
-          "fx": { "kind": "grid", "colors": ["#121212"], "opacity": 0.07 }
+          "fx": {
+            "kind": "rings",
+            "colors": [
+              "#FFFFFF"
+            ],
+            "opacity": 0.06
+          }
         }
       },
       "project": [
         {
-          "images": {
-            "white": "/images/logofolio/visionz-bw.png",
-            "black": "/images/logofolio/visionz-color.png"
-          },
-          "title": "Visionz & Vibez",
-          "description": "A photography identity designed to give event, portrait, and creative storytelling work a recognizable point of view. The mark balances personality with a flexible visual presence that can support different types of photography."
+          "title": "Logofolio",
+          "ghost": "08",
+          "description": "A collection of identity systems developed across photography, beauty, hospitality, pet care, print, creative services, and media. Each mark is built around the character of the business it represents, with a focus on recognition, versatility, and clear visual communication."
         },
         {
-          "images": {
-            "white": "/images/logofolio/eg-bw.png",
-            "black": "/images/logofolio/eg-color.png"
-          },
-          "title": "Ebony Gonsalves",
-          "description": "A personal beauty identity shaped around makeup artistry, confidence, and a polished client experience. The visual direction gives the brand a distinct signature while keeping the mark adaptable across promotional and business materials."
-        },
-        {
-          "images": {
-            "white": "/images/logofolio/islaybox-bw.png",
-            "black": "/images/logofolio/islaybox-color.png"
-          },
-          "title": "iSlay",
-          "description": "A beauty brand identity for a business centered on wigs, lashes, and hair products. The mark is designed to express confidence and self-expression while providing a recognizable foundation for the brand's product and promotional touchpoints."
-        },
-        {
-          "images": {
-            "white": "/images/logofolio/seasons-bw.png",
-            "black": "/images/logofolio/seasons-color.png"
-          },
-          "title": "Seasons",
-          "description": "A culinary identity for an upscale food and restaurant concept built around layered flavor and global seasoning. The visual direction gives the concept a distinctive personality suited to hospitality and food-focused applications."
-        },
-        {
-          "images": {
-            "white": "/images/logofolio/waggy-bw.png",
-            "black": "/images/logofolio/waggy-color.png"
-          },
-          "title": "Waggy Walks ATL",
-          "description": "An Atlanta pet-care identity covering walking, daycare, and sitting services. The mark brings warmth and approachability to a service brand where trust, care, and consistency are central to the customer relationship."
-        },
-        {
-          "images": {
-            "white": "/images/logofolio/aayd-bw.png",
-            "black": "/images/logofolio/aayd-color.png"
-          },
-          "title": "All About You Designs",
-          "description": "A custom-print identity for personalized apparel, drinkware, and creative merchandise. The visual approach supports a brand built around individual expression and made-to-order products."
-        },
-        {
-          "images": {
-            "white": "/images/logofolio/AVX-Studios-white.png",
-            "black": "/images/logofolio/AVX-Studios-black.png"
-          },
-          "title": "AVX Studios",
-          "description": "The identity for an independent creative agency working across branding, audio, visual production, and marketing. The system reflects a multidisciplinary studio with a clear, adaptable mark for client-facing and production environments."
-        },
-        {
-          "images": {
-            "white": "/images/logofolio/PN-white.png",
-            "black": "/images/logofolio/PN-black.png"
-          },
-          "title": "Patricia Nicolas",
-          "description": "A media identity developed for commentary on news, culture, trends, and social issues. The mark supports a confident editorial presence and a recognizable platform for point-of-view-driven content."
+          "title": "Identity Systems",
+          "grid": [
+            {
+              "images": {
+                "white": "/images/logofolio/visionz-bw.png",
+                "black": "/images/logofolio/visionz-color.png"
+              },
+              "title": "Visionz & Vibez",
+              "description": "A photography identity designed to give event, portrait, and creative storytelling work a recognizable point of view. The mark balances personality with a flexible visual presence that can support different types of photography."
+            },
+            {
+              "images": {
+                "white": "/images/logofolio/eg-bw.png",
+                "black": "/images/logofolio/eg-color.png"
+              },
+              "title": "Ebony Gonsalves",
+              "description": "A personal beauty identity shaped around makeup artistry, confidence, and a polished client experience. The visual direction gives the brand a distinct signature while keeping the mark adaptable across promotional and business materials."
+            },
+            {
+              "images": {
+                "white": "/images/logofolio/islaybox-bw.png",
+                "black": "/images/logofolio/islaybox-color.png"
+              },
+              "title": "iSlay",
+              "description": "A beauty brand identity for a business centered on wigs, lashes, and hair products. The mark is designed to express confidence and self-expression while providing a recognizable foundation for the brand's product and promotional touchpoints."
+            },
+            {
+              "images": {
+                "white": "/images/logofolio/seasons-bw.png",
+                "black": "/images/logofolio/seasons-color.png"
+              },
+              "title": "Seasons",
+              "description": "A culinary identity for an upscale food and restaurant concept built around layered flavor and global seasoning. The visual direction gives the concept a distinctive personality suited to hospitality and food-focused applications."
+            },
+            {
+              "images": {
+                "white": "/images/logofolio/waggy-bw.png",
+                "black": "/images/logofolio/waggy-color.png"
+              },
+              "title": "Waggy Walks ATL",
+              "description": "An Atlanta pet-care identity covering walking, daycare, and sitting services. The mark brings warmth and approachability to a service brand where trust, care, and consistency are central to the customer relationship."
+            },
+            {
+              "images": {
+                "white": "/images/logofolio/aayd-bw.png",
+                "black": "/images/logofolio/aayd-color.png"
+              },
+              "title": "All About You Designs",
+              "description": "A custom-print identity for personalized apparel, drinkware, and creative merchandise. The visual approach supports a brand built around individual expression and made-to-order products."
+            },
+            {
+              "images": {
+                "white": "/images/logofolio/AVX-Studios-white.png",
+                "black": "/images/logofolio/AVX-Studios-black.png"
+              },
+              "title": "AVX Studios",
+              "description": "The identity for an independent creative agency working across branding, audio, visual production, and marketing. The system reflects a multidisciplinary studio with a clear, adaptable mark for client-facing and production environments."
+            },
+            {
+              "images": {
+                "white": "/images/logofolio/PN-white.png",
+                "black": "/images/logofolio/PN-black.png"
+              },
+              "title": "Patricia Nicolas",
+              "description": "A media identity developed for commentary on news, culture, trends, and social issues. The mark supports a confident editorial presence and a recognizable platform for point-of-view-driven content."
+            }
+          ]
         }
       ]
     },
@@ -101,8 +121,19 @@
         "url": "/project/nexasuite",
         "background": "",
         "role": "Founder, Product Designer & Developer",
-        "tools": ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase"],
-        "tags": ["Product Design", "UI/UX", "Web Development", "Design Systems"],
+        "tools": [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Tailwind CSS",
+          "Supabase"
+        ],
+        "tags": [
+          "Product Design",
+          "UI/UX",
+          "Web Development",
+          "Design Systems"
+        ],
         "theme": {
           "mode": "light",
           "short": "Nexa",
@@ -118,7 +149,15 @@
           "chrome": false,
           "stripe": false,
           "caps": false,
-          "fx": { "kind": "blobs", "colors": ["#E84834", "#FF8A5C", "#FFB199"], "opacity": 0.45 }
+          "fx": {
+            "kind": "blobs",
+            "colors": [
+              "#E84834",
+              "#FF8A5C",
+              "#FFB199"
+            ],
+            "opacity": 0.45
+          }
         }
       },
       "project": [
@@ -215,7 +254,13 @@
           "Adobe InDesign",
           "Figma"
         ],
-        "tags": ["Brand Identity", "Logo Design", "Web Design", "Web Development", "Print"],
+        "tags": [
+          "Brand Identity",
+          "Logo Design",
+          "Web Design",
+          "Web Development",
+          "Print"
+        ],
         "theme": {
           "mode": "alternate",
           "short": "CCS",
@@ -231,12 +276,27 @@
           "chrome": true,
           "stripe": true,
           "caps": true,
-          "fx": { "kind": "grid", "colors": ["#F5C518"], "opacity": 0.12 }
+          "fx": {
+            "kind": "grid",
+            "colors": [
+              "#F5C518"
+            ],
+            "opacity": 0.12
+          }
         },
         "palette": [
-          { "name": "Canary", "color": "#F5C518" },
-          { "name": "Chestnut", "color": "#6F3B1F" },
-          { "name": "Steel", "color": "#6B7782" }
+          {
+            "name": "Canary",
+            "color": "#F5C518"
+          },
+          {
+            "name": "Chestnut",
+            "color": "#6F3B1F"
+          },
+          {
+            "name": "Steel",
+            "color": "#6B7782"
+          }
         ]
       },
       "project": [
@@ -315,23 +375,37 @@
           "Adobe Illustrator",
           "Adobe After Effects"
         ],
-        "tags": ["Brand Identity", "Art Direction", "Marketing Design", "Beauty"],
+        "tags": [
+          "Brand Identity",
+          "Art Direction",
+          "Marketing Design",
+          "Beauty"
+        ],
         "theme": {
           "mode": "alternate",
           "short": "Issentials",
-          "ink": "#1E1218",
-          "paper": "#F7EEF0",
-          "accentDark": "#F2B6C8",
-          "accentLight": "#A12B5B",
-          "display": "'Fraunces', serif",
-          "body": "'Jost', sans-serif",
-          "fonts": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Jost:wght@400;500&display=swap",
+          "ink": "#050505",
+          "paper": "#F3FFEE",
+          "accentDark": "#3CF013",
+          "accentLight": "#0A8A00",
+          "display": "'Anton', sans-serif",
+          "body": "'Archivo', sans-serif",
+          "fonts": "https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&display=swap",
           "layout": "alternate",
           "mockup": "float",
           "chrome": true,
           "stripe": false,
-          "caps": false,
-          "fx": { "kind": "blobs", "shape": "organic", "colors": ["#D9809F", "#F2B6C8", "#7A2D4F"], "opacity": 0.4 }
+          "caps": true,
+          "fx": {
+            "kind": "blobs",
+            "shape": "organic",
+            "colors": [
+              "#3CF013",
+              "#7CFF5C",
+              "#0A8A00"
+            ],
+            "opacity": 0.35
+          }
         }
       },
       "project": [
@@ -396,23 +470,36 @@
           "JavaScript",
           "Figma"
         ],
-        "tags": ["Brand Identity", "Web Design", "UI/UX"],
+        "tags": [
+          "Brand Identity",
+          "Web Design",
+          "UI/UX"
+        ],
         "theme": {
           "mode": "light",
           "short": "Ana Rose",
-          "ink": "#0F2A2E",
-          "paper": "#F2F8F7",
-          "accentDark": "#5FD3C8",
-          "accentLight": "#0B7A75",
-          "display": "'Outfit', sans-serif",
-          "body": "'DM Sans', sans-serif",
-          "fonts": "https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:wght@400;500&display=swap",
+          "ink": "#123524",
+          "paper": "#F2F9F5",
+          "accentDark": "#7BC794",
+          "accentLight": "#2E7D4F",
+          "display": "'Josefin Sans', sans-serif",
+          "body": "'Nunito Sans', sans-serif",
+          "fonts": "https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500;600;700&family=Nunito+Sans:wght@400;600&display=swap",
           "layout": "left",
           "mockup": "auto",
           "chrome": false,
           "stripe": false,
           "caps": false,
-          "fx": { "kind": "waves", "colors": ["#7FD6CF", "#BFE9E4", "#0B7A75"], "opacity": 0.5 }
+          "fx": {
+            "kind": "blobs",
+            "shape": "organic",
+            "colors": [
+              "#63AA75",
+              "#BFE3E0",
+              "#D9B44A"
+            ],
+            "opacity": 0.45
+          }
         }
       },
       "project": [
@@ -454,24 +541,43 @@
         "url": "/project/perfectlydifferent",
         "background": "",
         "role": "Product Designer & Brand Strategist",
-        "tools": ["Adobe Photoshop", "Figma", "Adobe XD", "Adobe Illustrator"],
-        "tags": ["Product Design", "UI/UX", "Brand Strategy", "Accessibility", "Concept"],
+        "tools": [
+          "Adobe Photoshop",
+          "Figma",
+          "Adobe XD",
+          "Adobe Illustrator"
+        ],
+        "tags": [
+          "Product Design",
+          "UI/UX",
+          "Brand Strategy",
+          "Accessibility",
+          "Concept"
+        ],
         "theme": {
-          "mode": "light",
+          "mode": "dark",
           "short": "Perfectly Different",
-          "ink": "#1B1033",
-          "paper": "#FFF8F2",
-          "accentDark": "#FF8FB1",
-          "accentLight": "#B4235A",
+          "ink": "#2A1259",
+          "paper": "#FFF4CC",
+          "accentDark": "#FFD43B",
+          "accentLight": "#6D28D9",
           "display": "'Atkinson Hyperlegible', sans-serif",
           "body": "'Atkinson Hyperlegible', sans-serif",
           "fonts": "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap",
           "layout": "alternate",
           "mockup": "auto",
-          "chrome": false,
+          "chrome": true,
           "stripe": false,
           "caps": false,
-          "fx": { "kind": "rings", "colors": ["#FF8FB1", "#C9B6FF"], "opacity": 0.5 }
+          "fx": {
+            "kind": "rings",
+            "colors": [
+              "#8B5CF6",
+              "#C4B5FD",
+              "#FFD43B"
+            ],
+            "opacity": 0.45
+          }
         }
       },
       "project": [
@@ -481,77 +587,107 @@
           "description": "Perfectly Different is a dating app concept created to explore a more inclusive approach to connection for people with disabilities. What began as a friend's idea developed into a product-design exploration centered on representation, accessibility, trust, and meaningful interaction.\n\nMy role: Product Designer & Brand Strategist. I worked on the concept, product requirements, research artifacts, experience direction, and UI concepts.\n\nChallenge: consider how a dating experience could better account for accessibility and emotional safety without reducing people to a diagnosis or a set of limitations.\n\nSolution: define a product direction centered on inclusive interaction, user control, and a more thoughtful approach to connection.\n\nTools: retain the tools used on the original project; not specified in the supplied JSON.",
           "goals": "• Explore a dating experience that treats accessibility and inclusion as core product considerations.\n• Create a concept that supports safety, comfort, and authentic connection.\n• Consider a sponsorship-supported business model rather than relying on user fees.",
           "challenges": "• Address an audience often overlooked or misrepresented by mainstream dating platforms.\n• Balance accessibility, usability, privacy, and emotional sensitivity.\n• Avoid relying on superficial interaction patterns that could undermine the product's purpose.",
-          "solutions": "• Defined product and business considerations around inclusive connection.\n• Developed research and persona artifacts to explore user needs.\n• Mapped experience considerations and translated the concept into UI prototypes."
+          "solutions": "• Defined product and business considerations around inclusive connection.\n• Developed research and persona artifacts to explore user needs.\n• Mapped experience considerations and translated the concept into UI prototypes.",
+          "chapter": "Part 1: The gap",
+          "story": "Nobody should have to build their own door just to be let in."
         },
         {
           "image": "/images/Perfectly-Different-quote.png",
           "title": "Brand & Experience Direction",
-          "description": "The visual foundation explores the emotional tone of the product: welcoming, affirming, human, and confident.\n\nThe direction was intended to move away from clinical or overly functional representations of disability and toward an experience that centers people, identity, and connection."
+          "description": "The visual foundation explores the emotional tone of the product: welcoming, affirming, human, and confident.\n\nThe direction was intended to move away from clinical or overly functional representations of disability and toward an experience that centers people, identity, and connection.",
+          "chapter": "Part 1: The gap",
+          "story": "A person first. A favorite song, a terrible joke, a hope."
         },
         {
           "image": "/images/Perfectly-Different-requirements.png",
           "title": "Business & Product Requirements",
-          "description": "This framework outlines the core considerations that would guide the product, including inclusive access, user safety, and meaningful interaction.\n\nDefining these requirements helped connect the product's mission to practical decisions about what the experience needed to support."
+          "description": "This framework outlines the core considerations that would guide the product, including inclusive access, user safety, and meaningful interaction.\n\nDefining these requirements helped connect the product's mission to practical decisions about what the experience needed to support.",
+          "chapter": "Part 1: The gap",
+          "story": "Access isn't a feature to add later. It's the floor everything stands on."
         },
         {
           "image": "/images/Perfectly-Different-needs.png",
           "title": "Business Needs",
-          "description": "The business needs frame the product's purpose, operating considerations, and opportunity to serve an audience that mainstream dating experiences may not adequately consider.\n\nThese priorities helped establish a direction for product functionality, positioning, and community engagement."
+          "description": "The business needs frame the product's purpose, operating considerations, and opportunity to serve an audience that mainstream dating experiences may not adequately consider.\n\nThese priorities helped establish a direction for product functionality, positioning, and community engagement.",
+          "chapter": "Part 1: The gap",
+          "story": "It shouldn't have taken a whole new app to feel accepted."
         },
         {
           "image": "/images/Perfectly-Different-research.png",
           "title": "Brand Voice & Personality",
-          "description": "The voice and personality were shaped around empathy, honesty, and confident inclusion.\n\nThe intent was to make the product feel respectful and welcoming from the first interaction, with language that recognizes users as individuals rather than defining them by disability."
+          "description": "The voice and personality were shaped around empathy, honesty, and confident inclusion.\n\nThe intent was to make the product feel respectful and welcoming from the first interaction, with language that recognizes users as individuals rather than defining them by disability.",
+          "chapter": "Part 2: Listening",
+          "story": "Say it the way you'd say it to someone you hope will stay."
         },
         {
           "image": "/images/Perfectly-Different-interviews.png",
           "title": "User Research",
-          "description": "The project included one-on-one conversations intended to bring lived experiences into the product discussion.\n\nThe research direction focused on understanding what could make digital dating feel more comfortable, trustworthy, and accessible. The resulting design considerations should be read as exploratory insights from this concept phase, not as a large-scale research study."
+          "description": "The project included one-on-one conversations intended to bring lived experiences into the product discussion.\n\nThe research direction focused on understanding what could make digital dating feel more comfortable, trustworthy, and accessible. The resulting design considerations should be read as exploratory insights from this concept phase, not as a large-scale research study.",
+          "chapter": "Part 2: Listening",
+          "story": "It started by listening, and wanting to be worth what people shared."
         },
         {
           "image": "/images/Perfectly-Different-user-needs.jpg",
           "title": "User Needs & Accessibility Considerations",
-          "description": "This artifact organizes user goals and potential barriers that the product should account for.\n\nThe design considerations emphasize control, comfort, clear communication, and flexibility. These needs informed the direction for simplifying interactions and considering customization within the experience."
+          "description": "This artifact organizes user goals and potential barriers that the product should account for.\n\nThe design considerations emphasize control, comfort, clear communication, and flexibility. These needs informed the direction for simplifying interactions and considering customization within the experience.",
+          "chapter": "Part 2: Listening",
+          "story": "Comfort is the difference between sending the message and closing the app."
         },
         {
           "image": "/images/Perfectly-Different-user-type-1.png",
           "title": "User Persona: Profile One",
-          "description": "This persona represents one perspective the concept considered when exploring motivations, communication preferences, and the need for emotional comfort.\n\nIt serves as a design tool for evaluating how the experience might support trust and confidence before users choose to engage."
+          "description": "This persona represents one perspective the concept considered when exploring motivations, communication preferences, and the need for emotional comfort.\n\nIt serves as a design tool for evaluating how the experience might support trust and confidence before users choose to engage.",
+          "chapter": "Part 2: Listening",
+          "story": "Before anyone says hello, they are deciding whether it's safe to."
         },
         {
           "image": "/images/Perfectly-Different-user-type-2.png",
           "title": "User Persona: Profile Two",
-          "description": "A second persona explores a different set of motivations and expectations within the dating experience.\n\nTogether, the personas help test whether product decisions account for varied needs rather than assuming one universal user journey."
+          "description": "A second persona explores a different set of motivations and expectations within the dating experience.\n\nTogether, the personas help test whether product decisions account for varied needs rather than assuming one universal user journey.",
+          "chapter": "Part 2: Listening",
+          "story": "Same hope. A different road to it."
         },
         {
           "image": "/images/Perfectly-Different-scenarios.png",
           "title": "Design Opportunities & Success Measures",
-          "description": "Scenario prompts and 'How Might We' questions helped turn broad product goals into opportunities for exploration.\n\nThis stage focused on identifying where the experience could improve clarity, comfort, and access, while considering what signals could later help evaluate whether those improvements were working."
+          "description": "Scenario prompts and 'How Might We' questions helped turn broad product goals into opportunities for exploration.\n\nThis stage focused on identifying where the experience could improve clarity, comfort, and access, while considering what signals could later help evaluate whether those improvements were working.",
+          "chapter": "Part 3: Making room",
+          "story": "What if the first message didn't feel like a risk?"
         },
         {
           "image": "/images/Perfectly-Different-compare.png",
           "title": "Competitive Analysis",
-          "description": "The competitive review considered how existing dating platforms approach discovery, profiles, communication, and accessibility.\n\nThe purpose was to identify opportunities for a more inclusive experience and clarify where Perfectly Different could take a different approach. The analysis informed the concept's positioning and design priorities."
+          "description": "The competitive review considered how existing dating platforms approach discovery, profiles, communication, and accessibility.\n\nThe purpose was to identify opportunities for a more inclusive experience and clarify where Perfectly Different could take a different approach. The analysis informed the concept's positioning and design priorities.",
+          "chapter": "Part 3: Making room",
+          "story": "Every app promises connection. Few ask who they left standing outside."
         },
         {
           "image": "/images/PerfectlyDifferent-screens.png",
           "title": "Interface Concepts: Onboarding",
-          "description": "Early interface concepts explore how a new user might enter the product and begin shaping their experience.\n\nThe screens translate the concept's priorities into a visual direction for onboarding and the primary landing experience."
+          "description": "Early interface concepts explore how a new user might enter the product and begin shaping their experience.\n\nThe screens translate the concept's priorities into a visual direction for onboarding and the primary landing experience.",
+          "chapter": "Part 3: Making room",
+          "story": "The first screen should feel like a held door."
         },
         {
           "image": "/images/Perfectly-Different-app-pages.png",
           "title": "Interface Concepts: Core Screens",
-          "description": "These screens explore the structure and interaction patterns that could support profile discovery and dating interactions.\n\nThe design work considers how clarity, accessible presentation, and user control can be reflected in the interface."
+          "description": "These screens explore the structure and interaction patterns that could support profile discovery and dating interactions.\n\nThe design work considers how clarity, accessible presentation, and user control can be reflected in the interface.",
+          "chapter": "Part 3: Making room",
+          "story": "A profile is a person introducing themselves. Leave room for all of it."
         },
         {
           "image": "/images/Perfectly-Different-app-preview.png",
           "title": "Interface Concepts: Experience Details",
-          "description": "Additional layouts develop the visual language and show how inclusive design considerations can carry through different parts of the product.\n\nTogether, the screens demonstrate an exploratory product direction rather than a launched application."
+          "description": "Additional layouts develop the visual language and show how inclusive design considerations can carry through different parts of the product.\n\nTogether, the screens demonstrate an exploratory product direction rather than a launched application.",
+          "chapter": "Part 3: Making room",
+          "story": "Small details are how someone learns they were expected."
         },
         {
           "image": "/images/Perfectly-Different-app-layout.png",
           "title": "Product Architecture & Visual Sitemap",
-          "description": "The visual sitemap provides a top-down view of the proposed application structure and the relationships between key areas.\n\nIt connects the interface concepts to the larger experience, helping communicate how users could move through the product."
+          "description": "The visual sitemap provides a top-down view of the proposed application structure and the relationships between key areas.\n\nIt connects the interface concepts to the larger experience, helping communicate how users could move through the product.",
+          "chapter": "Part 3: Making room",
+          "story": "Every path leads to the same feeling: welcome."
         }
       ]
     },
@@ -563,8 +699,17 @@
         "url": "/project/queendomfarms",
         "background": "",
         "role": "Brand Designer & Art Director",
-        "tools": ["Adobe Photoshop", "Adobe Illustrator", "Adobe InDesign"],
-        "tags": ["Brand Identity", "Logo Design", "Art Direction", "Packaging"],
+        "tools": [
+          "Adobe Photoshop",
+          "Adobe Illustrator",
+          "Adobe InDesign"
+        ],
+        "tags": [
+          "Brand Identity",
+          "Logo Design",
+          "Art Direction",
+          "Packaging"
+        ],
         "theme": {
           "mode": "alternate",
           "short": "Queendom Farms",
@@ -580,7 +725,16 @@
           "chrome": true,
           "stripe": false,
           "caps": false,
-          "fx": { "kind": "blobs", "shape": "organic", "colors": ["#7A8F4A", "#E8B04B", "#7A2E4A"], "opacity": 0.4 }
+          "fx": {
+            "kind": "blobs",
+            "shape": "organic",
+            "colors": [
+              "#7A8F4A",
+              "#E8B04B",
+              "#7A2E4A"
+            ],
+            "opacity": 0.4
+          }
         }
       },
       "project": [
@@ -673,7 +827,13 @@
           "Adobe Illustrator",
           "Adobe After Effects"
         ],
-        "tags": ["Brand Identity", "Logo Design", "Art Direction", "Apparel", "Motion"],
+        "tags": [
+          "Brand Identity",
+          "Logo Design",
+          "Art Direction",
+          "Apparel",
+          "Motion"
+        ],
         "theme": {
           "mode": "alternate",
           "short": "Epic Future",
@@ -682,15 +842,22 @@
           "accentDark": "#D21034",
           "accentLight": "#00209F",
           "stripeB": "#00209F",
-          "display": "'Anton', sans-serif",
+          "display": "'Big Shoulders Display', sans-serif",
           "body": "'Archivo', sans-serif",
-          "fonts": "https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&display=swap",
+          "fonts": "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Archivo:wght@400;500;600&display=swap",
           "layout": "alternate",
           "mockup": "float",
           "chrome": true,
           "stripe": true,
           "caps": true,
-          "fx": { "kind": "stripes", "colors": ["#00209F", "#D21034"], "opacity": 0.22 }
+          "fx": {
+            "kind": "stripes",
+            "colors": [
+              "#00209F",
+              "#D21034"
+            ],
+            "opacity": 0.22
+          }
         }
       },
       "project": [
