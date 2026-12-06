@@ -26,6 +26,7 @@ const ROLE_MAX_CHARS = 24;
 /*  caps     uppercase titles                                           */
 /*  fx       { kind, colors, opacity, shape } animated background       */
 /*           kinds: blobs | stripes | grid | rings | waves              */
+/*                  silk | social               */
 /* ------------------------------------------------------------------ */
 const DEFAULT_THEME = {
   mode: "light",
@@ -517,10 +518,98 @@ function Mockup({ type = "float", host = "", children }) {
 /* all slides. CSS keyframes keep it moving; the parent motion.div      */
 /* shifts it with the scroll position.                                  */
 /* ------------------------------------------------------------------ */
-function FxLayer({ fx, count }) {
+function FxLayer({ fx, count, speed = 0.5 }) {
   const colors = fx.colors && fx.colors.length ? fx.colors : [ORANGE];
   const c = (i) => colors[i % colors.length];
   const style = { "--fxo": fx.opacity ?? 0.4 };
+
+  /* One continuous drawing that spans every slide. W grows with the layer,
+     so curves keep their shape however many slides a project has. */
+  const screens = 1 + Math.max(count - 1, 0) * speed;
+  const W = Math.round(screens * 1600);
+  const line = (fn, step = 40) => {
+    let d = "";
+    for (let x = 0; x <= W + step; x += step) {
+      d += `${x ? "L" : "M"}${x} ${fn(x).toFixed(1)}`;
+    }
+    return d;
+  };
+  const art = (children) => (
+    <div className="fx-layer" style={style}>
+      <svg className="fx-art" viewBox={`0 0 ${W} 900`} preserveAspectRatio="none">
+        {children}
+      </svg>
+    </div>
+  );
+  const stroke = { fill: "none", strokeLinecap: "round", vectorEffect: "non-scaling-stroke" };
+
+  /* Silk: locks of fine strands in a body wave. */
+  if (fx.kind === "silk") {
+    return art(
+      [
+        { y: 190, amp: 80, len: 150, phase: 0, n: 30 },
+        { y: 720, amp: 105, len: 185, phase: 2.2, n: 38 },
+        { y: 470, amp: 60, len: 125, phase: 4.1, n: 16 },
+      ].map((lock, l) => (
+        <g key={l} className="fx-flow" style={{ animationDelay: `${-l * 3}s`, opacity: l === 2 ? 0.45 : 1 }}>
+          {Array.from({ length: lock.n }).map((_, k) => {
+            const u = k / (lock.n - 1) - 0.5;
+            return (
+              <path
+                key={k}
+                {...stroke}
+                stroke={c(k % 7 === 0 ? 2 : k + l)}
+                strokeWidth={k % 7 === 0 ? 2.2 : 0.9}
+                d={line((x) => {
+                  const t = x / lock.len + lock.phase;
+                  return (
+                    lock.y +
+                    Math.sin(t + u * 0.7) * lock.amp +
+                    Math.sin(t * 2 + u) * lock.amp * 0.18 +
+                    u * (90 + 55 * Math.sin(x / 410 + l))
+                  );
+                }, 25)}
+              />
+            );
+          })}
+        </g>
+      ))
+    );
+  }
+
+  /* Social: profiles joined across every slide, with messages and hearts. */
+  if (fx.kind === "social") {
+    const total = Math.ceil(W / 270);
+    const at = (i) => [i * 270 + 110, (i % 2 ? 710 : 170) + ((i * 83) % 110) - 55];
+    return art(
+      Array.from({ length: total }).map((_, i) => {
+        const [x, y] = at(i);
+        const [nx, ny] = at(i + 1);
+        const r = 38 + ((i * 17) % 20);
+        const mx = (x + nx) / 2;
+        return (
+          <g key={i}>
+            <path {...stroke} className="fx-dash" stroke={c(0)} strokeWidth="1.5" d={`M${x} ${y}C${mx} ${y} ${mx} ${ny} ${nx} ${ny}`} />
+            <g className="fx-breathe" style={{ animationDelay: `${-i * 1.3}s` }}>
+              <circle {...stroke} cx={x} cy={y} r={r} stroke={c(i % 3 === 2 ? 1 : 0)} strokeWidth="3" />
+              <circle cx={x} cy={y - r * 0.22} r={r * 0.27} fill={c(0)} />
+              <path d={`M${x - r * 0.52} ${y + r * 0.62}a${r * 0.52} ${r * 0.48} 0 0 1 ${r * 1.04} 0z`} fill={c(0)} />
+              {i % 2 === 0 ? (
+                <g transform={`translate(${x + r + 8} ${y - r - 34})`}>
+                  <path d="M16 0H92a16 16 0 0 1 16 16V30a16 16 0 0 1-16 16H26L4 60l6-20A16 16 0 0 1 0 30V16A16 16 0 0 1 16 0Z" fill={c(0)} />
+                  {[32, 54, 76].map((d) => (
+                    <circle key={d} cx={d} cy="23" r="6" fill="#fff" />
+                  ))}
+                </g>
+              ) : (
+                <path transform={`translate(${x + r + 14} ${y - r - 12})`} d="M20 36C-12 14 2-8 20 7C38-8 52 14 20 36Z" fill={c(1)} />
+              )}
+            </g>
+          </g>
+        );
+      })
+    );
+  }
 
   if (fx.kind === "blobs") {
     const total = Math.max(5, Math.round(count * 1.4));
@@ -605,28 +694,38 @@ function FxLayer({ fx, count }) {
     );
   }
 
+  /* Water: one green in several tones. Layers roll in opposite directions and
+     swell up and down; fine white ripples catch the light. */
   if (fx.kind === "waves") {
-    const paths = [
-      "M0 60 C 150 20 350 100 500 60 S 850 20 1000 60 S 1350 100 1500 60 S 1850 20 2000 60 V200 H0Z",
-      "M0 80 C 200 120 300 30 500 80 S 800 130 1000 80 S 1300 30 1500 80 S 1800 130 2000 80 V200 H0Z",
-      "M0 50 C 100 90 400 10 600 50 S 900 90 1100 50 S 1400 10 1600 50 S 1900 90 2000 50 V200 H0Z",
-    ];
+    const tiles = Math.ceil(screens) + 1;
+    const width = tiles * 1600;
+    const crest = (base, amp) => {
+      let d = `M0 ${base}`;
+      for (let t = 0; t < tiles * 2; t++) {
+        const x = t * 800;
+        d += `C${x + 130} ${base - amp} ${x + 270} ${base - amp} ${x + 400} ${base}S${x + 670} ${base + amp} ${x + 800} ${base}`;
+      }
+      return d;
+    };
     return (
       <div className="fx-layer" style={style}>
-        {paths.map((d, i) => (
-          <svg
+        {[
+          { h: 62, base: 60, amp: 42, time: 23, tone: 0.1 },
+          { h: 48, base: 56, amp: 36, time: 17, tone: 0.13 },
+          { h: 35, base: 54, amp: 34, time: 13, tone: 0.17 },
+          { h: 22, base: 52, amp: 30, time: 10, tone: 0.22 },
+        ].map((w, i) => (
+          <div
             key={i}
-            className="fx-wave"
-            viewBox="0 0 2000 200"
-            preserveAspectRatio="none"
-            style={{
-              height: `${46 - i * 9}vh`,
-              animationDuration: `${9 + i * 3}s`,
-              animationDelay: `${-i * 2}s`,
-            }}
+            className={`fx-water ${i % 2 ? "is-reverse" : ""}`}
+            style={{ height: `${w.h}vh`, width: `${tiles * 200}vw`, animationDuration: `${w.time}s` }}
           >
-            <path d={d} fill={c(i)} />
-          </svg>
+            <svg className="fx-swell" style={{ animationDelay: `${-i * 1.7}s` }} viewBox={`0 0 ${width} 200`} preserveAspectRatio="none">
+              <path d={`${crest(w.base, w.amp)}V260H0Z`} fill={c(0)} fillOpacity={w.tone} />
+              <path d={crest(w.base, w.amp)} fill="none" stroke={c(0)} strokeOpacity="0.45" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+              <path d={crest(w.base + 22, w.amp * 0.7)} fill="none" stroke="#fff" strokeOpacity="0.85" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            </svg>
+          </div>
         ))}
       </div>
     );
@@ -670,6 +769,254 @@ function LogoGrid({ items, title, onZoom }) {
       </div>
     </div>
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* Logofolio boards. Every board is built from the two images each      */
+/* logo already has. If the dark and light versions look swapped, flip  */
+/* these two keys.                                                      */
+/* ------------------------------------------------------------------ */
+const DARK_KEY = "black";
+const LIGHT_KEY = "white";
+
+function LbTile({ src, label, className = "", onClick }) {
+  const inner = (
+    <>
+      <img src={src} alt={label || ""} loading="lazy" />
+      {label && <figcaption>{label}</figcaption>}
+    </>
+  );
+  return onClick ? (
+    <button type="button" className={`lb-tile ${className}`} onClick={onClick}>
+      {inner}
+    </button>
+  ) : (
+    <figure className={`lb-tile ${className}`}>{inner}</figure>
+  );
+}
+
+const WEIGHTS = [
+  { name: "Regular", w: 400 },
+  { name: "Medium", w: 500 },
+  { name: "Semibold", w: 600 },
+];
+
+function firstFamily(stack = "") {
+  return String(stack).split(",")[0].replace(/['"]/g, "").trim();
+}
+
+function LogoBoard({ section, type, T, onZoom }) {
+  const dark = section.images?.[DARK_KEY];
+  const light = section.images?.[LIGHT_KEY];
+  const tiles = section.tiles || [];
+
+  const Info = ({ kicker, children }) => (
+    <div className="lb-info">
+      <div className="lb-kicker">{kicker}</div>
+      <h2 className="portfolio-title cd-title lb-title">{section.title}</h2>
+      {section.description && <p>{section.description}</p>}
+      {children}
+    </div>
+  );
+
+  if (type === "promo") {
+    return (
+      <div className="lb lb-apps">
+        <Info kicker="Promotion" />
+        <div className="promo">
+          <figure className="pm pm-board">
+            <div className="pm-sign"><img src={light} alt={`${section.title} billboard`} /></div>
+            <figcaption>Billboard</figcaption>
+          </figure>
+          <figure className="pm">
+            <div className="pm-tote"><img src={light} alt={`${section.title} tote bag`} /></div>
+            <figcaption>Tote</figcaption>
+          </figure>
+          <figure className="pm">
+            <div className="pm-sticker"><img src={dark} alt={`${section.title} sticker`} /></div>
+            <figcaption>Sticker</figcaption>
+          </figure>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "spotlight") {
+    return (
+      <div className="lb lb-spotlight">
+        <Info kicker="Primary mark" />
+        <div className="lb-stage">
+          <LbTile
+            src={dark}
+            className="is-big"
+            onClick={() =>
+              onZoom({
+                pair: [dark, light],
+                title: section.title,
+                description: section.description,
+              })
+            }
+          />
+          <div className="lb-row">
+            <LbTile src={light} label="On white" />
+            <LbTile src={dark} label="On black" />
+            <figure className="lb-tile lb-sizes">
+              <div>
+                <img src={dark} alt="" style={{ height: 64 }} />
+                <img src={dark} alt="" style={{ height: 36 }} />
+                <img src={dark} alt="" style={{ height: 20 }} />
+              </div>
+              <figcaption>Small sizes</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "applications") {
+    return (
+      <div className="lb lb-apps">
+        <Info kicker="Applications" />
+        <div className="lb-bento">
+          <div className="bn bn-cards">
+            <div className="biz a"><img src={dark} alt="" /></div>
+            <div className="biz b"><img src={light} alt="" /></div>
+          </div>
+          <div className="bn bn-phone">
+            <div className="phone" aria-hidden="true">
+              <span className="notch" />
+              <div className="icons">
+                <i className="app me"><img src={dark} alt="" /></i>
+                {Array.from({ length: 11 }).map((_, k) => (
+                  <i className="app" key={k} />
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="bn bn-poster">
+            <div className="poster"><img src={light} alt="" /></div>
+          </div>
+          <div className="bn bn-tile"><img src={dark} alt="" /></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "construction") {
+    const Frame = ({ src }) => (
+      <div className="clear">
+        <span className="cx cx-t">X</span>
+        <span className="cx cx-b">X</span>
+        <span className="cx cx-l">X</span>
+        <span className="cx cx-r">X</span>
+        <div className="clear-frame"><img src={src} alt="" /></div>
+      </div>
+    );
+    return (
+      <div className="lb lb-construct">
+        <Info kicker="Clear space">
+          <p className="lb-note">X marks the minimum clear space around the mark.</p>
+        </Info>
+        <div className="lb-stage center">
+          <div className="clear-pair">
+            <Frame src={dark} />
+            <Frame src={light} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "wall") {
+    const rows = [0, 1, 2, 3].map((r) => {
+      const rot = tiles.slice(r * 2).concat(tiles.slice(0, r * 2));
+      return rot.concat(rot);
+    });
+    return (
+      <div className="lb lb-wall">
+        <h2 className="portfolio-title cd-title lb-title">{section.title}</h2>
+        <div className="wall-rows" aria-hidden="true">
+          {rows.map((row, r) => (
+            <div className="wall-row" key={r}>
+              {row.map((src, k) => (
+                <img src={src} alt="" key={k} loading="lazy" />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "sheet") {
+    const all = tiles.concat(tiles.slice(0, Math.max(0, 18 - tiles.length)));
+    return (
+      <div className="lb lb-sheet">
+        <h2 className="portfolio-title cd-title lb-title">{section.title}</h2>
+        <div className="sheet-grid" aria-hidden="true">
+          {all.slice(0, 18).map((src, k) => (
+            <img src={src} alt="" key={k} loading="lazy" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "specimen") {
+    const family = section.family || firstFamily(T.display);
+    const mono = section.mono || firstFamily(T.mono || "");
+    const stack = `'${family}', sans-serif`;
+    return (
+      <div className="lb lb-specimen">
+        {section.fonts && (
+          <Head>
+            <link rel="stylesheet" href={section.fonts} />
+          </Head>
+        )}
+        <div className="spec-left">
+          <div className="lb-kicker">Typography</div>
+          <div className="spec-name" style={{ fontFamily: stack }}>{family}</div>
+          <div className="spec-aa" style={{ fontFamily: stack }}>Aa</div>
+          <div className="spec-weights">
+            {(section.weights || WEIGHTS).map((w) => (
+              <div className="spec-weight" key={w.name}>
+                <span className="spec-wn">{w.name}</span>
+                <span className="spec-l" style={{ fontFamily: stack, fontWeight: w.w }}>L</span>
+                <span className="spec-az" style={{ fontFamily: stack, fontWeight: w.w }}>
+                  ABCDEFGHIJKLM NOPQRSTUVWXYZ
+                  <br />
+                  abcdefghijklm nopqrstuvwxyz
+                </span>
+              </div>
+            ))}
+          </div>
+          {mono && (
+            <div className="spec-mono" style={{ fontFamily: `'${mono}', monospace` }}>
+              {mono}: 0123456789
+            </div>
+          )}
+        </div>
+        <div className="spec-right">
+          <div className="lb-kicker">Kerning</div>
+          {(section.words || ["AVATAR", "TYPE", "WAVE", "Yo-Yo"]).map((word) => (
+            <div className="kern-row" key={word} style={{ fontFamily: stack }}>
+              <span style={{ fontKerning: "none" }}>
+                {word}
+                <small>Unkerned</small>
+              </span>
+              <span style={{ fontKerning: "normal" }}>
+                {word}
+                <small>Kerned</small>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return null;
 }
 
 export default function ProjectDetails({ projectData }) {
@@ -720,6 +1067,8 @@ export default function ProjectDetails({ projectData }) {
         "--stripe-a": T.accentDark,
         "--stripe-b": T.stripeB || T.ink,
         "--display": T.display,
+        "--title-weight": T.titleWeight || 700,
+        "--trim": T.trim || (dark ? T.accentDark : T.accentLight),
         "--mono": T.mono || T.display,
       },
     };
@@ -898,7 +1247,7 @@ export default function ProjectDetails({ projectData }) {
               <img src={backgroundSrc} alt="" style={{ opacity: T.fx.opacity ?? 0.4 }} />
             )
           ) : (
-            <FxLayer fx={T.fx} count={content.length} />
+            <FxLayer fx={T.fx} count={content.length} speed={speed} />
           )}
         </motion.div>
       </div>
@@ -1019,7 +1368,7 @@ export default function ProjectDetails({ projectData }) {
       >
         {content.map((section, i) => {
           const isLogofolio = slug === "logofolio";
-          const hasImages = isLogofolio && section.images;
+          const hasImages = isLogofolio && section.images && !section.type;
           const mediaSrc = !isLogofolio ? section.video || section.image : "";
           const isFirstSlide = i === 0 && !isLogofolio;
           const mediaLeft = isMediaLeft(section, i);
@@ -1045,6 +1394,7 @@ export default function ProjectDetails({ projectData }) {
 
           const skin = slideSkin(i);
           const linkLabel = T.short || projectData?.meta?.title || "project";
+          const boardType = section.type && section.type !== "grid" ? section.type : null;
 
           return (
             <section
@@ -1094,8 +1444,12 @@ export default function ProjectDetails({ projectData }) {
                 <LogoGrid items={section.grid} title={section.title} onZoom={setZoom} />
               )}
 
+              {boardType && (
+                <LogoBoard section={section} type={boardType} T={T} onZoom={setZoom} />
+              )}
+
               {/* Text Content */}
-              {!section.grid && (
+              {!section.grid && !boardType && (
               <div
                 className={`project-text-column project-text-column-themed ${
                   isFirstSlide ? "project-text-column-first" : ""
@@ -1426,6 +1780,60 @@ export default function ProjectDetails({ projectData }) {
           .fx-blob, .fx-ring, .fx-stripes, .fx-grid, .fx-wave { animation: none; }
         }
 
+        .fx-layer > .fx-art { inset: 0; width: 100%; height: 100%; }
+        .fx-flow { animation: fx-flow 11s ease-in-out infinite alternate; }
+        .fx-breathe { animation: fx-breathe 9s ease-in-out infinite alternate; }
+        .fx-dash { stroke-dasharray: 7 7; animation: fx-dash 3s linear infinite; }
+        .fx-water { position: absolute; left: 0; bottom: 0; animation: fx-water 18s linear infinite; }
+        .fx-water.is-reverse { animation-direction: reverse; }
+        .fx-water svg { display: block; width: 100%; height: 100%; overflow: visible; }
+        .fx-swell { animation: fx-swell 5s ease-in-out infinite alternate; }
+        @keyframes fx-swell { from { transform: translateY(-9%) scaleY(1.1); } to { transform: translateY(9%) scaleY(0.88); } }
+
+        @keyframes fx-flow { from { transform: translate(-30px, -14px); } to { transform: translate(30px, 18px); } }
+        @keyframes fx-breathe { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+        @keyframes fx-dash { to { stroke-dashoffset: -14; } }
+        /* one wave tile is 100vw wide */
+        @keyframes fx-water { from { transform: translateX(0); } to { transform: translateX(-100vw); } }
+
+        @media (prefers-reduced-motion: reduce) {
+          .fx-flow, .fx-breathe, .fx-dash, .fx-water, .fx-swell { animation: none !important; }
+        }
+
+        .intro-rule { box-shadow: 0 3px 0 -1px var(--trim); }
+
+        .promo { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1.25fr 1fr; gap: 10px; }
+        .pm { margin: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.4rem; padding: 0.8rem; border-radius: 14px; background: linear-gradient(#26262a, #0d0d0f); overflow: hidden; }
+        .pm figcaption { font-family: var(--mono); font-size: 0.66rem; color: #cfcfcf; }
+        .pm img { width: 100%; height: 100%; object-fit: contain; }
+        .pm-board { grid-column: span 2; }
+        .pm-sign { flex: 1; min-height: 0; width: 82%; padding: 8px; box-sizing: border-box; background: #fff; border: 6px solid #3a3a40; box-shadow: 0 0 40px rgba(255, 255, 255, 0.18); }
+        .pm-tote { position: relative; flex: 1; min-height: 0; aspect-ratio: 0.85; margin-top: 22px; padding: 12%; box-sizing: border-box; background: #fff; border-radius: 3px 3px 10px 10px; }
+        .pm-tote::before { content: ""; position: absolute; left: 27%; right: 27%; bottom: 100%; height: 22px; border: 5px solid #e9e6df; border-bottom: 0; border-radius: 30px 30px 0 0; }
+        .pm-sticker { flex: 1; min-height: 0; aspect-ratio: 1; padding: 8%; box-sizing: border-box; border-radius: 50%; background: var(--ink, #000); border: 6px solid #fff; transform: rotate(-9deg); }
+
+        /* ---------- Logo backgrounds ----------
+           "-bw" and "-white" files sit only on white; all others only on black. */
+        img[src^="/images/logofolio/"] { background: #000; }
+        img[src^="/images/logofolio/"][src*="-bw."],
+        img[src^="/images/logofolio/"][src*="-white."] { background: #fff; }
+
+        .logo-cell-art, .lb-tile, .lb-tile.lb-sizes, .biz, .biz.a, .biz.b,
+        .app.me, .bn-tile, .poster, .clear-frame, .pm-sign, .pm-tote, .pm-sticker {
+          background: #000 !important;
+        }
+
+        :is(.lb-tile:not(.lb-sizes), .biz, .app.me, .bn-tile, .poster, .clear-frame, .pm-sign, .pm-tote, .pm-sticker):has(> img:is([src*="-bw."], [src*="-white."])) {
+          background: #fff !important;
+        }
+
+        .logo-cell:is(:hover, :focus-visible) .logo-cell-art:has(.lc-b:is([src*="-bw."], [src*="-white."])) {
+          background: #fff !important;
+        }
+
+        .lb-tile:has(> img:is([src*="-bw."], [src*="-white."])) figcaption { color: #000; }
+        .pm-sticker { border-color: #8a8a90; }
+
         /* ---------- UI chrome follows the current slide's tone ---------- */
         .project-details-shell.tone-dark .backButton {
           color: var(--ui-fg) !important;
@@ -1691,6 +2099,364 @@ export default function ProjectDetails({ projectData }) {
           font-family: var(--mono);
           font-style: normal;
           opacity: 0.55;
+        }
+
+        /* ---------- Logofolio boards ---------- */
+        .lb {
+          position: relative;
+          z-index: 1;
+          flex: 1 1 0;
+          min-width: 0;
+          height: 84vh;
+          display: grid;
+          gap: 1.6rem;
+        }
+
+        .lb-spotlight,
+        .lb-apps,
+        .lb-construct {
+          grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.6fr);
+        }
+
+        .lb-info {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          min-width: 0;
+        }
+
+        .lb-info p {
+          margin: 0;
+          font-size: clamp(0.72rem, 0.9vw, 0.92rem);
+          line-height: 1.45;
+          color: var(--muted);
+        }
+
+        .lb-info p.lb-note {
+          margin-top: 0.8rem;
+          font-family: var(--mono);
+          font-size: 0.72rem;
+        }
+
+        .lb-kicker {
+          margin-bottom: 0.8rem;
+          font-family: var(--mono);
+          font-size: 0.72rem;
+          letter-spacing: 0.04em;
+          color: var(--accent);
+        }
+
+        .project-details-shell .portfolio-title.cd-title.lb-title {
+          font-size: clamp(2rem, 4.2vw, 3.8rem) !important;
+          font-weight: 500;
+          letter-spacing: -0.04em;
+          line-height: 0.95 !important;
+          margin: 0 0 1rem !important;
+        }
+
+        .lb-stage {
+          min-height: 0;
+          min-width: 0;
+          display: grid;
+          grid-template-rows: minmax(0, 1fr) auto;
+          gap: 1px;
+        }
+
+        .lb-stage.center {
+          grid-template-rows: 1fr;
+          align-items: center;
+        }
+
+        .lb-row {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1px;
+          height: 22vh;
+        }
+
+        .lb-tile {
+          position: relative;
+          margin: 0;
+          padding: 0;
+          min-height: 0;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          border: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
+          background: var(--ink, #000);
+          color: var(--fg);
+          font: inherit;
+          text-align: left;
+        }
+
+        button.lb-tile { cursor: zoom-in; }
+
+        .lb-tile img {
+          flex: 1;
+          min-height: 0;
+          width: 100%;
+          padding: 5%;
+          object-fit: contain;
+        }
+
+        .lb-tile figcaption {
+          padding: 0.45rem 0.7rem;
+          border-top: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
+          font-family: var(--mono);
+          font-size: 0.66rem;
+        }
+
+        .lb-sizes > div {
+          flex: 1;
+          display: flex;
+          align-items: flex-end;
+          justify-content: center;
+          gap: 1.1rem;
+          padding: 0 0.8rem 0.9rem;
+        }
+
+        .lb-sizes img {
+          flex: none;
+          width: auto;
+          padding: 0;
+          border: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
+        }
+
+        /* Applications bento */
+        .lb-bento {
+          min-height: 0;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-template-rows: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+
+        .bn {
+          position: relative;
+          overflow: hidden;
+          display: grid;
+          place-items: center;
+          border-radius: 14px;
+          background: #0d0d0f;
+          border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+        }
+
+        .bn-cards { grid-column: span 2; }
+        .bn-phone { grid-row: span 2; }
+
+        .biz {
+          position: absolute;
+          width: 46%;
+          aspect-ratio: 1.75;
+          border-radius: 8px;
+          overflow: hidden;
+          box-shadow: 0 24px 40px -14px rgba(0, 0, 0, 0.7);
+        }
+
+        .biz img { width: 100%; height: 100%; object-fit: contain; }
+        .biz.a { background: #0a0a0a; transform: translate(-22%, -8%) rotate(-11deg); }
+        .biz.b { background: #fff; transform: translate(18%, 12%) rotate(7deg); }
+
+        .phone {
+          position: relative;
+          width: 62%;
+          max-height: 92%;
+          aspect-ratio: 9 / 18.5;
+          border: 6px solid #1c1c20;
+          border-radius: 18% / 8.5%;
+          background: #0e0e12;
+          overflow: hidden;
+        }
+
+        .phone .notch {
+          position: absolute;
+          top: 3%;
+          left: 50%;
+          width: 30%;
+          height: 3%;
+          transform: translateX(-50%);
+          border-radius: 99px;
+          background: #000;
+        }
+
+        .phone .icons {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 6% 8%;
+          padding: 16% 9% 0;
+        }
+
+        .app {
+          display: block;
+          aspect-ratio: 1;
+          border-radius: 22%;
+          background: #1d1d22;
+          overflow: hidden;
+        }
+
+        .app.me { background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
+        .app.me img { width: 100%; height: 100%; object-fit: contain; }
+
+        .bn-poster { background: linear-gradient(160deg, #2c2c30, #151517); }
+
+        .poster {
+          height: 78%;
+          aspect-ratio: 3 / 4;
+          padding: 6%;
+          background: #f4f4f2;
+          box-shadow: 0 26px 40px -14px rgba(0, 0, 0, 0.7);
+        }
+
+        .poster img { width: 100%; height: 100%; object-fit: contain; }
+        .bn-tile img { width: 100%; height: 100%; padding: 6%; object-fit: contain; }
+
+        /* Clear space */
+        .clear-pair {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 1.4rem;
+        }
+
+        .clear { position: relative; padding: 13%; }
+
+        .clear-frame {
+          border: 1px dashed color-mix(in srgb, var(--fg) 55%, transparent);
+        }
+
+        .clear-frame img {
+          display: block;
+          width: 100%;
+          max-height: 40vh;
+          object-fit: contain;
+        }
+
+        .cx {
+          position: absolute;
+          font-family: var(--mono);
+          font-size: 0.68rem;
+          color: var(--accent);
+        }
+
+        .cx-t { top: 3%; left: 50%; transform: translateX(-50%); }
+        .cx-b { bottom: 3%; left: 50%; transform: translateX(-50%); }
+        .cx-l { left: 3%; top: 50%; transform: translateY(-50%); }
+        .cx-r { right: 3%; top: 50%; transform: translateY(-50%); }
+
+        /* Wall and contact sheet */
+        .lb-wall,
+        .lb-sheet {
+          grid-template-rows: auto minmax(0, 1fr);
+          gap: 1rem;
+        }
+
+        .wall-rows {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 12px;
+          overflow: hidden;
+          -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+        }
+
+        .wall-row {
+          display: flex;
+          gap: 12px;
+          width: max-content;
+          animation: wall-slide 70s linear infinite;
+        }
+
+        .wall-row:nth-child(even) { animation-direction: reverse; }
+        .wall-row img { height: 14vh; width: auto; border-radius: 6px; }
+
+        @keyframes wall-slide {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+
+        .sheet-grid {
+          min-height: 0;
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          grid-template-rows: repeat(3, 1fr);
+          gap: 8px;
+        }
+
+        .sheet-grid img {
+          width: 100%;
+          height: 100%;
+          min-height: 0;
+          object-fit: cover;
+          border-radius: 8px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .wall-row { animation: none; }
+        }
+
+        /* Type specimen */
+        .lb-specimen {
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+          gap: 3rem;
+          align-content: center;
+        }
+
+        .spec-name {
+          font-size: clamp(2.4rem, 5vw, 4.6rem);
+          font-weight: 600;
+          letter-spacing: -0.04em;
+          line-height: 1;
+        }
+
+        .spec-aa {
+          font-size: clamp(5rem, 11vw, 10rem);
+          font-weight: 500;
+          letter-spacing: -0.05em;
+          line-height: 0.9;
+          color: var(--accent);
+          margin: 0.4rem 0 1.2rem;
+        }
+
+        .spec-weight {
+          display: grid;
+          grid-template-columns: 5.5rem 3.4rem 1fr;
+          align-items: center;
+          gap: 1rem;
+          padding: 0.7rem 0;
+          border-top: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
+        }
+
+        .spec-wn { font-family: var(--mono); font-size: 0.7rem; }
+        .spec-l { font-size: 3rem; line-height: 1; }
+        .spec-az { font-size: clamp(0.62rem, 0.8vw, 0.82rem); line-height: 1.45; }
+        .spec-mono { margin-top: 1rem; font-size: 0.8rem; opacity: 0.7; }
+
+        .spec-right { display: flex; flex-direction: column; justify-content: center; }
+
+        .kern-row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 1.4rem;
+          padding: 0.9rem 0;
+          border-top: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
+        }
+
+        .kern-row span {
+          display: block;
+          font-size: clamp(2.2rem, 4.6vw, 4.2rem);
+          font-weight: 600;
+          line-height: 1;
+          border-bottom: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+          padding-bottom: 0.3rem;
+        }
+
+        .kern-row small {
+          display: block;
+          margin-top: 0.5rem;
+          font-family: var(--mono);
+          font-size: 0.62rem;
+          font-weight: 400;
+          opacity: 0.6;
         }
 
         /* Big title with a ghost number behind it */
@@ -2072,7 +2838,7 @@ export default function ProjectDetails({ projectData }) {
 
         .project-details-shell .portfolio-title.cd-title {
           font-family: var(--display) !important;
-          font-weight: 700;
+          font-weight: var(--title-weight, 700);
           font-size: clamp(1.9rem, 3.6vw, 3.4rem) !important;
           line-height: 0.98 !important;
           letter-spacing: -0.02em;
