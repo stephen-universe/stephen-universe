@@ -611,6 +611,32 @@ function FxLayer({ fx, count, speed = 0.5 }) {
     );
   }
 
+  /* Network: separate points that become one connected system. */
+  if (fx.kind === "network") {
+    const cols = Math.ceil(W / 230);
+    const pts = Array.from({ length: cols * 3 }).map((_, i) => {
+      const col = Math.floor(i / 3);
+      const row = i % 3;
+      return [col * 230 + 90 + ((i * 67) % 90), 150 + row * 300 + ((i * 113) % 130) - 60];
+    });
+    return art(
+      pts.map(([x, y], i) => {
+        const p = x / W;
+        const links = [pts[i + 3], i % 3 < 2 ? pts[i + 1] : null].filter(
+          (q, j) => q && ((i * 37 + j * 53) % 100) / 100 < p * 1.3
+        );
+        return (
+          <g key={i}>
+            {links.map((q, j) => (
+              <path key={j} {...stroke} className="fx-dash" stroke={c(j)} strokeWidth="1.2" d={`M${x} ${y}H${(x + q[0]) / 2}V${q[1]}H${q[0]}`} />
+            ))}
+            <rect x={x - 7} y={y - 7} width="14" height="14" rx="4" fill={c(0)} />
+          </g>
+        );
+      })
+    );
+  }
+
   if (fx.kind === "blobs") {
     const total = Math.max(5, Math.round(count * 1.4));
     return (
@@ -734,281 +760,182 @@ function FxLayer({ fx, count, speed = 0.5 }) {
   return null;
 }
 
-/* Logofolio gallery: hairline grid of marks. Click a cell to see the
-   dark and light versions together with the project's description. */
-function LogoGrid({ items, title, onZoom }) {
-  return (
-    <div className="logo-grid-wrap">
-      <h2 className="portfolio-title cd-title logo-grid-title">{title}</h2>
-      <div className="logo-grid" role="list">
-        {items.map((item, idx) => (
-          <button
-            type="button"
-            role="listitem"
-            key={item.title}
-            className="logo-cell"
-            aria-label={`Open ${item.title}`}
-            onClick={() =>
-              onZoom({
-                pair: [item.images.black, item.images.white],
-                title: item.title,
-                description: item.description,
-              })
-            }
-          >
-            <span className="logo-cell-art">
-              <img className="lc-a" src={item.images.black} alt={item.title} loading="lazy" />
-              <img className="lc-b" src={item.images.white} alt="" aria-hidden="true" loading="lazy" />
-            </span>
-            <span className="logo-cell-cap">
-              <b>{item.title}</b>
-              <i>{String(idx + 1).padStart(2, "0")}</i>
-            </span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
-/* Logofolio boards. Every board is built from the two images each      */
-/* logo already has. If the dark and light versions look swapped, flip  */
-/* these two keys.                                                      */
+/* Logofolio collages. Every slide mixes several marks from meta.logos.  */
+/* "black" files (including color) sit on black, "white" files on white. */
 /* ------------------------------------------------------------------ */
-const DARK_KEY = "black";
-const LIGHT_KEY = "white";
-
-function LbTile({ src, label, className = "", onClick }) {
-  const inner = (
-    <>
-      <img src={src} alt={label || ""} loading="lazy" />
-      {label && <figcaption>{label}</figcaption>}
-    </>
-  );
-  return onClick ? (
-    <button type="button" className={`lb-tile ${className}`} onClick={onClick}>
-      {inner}
-    </button>
-  ) : (
-    <figure className={`lb-tile ${className}`}>{inner}</figure>
-  );
-}
-
 const WEIGHTS = [
   { name: "Regular", w: 400 },
   { name: "Medium", w: 500 },
   { name: "Semibold", w: 600 },
 ];
 
-function firstFamily(stack = "") {
-  return String(stack).split(",")[0].replace(/['"]/g, "").trim();
-}
+function Collage({ section, logos, onZoom }) {
+  const get = (i) => logos[i % logos.length];
 
-function LogoBoard({ section, type, T, onZoom }) {
-  const dark = section.images?.[DARK_KEY];
-  const light = section.images?.[LIGHT_KEY];
-  const tiles = section.tiles || [];
-
-  const Info = ({ kicker, children }) => (
-    <div className="lb-info">
-      <div className="lb-kicker">{kicker}</div>
-      <h2 className="portfolio-title cd-title lb-title">{section.title}</h2>
-      {section.description && <p>{section.description}</p>}
-      {children}
-    </div>
+  // One mark on its matching background. Click to see both versions.
+  const mark = (i, v = "k", className = "", caption) => {
+    const l = get(i);
+    return (
+      <button
+        type="button"
+        key={`${i}-${v}-${className}`}
+        className={`m ${v === "w" ? "on-w" : "on-k"} ${className}`}
+        aria-label={`Open ${l.title}`}
+        onClick={() =>
+          onZoom({ pair: [l.images.black, l.images.white], title: l.title, description: l.description })
+        }
+      >
+        <span><img src={v === "w" ? l.images.white : l.images.black} alt={l.title} /></span>
+        {caption && <small>{caption}</small>}
+      </button>
+    );
+  };
+  const head = (n, text) => (
+    <h4 className="cg-head"><b>{n}</b>{text}</h4>
   );
+  const type = section.type;
 
-  if (type === "promo") {
+  if (type === "overview") {
     return (
-      <div className="lb lb-apps">
-        <Info kicker="Promotion" />
-        <div className="promo">
-          <figure className="pm pm-board">
-            <div className="pm-sign"><img src={light} alt={`${section.title} billboard`} /></div>
-            <figcaption>Billboard</figcaption>
-          </figure>
-          <figure className="pm">
-            <div className="pm-tote"><img src={light} alt={`${section.title} tote bag`} /></div>
-            <figcaption>Tote</figcaption>
-          </figure>
-          <figure className="pm">
-            <div className="pm-sticker"><img src={dark} alt={`${section.title} sticker`} /></div>
-            <figcaption>Sticker</figcaption>
-          </figure>
+      <div className="cg cg-overview">
+        <div className="ov-copy">
+          <h2>Logofolio:<br />Brand Marks</h2>
+          <h5>Overview</h5>
+          <p>Identity projects across photography, beauty, hospitality, pet care, print, creative services and media.</p>
+          <h5>Approach</h5>
+          <p>Each mark responds to the character of its business, with a focus on recognition and versatility.</p>
+          <h5>Role</h5>
+          <p>Identity Design · Logo Design</p>
         </div>
+        <div className="ov-marks">{logos.map((_, i) => mark(i, "w"))}</div>
       </div>
     );
   }
 
-  if (type === "spotlight") {
+  if (type === "index") {
     return (
-      <div className="lb lb-spotlight">
-        <Info kicker="Primary mark" />
-        <div className="lb-stage">
-          <LbTile
-            src={dark}
-            className="is-big"
-            onClick={() =>
-              onZoom({
-                pair: [dark, light],
-                title: section.title,
-                description: section.description,
-              })
-            }
-          />
-          <div className="lb-row">
-            <LbTile src={light} label="On white" />
-            <LbTile src={dark} label="On black" />
-            <figure className="lb-tile lb-sizes">
-              <div>
-                <img src={dark} alt="" style={{ height: 64 }} />
-                <img src={dark} alt="" style={{ height: 36 }} />
-                <img src={dark} alt="" style={{ height: 20 }} />
-              </div>
-              <figcaption>Small sizes</figcaption>
-            </figure>
+      <div className="cg cg-index">
+        {logos.map((l, i) => mark(i, "k", `ix${i}`, l.title))}
+      </div>
+    );
+  }
+
+  if (type === "mosaic") {
+    const rows = [
+      [[0, "w"], [6, "k"], [3, "w"], [1, "k"], [7, "w"]],
+      [[2, "k"], [4, "w"], [7, "k"], [5, "w"], [0, "k"]],
+      [[5, "k"], [1, "w"], [4, "k"], [6, "w"], [2, "w"]],
+      [[3, "k"], [7, "w"], [0, "k"], [2, "w"], [6, "k"]],
+    ];
+    return (
+      <div className="cg-mosaic">
+        {rows.map((row, r) => (
+          <div className="mo-row" key={r}>
+            {row.map(([i, v], k) => mark(i, v, `mo${r}${k}`))}
           </div>
-        </div>
+        ))}
       </div>
     );
   }
 
-  if (type === "applications") {
+  if (type === "guide") {
     return (
-      <div className="lb lb-apps">
-        <Info kicker="Applications" />
-        <div className="lb-bento">
-          <div className="bn bn-cards">
-            <div className="biz a"><img src={dark} alt="" /></div>
-            <div className="biz b"><img src={light} alt="" /></div>
+      <div className="cg cg-guide">
+        <div className="gd-intro">
+          <h2>LOGO<small>PRESENTATION</small></h2>
+          <p>A selection of marks shown across presentation, spacing and background use.</p>
+        </div>
+        <div className="gd-photo"><div className="card3d">{mark(6, "k")}</div></div>
+        <div className="gd-box a">{head("01", "Primary mark")}{mark(0, "k")}</div>
+        <div className="gd-box b">{head("02", "Alternate mark")}{mark(1, "k")}</div>
+        <div className="gd-box c">{head("03", "Clear space")}
+          <div className="xgrid">{["a", "b", "c", "d"].map((k) => <em className={k} key={k}>X</em>)}{mark(2, "k")}</div>
+        </div>
+        <div className="gd-box d">{head("04", "Light background")}<div className="trio">{[3, 4, 5].map((i) => mark(i, "w"))}</div></div>
+        <div className="gd-box e">{head("05", "Dark background")}<div className="trio">{[7, 6, 2].map((i) => mark(i, "k"))}</div></div>
+      </div>
+    );
+  }
+
+  if (type === "versions") {
+    return (
+      <div className="cg cg-versions">
+        <div className="vr-main">{mark(1, "w")}</div>
+        <div className="vr-label">01. Primary logo</div>
+        {[4, 5, 3].map((i, k) => (
+          <div className="vr-cell" key={i}>
+            {mark(i, "w")}
+            <div className="vr-label">{`0${k + 2}. ${get(i).title}`}</div>
           </div>
-          <div className="bn bn-phone">
-            <div className="phone" aria-hidden="true">
-              <span className="notch" />
-              <div className="icons">
-                <i className="app me"><img src={dark} alt="" /></i>
-                {Array.from({ length: 11 }).map((_, k) => (
-                  <i className="app" key={k} />
-                ))}
-              </div>
-            </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (type === "angled") {
+    const sheet = (title, ids, v, className) => (
+      <div className={`sheet ${v === "k" ? "dark" : ""} ${className}`}>
+        <h4>{title}</h4>
+        <div>{ids.map((i) => mark(i, v))}</div>
+      </div>
+    );
+    return (
+      <div className="cg-angled">
+        <div className="tilt">
+          {sheet("Wordmarks", [0, 1], "w", "s1")}
+          {sheet("Our Logos", [2, 6], "k", "s2")}
+          {sheet("Hospitality & Care", [3, 4], "w", "s3")}
+          {sheet("Creative & Media", [7, 5], "k", "s4")}
+          {sheet("Beauty", [1, 2], "w", "s5")}
+          {sheet("Selected Marks", [6, 0], "k", "s6")}
+        </div>
+      </div>
+    );
+  }
+
+  if (type === "print") {
+    return (
+      <div className="cg cg-print">
+        <header><span>selected logos<br />vol. 1</span><span>identity &amp; logo design<br />collection</span><span>merch &amp; print<br />concepts</span></header>
+        <div className="book">
+          <div className="page left"><h3>selected<br />brand<br />marks.</h3>{mark(0, "w")}</div>
+          <div className="page right">{mark(3, "w")}{mark(5, "w")}<h3>logo<br />collection</h3></div>
+        </div>
+        <div className="poster-a">{mark(7, "k")}</div>
+        <div className="tote">{mark(4, "w")}</div>
+        <div className="sticker">{mark(2, "k")}</div>
+        <div className="bizcard">{mark(6, "k")}</div>
+      </div>
+    );
+  }
+
+  if (type === "system") {
+    return (
+      <div className="cg cg-system">
+        {[["k", 6], ["w", 1]].map(([v, i]) => (
+          <div className={`sy-space ${v}`} key={v}>
+            <div className="dash"><i>3X</i><i>3X</i><i>3X</i><i>3X</i>{mark(i, v)}</div>
           </div>
-          <div className="bn bn-poster">
-            <div className="poster"><img src={light} alt="" /></div>
-          </div>
-          <div className="bn bn-tile"><img src={dark} alt="" /></div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "construction") {
-    const Frame = ({ src }) => (
-      <div className="clear">
-        <span className="cx cx-t">X</span>
-        <span className="cx cx-b">X</span>
-        <span className="cx cx-l">X</span>
-        <span className="cx cx-r">X</span>
-        <div className="clear-frame"><img src={src} alt="" /></div>
-      </div>
-    );
-    return (
-      <div className="lb lb-construct">
-        <Info kicker="Clear space">
-          <p className="lb-note">X marks the minimum clear space around the mark.</p>
-        </Info>
-        <div className="lb-stage center">
-          <div className="clear-pair">
-            <Frame src={dark} />
-            <Frame src={light} />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "wall") {
-    const rows = [0, 1, 2, 3].map((r) => {
-      const rot = tiles.slice(r * 2).concat(tiles.slice(0, r * 2));
-      return rot.concat(rot);
-    });
-    return (
-      <div className="lb lb-wall">
-        <h2 className="portfolio-title cd-title lb-title">{section.title}</h2>
-        <div className="wall-rows" aria-hidden="true">
-          {rows.map((row, r) => (
-            <div className="wall-row" key={r}>
-              {row.map((src, k) => (
-                <img src={src} alt="" key={k} loading="lazy" />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "sheet") {
-    const all = tiles.concat(tiles.slice(0, Math.max(0, 18 - tiles.length)));
-    return (
-      <div className="lb lb-sheet">
-        <h2 className="portfolio-title cd-title lb-title">{section.title}</h2>
-        <div className="sheet-grid" aria-hidden="true">
-          {all.slice(0, 18).map((src, k) => (
-            <img src={src} alt="" key={k} loading="lazy" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "specimen") {
-    const family = section.family || firstFamily(T.display);
-    const mono = section.mono || firstFamily(T.mono || "");
-    const stack = `'${family}', sans-serif`;
-    return (
-      <div className="lb lb-specimen">
-        {section.fonts && (
-          <Head>
-            <link rel="stylesheet" href={section.fonts} />
-          </Head>
-        )}
-        <div className="spec-left">
-          <div className="lb-kicker">Typography</div>
-          <div className="spec-name" style={{ fontFamily: stack }}>{family}</div>
-          <div className="spec-aa" style={{ fontFamily: stack }}>Aa</div>
-          <div className="spec-weights">
-            {(section.weights || WEIGHTS).map((w) => (
-              <div className="spec-weight" key={w.name}>
-                <span className="spec-wn">{w.name}</span>
-                <span className="spec-l" style={{ fontFamily: stack, fontWeight: w.w }}>L</span>
-                <span className="spec-az" style={{ fontFamily: stack, fontWeight: w.w }}>
-                  ABCDEFGHIJKLM NOPQRSTUVWXYZ
-                  <br />
-                  abcdefghijklm nopqrstuvwxyz
-                </span>
+        ))}
+        <div className="sy-type">
+          <h5>Portfolio typography</h5>
+          <h3>Inter Tight</h3>
+          <div className="weights">
+            {WEIGHTS.map((w) => (
+              <div key={w.name} style={{ fontWeight: w.w }}>
+                <span>{w.name}</span><b>L</b>
+                <p>ABCDEFGHIJKLM<br />NOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz</p>
               </div>
             ))}
           </div>
-          {mono && (
-            <div className="spec-mono" style={{ fontFamily: `'${mono}', monospace` }}>
-              {mono}: 0123456789
-            </div>
-          )}
         </div>
-        <div className="spec-right">
-          <div className="lb-kicker">Kerning</div>
-          {(section.words || ["AVATAR", "TYPE", "WAVE", "Yo-Yo"]).map((word) => (
-            <div className="kern-row" key={word} style={{ fontFamily: stack }}>
-              <span style={{ fontKerning: "none" }}>
-                {word}
-                <small>Unkerned</small>
-              </span>
-              <span style={{ fontKerning: "normal" }}>
-                {word}
-                <small>Kerned</small>
-              </span>
+        <div className="sy-kern">
+          <h5>Kerning</h5>
+          {["VISIONZ", "SEASONS", "WAGGY", "AVX"].map((word) => (
+            <div key={word}>
+              <span style={{ fontKerning: "none" }}>{word}<small>Unkerned</small></span>
+              <span style={{ fontKerning: "normal", letterSpacing: "-0.035em" }}>{word}<small>Tracked and kerned</small></span>
             </div>
           ))}
         </div>
@@ -1055,7 +982,9 @@ export default function ProjectDetails({ projectData }) {
 
   // Per-slide look: dark/light tint plus the CSS variables the slide uses.
   const slideSkin = (i) => {
-    const dark = T.mode === "dark" || (T.mode !== "light" && i % 2 === 0);
+    const dark = content[i]?.tone
+      ? content[i].tone === "dark"
+      : T.mode === "dark" || (T.mode !== "light" && i % 2 === 0);
     return {
       dark,
       bg: dark ? T.ink : T.paper,
@@ -1394,7 +1323,7 @@ export default function ProjectDetails({ projectData }) {
 
           const skin = slideSkin(i);
           const linkLabel = T.short || projectData?.meta?.title || "project";
-          const boardType = section.type && section.type !== "grid" ? section.type : null;
+          const boardType = section.type || null;
 
           return (
             <section
@@ -1440,16 +1369,12 @@ export default function ProjectDetails({ projectData }) {
                 </div>
               )}
 
-              {section.grid && (
-                <LogoGrid items={section.grid} title={section.title} onZoom={setZoom} />
-              )}
-
               {boardType && (
-                <LogoBoard section={section} type={boardType} T={T} onZoom={setZoom} />
+                <Collage section={section} logos={projectData.meta.logos || []} onZoom={setZoom} />
               )}
 
               {/* Text Content */}
-              {!section.grid && !boardType && (
+              {!boardType && (
               <div
                 className={`project-text-column project-text-column-themed ${
                   isFirstSlide ? "project-text-column-first" : ""
@@ -2017,447 +1942,106 @@ export default function ProjectDetails({ projectData }) {
           color: #cfcfcf;
         }
 
-        /* ---------- Logofolio gallery ---------- */
-        .logo-grid-wrap {
-          position: relative;
-          z-index: 1;
-          flex: 1 1 0;
-          min-width: 0;
-          height: 84vh;
-          display: flex;
-          flex-direction: column;
-          gap: 1.1rem;
-        }
+        /* ---------- Logofolio collages ---------- */
+        .cg { position: relative; z-index: 1; width: 100%; height: 78vh; min-width: 0; display: grid; --line: rgba(128, 128, 128, 0.38); }
+        .m { display: flex; flex-direction: column; width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; color: inherit; font: inherit; text-align: left; cursor: zoom-in; overflow: hidden; }
+        .m > span { position: relative; flex: 1; min-height: 0; width: 100%; }
+        .m img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4%; box-sizing: border-box; object-fit: contain; }
+        .m.on-k, .m.on-k img { background: #000; }
+        .m.on-w, .m.on-w img { background: #fff; }
+        .m small { padding: 0.5rem 0.7rem; border-top: 1px solid var(--line); font-size: 0.7rem; }
+        .m:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-        .project-details-shell .portfolio-title.cd-title.logo-grid-title {
-          font-size: clamp(1.4rem, 2.4vw, 2.2rem) !important;
-          margin: 0 !important;
-        }
+        .cg-overview { grid-template-columns: 0.75fr 2fr; gap: 3vw; color: #14181a; }
+        .ov-copy { align-self: center; }
+        .project-details-shell .ov-copy h2 { margin: 0 0 4vh; font-size: clamp(1.5rem, 2.7vw, 2.8rem); font-weight: 600; line-height: 1; text-transform: uppercase; color: #14181a; }
+        .ov-copy h5 { margin: 2.4vh 0 0.2rem; font-size: 0.95rem; font-style: italic; font-weight: 500; }
+        .ov-copy p { margin: 0; font-size: clamp(0.68rem, 0.85vw, 0.86rem); line-height: 1.45; }
+        .ov-marks { min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 1fr); column-gap: 2vw; }
+        .ov-marks .m { padding: 0.6vh 0; border-bottom: 1px solid #b9b9b9; }
+        .ov-marks .m:nth-child(n + 7) { border-bottom: 0; }
 
-        .logo-grid {
-          flex: 1;
-          min-height: 0;
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          grid-template-rows: repeat(2, 1fr);
-          gap: 1px;
-          background: color-mix(in srgb, var(--fg) 24%, transparent);
-          border: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
-        }
+        .cg-index { grid-template-columns: repeat(5, 1fr); grid-template-rows: 1fr 1fr; border: solid var(--line); border-width: 1px 0 0 1px; }
+        .cg-index .m { border: solid var(--line); border-width: 0 1px 1px 0; }
+        .cg-index .ix0 { grid-row: span 2; }
+        .cg-index .ix7 { grid-column: span 2; }
 
-        .logo-cell {
-          display: flex;
-          flex-direction: column;
-          min-height: 0;
-          padding: 0;
-          border: 0;
-          background: var(--ink, #000);
-          color: var(--fg);
-          font: inherit;
-          text-align: left;
-          cursor: pointer;
-        }
+        section:has(.cg-mosaic, .cg-angled) .cd-chrome { padding: 0.45rem 0.8rem; background: #000; color: #fff; }
 
-        .logo-cell:focus-visible {
-          outline: 2px solid var(--accent);
-          outline-offset: -2px;
-        }
+        .cg-mosaic { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.2vw; background: #2d2d2f; overflow: hidden; }
+        .mo-row { display: flex; gap: 1.2vw; flex: 0 0 27vh; width: 128vw; margin-left: -14vw; }
+        .mo-row:nth-child(even) { margin-left: -6vw; }
+        .mo-row .m { flex: 1; }
+        .mo-row:nth-child(2) .m:nth-child(3), .mo-row:nth-child(3) .m:nth-child(2) { flex: 1.7; }
 
-        .logo-cell-art {
-          position: relative;
-          flex: 1;
-          min-height: 0;
-          display: block;
-          overflow: hidden;
-        }
+        .cg-guide { grid-template-columns: repeat(6, 1fr); grid-template-rows: 1.15fr 1fr 0.85fr; gap: 1px; background: #2c2c2e; border: 1px solid #2c2c2e; color: #f3efe8; }
+        .cg-guide > div { min-width: 0; min-height: 0; background: #000; }
+        .gd-intro { grid-column: span 2; display: flex; flex-direction: column; justify-content: center; padding: 1.5vw; }
+        .project-details-shell .gd-intro h2 { margin: 0; font-size: clamp(1.8rem, 3.4vw, 3.4rem); font-weight: 400; letter-spacing: 0.18em; line-height: 1; color: #f3efe8; }
+        .gd-intro h2 small { display: block; font-size: 0.4em; letter-spacing: 0.42em; }
+        .gd-intro p { margin: 1rem 0 0; font-size: 0.75rem; opacity: 0.65; }
+        .gd-photo { grid-column: span 4; display: grid; place-items: center; overflow: hidden; perspective: 900px; background: radial-gradient(circle at 70% 20%, #55555a, #111 70%) !important; }
+        .card3d { width: 52%; height: 78%; transform: rotateX(24deg) rotateZ(-14deg); box-shadow: -30px 40px 50px rgba(0, 0, 0, 0.75); border: 1px solid #3a3a3e; }
+        .gd-box { grid-column: span 2; display: flex; flex-direction: column; padding: 0.8vw 1vw; }
+        .gd-box.d, .gd-box.e { grid-column: span 3; }
+        .gd-box > .m { flex: 1; }
+        .cg-head { display: flex; gap: 0.7rem; align-items: center; margin: 0 0 0.5rem; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+        .cg-head::after { content: ""; flex: 1; height: 1px; background: #444; }
+        .xgrid { position: relative; flex: 1; min-height: 0; display: grid; grid-template: 18% 1fr 18% / 14% 1fr 14%; border: 1px solid #555; }
+        .xgrid .m { grid-area: 2 / 2; outline: 1px solid #555; }
+        .xgrid em { display: grid; place-items: center; font-size: 0.6rem; font-style: normal; border: 1px solid #555; }
+        .xgrid .a { grid-area: 1 / 1; } .xgrid .b { grid-area: 1 / 3; } .xgrid .c { grid-area: 3 / 1; } .xgrid .d { grid-area: 3 / 3; }
+        .trio { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8vw; }
+        .trio .m { border: 1px solid #444; }
 
-        .logo-cell-art img {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          padding: 6%;
-          object-fit: contain;
-          transition: opacity 0.35s ease;
-        }
+        .cg-versions { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1.7fr auto 1fr; color: #151515; }
+        .vr-main { grid-column: 1 / -1; min-height: 0; padding: 1vh 24%; }
+        .cg-versions > .vr-label { grid-column: 1 / -1; }
+        .vr-label { padding: 0.6rem 1rem; border-top: 1.5px solid #222; border-bottom: 1.5px solid #222; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+        .vr-cell { min-height: 0; display: flex; flex-direction: column; }
+        .vr-cell + .vr-cell { border-left: 1.5px solid #222; }
+        .vr-cell .m { flex: 1; }
 
-        .logo-cell-art .lc-b { opacity: 0; }
+        .cg-angled { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #e9e9e5; }
+        .tilt { position: absolute; top: -26vh; left: -8vw; width: 118vw; height: 150vh; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 2.4vw; transform: rotate(-11deg); }
+        .sheet { display: flex; flex-direction: column; min-height: 0; padding: 1.4vw; background: #fff; color: #111; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.4); }
+        .sheet.dark { background: #000; color: #fff; }
+        .sheet h4 { margin: 0 0 1vh; font-size: 1rem; letter-spacing: 0.14em; text-transform: uppercase; }
+        .sheet > div { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1vw; }
+        .sheet.s2, .sheet.s5 { transform: translateY(9vh); }
 
-        .logo-cell:hover .lc-b,
-        .logo-cell:focus-visible .lc-b { opacity: 1; }
+        .cg-print { grid-template-columns: 1fr 1fr 1fr 1fr; grid-template-rows: auto 1.5fr 1fr; gap: 1.2vw; color: #fff; }
+        .cg-print header { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; line-height: 1.1; }
+        .cg-print > div { min-width: 0; min-height: 0; }
+        .book { grid-column: 1 / 4; grid-row: 2 / 4; display: grid; grid-template-columns: 1fr 1fr; padding: 3vh 5vw; perspective: 1500px; background: radial-gradient(circle at 50% 30%, #2b2f2b, #080a08 75%); }
+        .page { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 1.4vw; background: #fff; color: #111; }
+        .page.left { transform: rotateY(9deg); transform-origin: right; box-shadow: inset -30px 0 30px -24px rgba(0, 0, 0, 0.35); }
+        .page.right { transform: rotateY(-9deg); transform-origin: left; box-shadow: inset 30px 0 30px -24px rgba(0, 0, 0, 0.35); }
+        .page h3 { margin: 0; font-size: clamp(1.2rem, 2.6vw, 2.6rem); font-weight: 600; line-height: 0.92; letter-spacing: -0.05em; color: #111; }
+        .page .m { flex: 1; }
+        .poster-a { grid-column: 4; grid-row: 2; padding: 0.7vw; background: #000; border: 1px solid #333; }
+        .tote { position: absolute; right: 12.5%; bottom: 0; width: 12%; height: 28%; padding: 0.6vw; background: #fff; border-radius: 3px 3px 12px 12px; }
+        .tote::before { content: ""; position: absolute; bottom: 100%; left: 25%; right: 25%; height: 26px; border: 5px solid #ddd9d0; border-bottom: 0; border-radius: 40px 40px 0 0; }
+        .sticker { position: absolute; right: 0; bottom: 13%; width: 11vw; height: 11vw; padding: 1.3vw; box-sizing: border-box; border-radius: 50%; background: #000; border: 5px solid #fff; transform: rotate(-10deg); }
+        .bizcard { position: absolute; right: 1%; bottom: 0; width: 10vw; height: 10vh; border: 1px solid #555; background: #000; transform: rotate(7deg); }
 
-        .logo-cell-cap {
-          display: flex;
-          justify-content: space-between;
-          gap: 0.6rem;
-          padding: 0.6rem 0.8rem;
-          border-top: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
-          font-size: clamp(0.66rem, 0.8vw, 0.82rem);
-        }
-
-        .logo-cell-cap i {
-          font-family: var(--mono);
-          font-style: normal;
-          opacity: 0.55;
-        }
-
-        /* ---------- Logofolio boards ---------- */
-        .lb {
-          position: relative;
-          z-index: 1;
-          flex: 1 1 0;
-          min-width: 0;
-          height: 84vh;
-          display: grid;
-          gap: 1.6rem;
-        }
-
-        .lb-spotlight,
-        .lb-apps,
-        .lb-construct {
-          grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.6fr);
-        }
-
-        .lb-info {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          min-width: 0;
-        }
-
-        .lb-info p {
-          margin: 0;
-          font-size: clamp(0.72rem, 0.9vw, 0.92rem);
-          line-height: 1.45;
-          color: var(--muted);
-        }
-
-        .lb-info p.lb-note {
-          margin-top: 0.8rem;
-          font-family: var(--mono);
-          font-size: 0.72rem;
-        }
-
-        .lb-kicker {
-          margin-bottom: 0.8rem;
-          font-family: var(--mono);
-          font-size: 0.72rem;
-          letter-spacing: 0.04em;
-          color: var(--accent);
-        }
-
-        .project-details-shell .portfolio-title.cd-title.lb-title {
-          font-size: clamp(2rem, 4.2vw, 3.8rem) !important;
-          font-weight: 500;
-          letter-spacing: -0.04em;
-          line-height: 0.95 !important;
-          margin: 0 0 1rem !important;
-        }
-
-        .lb-stage {
-          min-height: 0;
-          min-width: 0;
-          display: grid;
-          grid-template-rows: minmax(0, 1fr) auto;
-          gap: 1px;
-        }
-
-        .lb-stage.center {
-          grid-template-rows: 1fr;
-          align-items: center;
-        }
-
-        .lb-row {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 1px;
-          height: 22vh;
-        }
-
-        .lb-tile {
-          position: relative;
-          margin: 0;
-          padding: 0;
-          min-height: 0;
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          border: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
-          background: var(--ink, #000);
-          color: var(--fg);
-          font: inherit;
-          text-align: left;
-        }
-
-        button.lb-tile { cursor: zoom-in; }
-
-        .lb-tile img {
-          flex: 1;
-          min-height: 0;
-          width: 100%;
-          padding: 5%;
-          object-fit: contain;
-        }
-
-        .lb-tile figcaption {
-          padding: 0.45rem 0.7rem;
-          border-top: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
-          font-family: var(--mono);
-          font-size: 0.66rem;
-        }
-
-        .lb-sizes > div {
-          flex: 1;
-          display: flex;
-          align-items: flex-end;
-          justify-content: center;
-          gap: 1.1rem;
-          padding: 0 0.8rem 0.9rem;
-        }
-
-        .lb-sizes img {
-          flex: none;
-          width: auto;
-          padding: 0;
-          border: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
-        }
-
-        /* Applications bento */
-        .lb-bento {
-          min-height: 0;
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          grid-template-rows: repeat(2, minmax(0, 1fr));
-          gap: 10px;
-        }
-
-        .bn {
-          position: relative;
-          overflow: hidden;
-          display: grid;
-          place-items: center;
-          border-radius: 14px;
-          background: #0d0d0f;
-          border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
-        }
-
-        .bn-cards { grid-column: span 2; }
-        .bn-phone { grid-row: span 2; }
-
-        .biz {
-          position: absolute;
-          width: 46%;
-          aspect-ratio: 1.75;
-          border-radius: 8px;
-          overflow: hidden;
-          box-shadow: 0 24px 40px -14px rgba(0, 0, 0, 0.7);
-        }
-
-        .biz img { width: 100%; height: 100%; object-fit: contain; }
-        .biz.a { background: #0a0a0a; transform: translate(-22%, -8%) rotate(-11deg); }
-        .biz.b { background: #fff; transform: translate(18%, 12%) rotate(7deg); }
-
-        .phone {
-          position: relative;
-          width: 62%;
-          max-height: 92%;
-          aspect-ratio: 9 / 18.5;
-          border: 6px solid #1c1c20;
-          border-radius: 18% / 8.5%;
-          background: #0e0e12;
-          overflow: hidden;
-        }
-
-        .phone .notch {
-          position: absolute;
-          top: 3%;
-          left: 50%;
-          width: 30%;
-          height: 3%;
-          transform: translateX(-50%);
-          border-radius: 99px;
-          background: #000;
-        }
-
-        .phone .icons {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          gap: 6% 8%;
-          padding: 16% 9% 0;
-        }
-
-        .app {
-          display: block;
-          aspect-ratio: 1;
-          border-radius: 22%;
-          background: #1d1d22;
-          overflow: hidden;
-        }
-
-        .app.me { background: #000; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
-        .app.me img { width: 100%; height: 100%; object-fit: contain; }
-
-        .bn-poster { background: linear-gradient(160deg, #2c2c30, #151517); }
-
-        .poster {
-          height: 78%;
-          aspect-ratio: 3 / 4;
-          padding: 6%;
-          background: #f4f4f2;
-          box-shadow: 0 26px 40px -14px rgba(0, 0, 0, 0.7);
-        }
-
-        .poster img { width: 100%; height: 100%; object-fit: contain; }
-        .bn-tile img { width: 100%; height: 100%; padding: 6%; object-fit: contain; }
-
-        /* Clear space */
-        .clear-pair {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1.4rem;
-        }
-
-        .clear { position: relative; padding: 13%; }
-
-        .clear-frame {
-          border: 1px dashed color-mix(in srgb, var(--fg) 55%, transparent);
-        }
-
-        .clear-frame img {
-          display: block;
-          width: 100%;
-          max-height: 40vh;
-          object-fit: contain;
-        }
-
-        .cx {
-          position: absolute;
-          font-family: var(--mono);
-          font-size: 0.68rem;
-          color: var(--accent);
-        }
-
-        .cx-t { top: 3%; left: 50%; transform: translateX(-50%); }
-        .cx-b { bottom: 3%; left: 50%; transform: translateX(-50%); }
-        .cx-l { left: 3%; top: 50%; transform: translateY(-50%); }
-        .cx-r { right: 3%; top: 50%; transform: translateY(-50%); }
-
-        /* Wall and contact sheet */
-        .lb-wall,
-        .lb-sheet {
-          grid-template-rows: auto minmax(0, 1fr);
-          gap: 1rem;
-        }
-
-        .wall-rows {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          gap: 12px;
-          overflow: hidden;
-          -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-        }
-
-        .wall-row {
-          display: flex;
-          gap: 12px;
-          width: max-content;
-          animation: wall-slide 70s linear infinite;
-        }
-
-        .wall-row:nth-child(even) { animation-direction: reverse; }
-        .wall-row img { height: 14vh; width: auto; border-radius: 6px; }
-
-        @keyframes wall-slide {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-
-        .sheet-grid {
-          min-height: 0;
-          display: grid;
-          grid-template-columns: repeat(6, 1fr);
-          grid-template-rows: repeat(3, 1fr);
-          gap: 8px;
-        }
-
-        .sheet-grid img {
-          width: 100%;
-          height: 100%;
-          min-height: 0;
-          object-fit: cover;
-          border-radius: 8px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .wall-row { animation: none; }
-        }
-
-        /* Type specimen */
-        .lb-specimen {
-          grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-          gap: 3rem;
-          align-content: center;
-        }
-
-        .spec-name {
-          font-size: clamp(2.4rem, 5vw, 4.6rem);
-          font-weight: 600;
-          letter-spacing: -0.04em;
-          line-height: 1;
-        }
-
-        .spec-aa {
-          font-size: clamp(5rem, 11vw, 10rem);
-          font-weight: 500;
-          letter-spacing: -0.05em;
-          line-height: 0.9;
-          color: var(--accent);
-          margin: 0.4rem 0 1.2rem;
-        }
-
-        .spec-weight {
-          display: grid;
-          grid-template-columns: 5.5rem 3.4rem 1fr;
-          align-items: center;
-          gap: 1rem;
-          padding: 0.7rem 0;
-          border-top: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
-        }
-
-        .spec-wn { font-family: var(--mono); font-size: 0.7rem; }
-        .spec-l { font-size: 3rem; line-height: 1; }
-        .spec-az { font-size: clamp(0.62rem, 0.8vw, 0.82rem); line-height: 1.45; }
-        .spec-mono { margin-top: 1rem; font-size: 0.8rem; opacity: 0.7; }
-
-        .spec-right { display: flex; flex-direction: column; justify-content: center; }
-
-        .kern-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1.4rem;
-          padding: 0.9rem 0;
-          border-top: 1px solid color-mix(in srgb, var(--fg) 24%, transparent);
-        }
-
-        .kern-row span {
-          display: block;
-          font-size: clamp(2.2rem, 4.6vw, 4.2rem);
-          font-weight: 600;
-          line-height: 1;
-          border-bottom: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent);
-          padding-bottom: 0.3rem;
-        }
-
-        .kern-row small {
-          display: block;
-          margin-top: 0.5rem;
-          font-family: var(--mono);
-          font-size: 0.62rem;
-          font-weight: 400;
-          opacity: 0.6;
-        }
+        .cg-system { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1.05fr; color: #fff; }
+        .sy-space { min-height: 0; display: grid; place-items: center; background: #000; border: 1px solid #333; }
+        .sy-space.w { background: #fff; color: #222; }
+        .dash { position: relative; width: 52%; height: 66%; border: 1px dashed #888; }
+        .dash i { position: absolute; font-size: 0.62rem; font-style: normal; }
+        .dash i:nth-child(1) { top: -1.4em; left: 50%; } .dash i:nth-child(2) { bottom: -1.4em; left: 50%; }
+        .dash i:nth-child(3) { left: -2.2em; top: 45%; } .dash i:nth-child(4) { right: -2.2em; top: 45%; }
+        .sy-type, .sy-kern { min-height: 0; padding: 2.4vh 1.5vw 0 0; overflow: hidden; }
+        .sy-kern { padding-left: 2vw; }
+        .cg-system h5 { margin: 0 0 0.6vh; font-size: 0.72rem; font-weight: 500; color: var(--accent); }
+        .sy-type h3 { margin: 0 0 1vh; font-size: clamp(1.6rem, 3.2vw, 3rem); font-weight: 600; line-height: 1; color: #fff; }
+        .weights > div { display: grid; grid-template-columns: 5.5rem 3rem 1fr; align-items: center; border-top: 1px solid #444; height: 8.4vh; font-size: 0.75rem; }
+        .weights b { font-size: 6vh; font-weight: inherit; line-height: 1; }
+        .weights p { margin: 0; font-size: min(1.8vh, 0.85vw); line-height: 1.25; }
+        .sy-kern > div { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; border-top: 1px solid #444; padding: 0.8vh 0; }
+        .sy-kern span { font-size: min(4.4vh, 2.4vw); font-weight: 600; line-height: 1; }
+        .sy-kern small { display: block; margin-top: 0.3vh; font-size: 0.6rem; font-weight: 400; letter-spacing: 0; opacity: 0.55; }
 
         /* Big title with a ghost number behind it */
         .project-text-column-themed.project-text-column-hero {
