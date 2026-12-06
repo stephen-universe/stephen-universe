@@ -14,6 +14,41 @@ const TOOLS_PER_ROW = 5;
 const ROLE_MAX_CHARS = 24;
 
 /* ------------------------------------------------------------------ */
+/* THEMING                                                              */
+/* Every project reads meta.theme from projects.json. Anything a theme  */
+/* leaves out falls back to DEFAULT_THEME (the orange Nexa look).       */
+/*                                                                      */
+/*  mode     "light" | "dark" | "alternate" (dark/light slides)         */
+/*  layout   "right" | "left" | "alternate"  (where slide images sit)   */
+/*  mockup   "auto" | "float" | "none" | browser | laptop | card ...    */
+/*  chrome   top-right "Case Study 01/09" strip + eyebrow labels        */
+/*  stripe   hazard stripe along the bottom edge                        */
+/*  caps     uppercase titles                                           */
+/*  fx       { kind, colors, opacity, shape } animated background       */
+/*           kinds: blobs | stripes | grid | rings | waves              */
+/* ------------------------------------------------------------------ */
+const DEFAULT_THEME = {
+  mode: "light",
+  short: "",
+  ink: "#141414",
+  paper: "#f9f9f9",
+  accentDark: ORANGE,
+  accentLight: ORANGE,
+  display: "inherit",
+  body: "inherit",
+  layout: "alternate",
+  mockup: "auto",
+  chrome: false,
+  stripe: false,
+  caps: false,
+  fx: {
+    kind: "blobs",
+    colors: [ORANGE, "#ff8a5c", "#ffb199"],
+    opacity: 0.4,
+  },
+};
+
+/* ------------------------------------------------------------------ */
 /* Tool icon sources, tried in order until one loads:                   */
 /*  1. Your own file: /public/images/tools/<key>.svg (or /public/images)  */
 /*  2. Devicon CDN                                                      */
@@ -58,13 +93,6 @@ function lookupTool(name) {
   return TOOLS[TOOL_ALIASES[k] || k] || null;
 }
 
-// Used only when a project has no meta.background.
-const DEFAULT_CANVAS = [
-  "radial-gradient(ellipse at 4% 0%, rgba(232, 72, 52, 0.16), transparent 22%)",
-  "radial-gradient(ellipse at 96% 100%, rgba(232, 72, 52, 0.14), transparent 24%)",
-  "linear-gradient(90deg, #fcfcfc, #f4f3f2)",
-].join(", ");
-
 const BULLET_RE = /^(?:[•●▪◦*-]|\d+[.)])\s+/;
 
 // Placeholder text in the JSON that should never be shown on the page.
@@ -80,7 +108,8 @@ function isVideoSrc(src = "") {
   return /\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(String(src));
 }
 
-function MediaFile({ src, alt = "", controls = false }) {
+// onZoom (optional) makes an image click-to-enlarge.
+function MediaFile({ src, alt = "", controls = false, onZoom }) {
   if (!src) return null;
 
   if (isVideoSrc(src)) {
@@ -93,6 +122,26 @@ function MediaFile({ src, alt = "", controls = false }) {
         autoPlay
         playsInline
         aria-label={alt || undefined}
+      />
+    );
+  }
+
+  if (onZoom) {
+    return (
+      <img
+        src={src}
+        alt={alt}
+        className="zoomable"
+        tabIndex={0}
+        role="button"
+        title="Click to enlarge"
+        onClick={() => onZoom({ src, alt })}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onZoom({ src, alt });
+          }
+        }}
       />
     );
   }
@@ -312,9 +361,7 @@ function LabeledContent({ label, value }) {
         {Icon && <Icon />}
       </span>
 
-      <h3 className="brief-subtitle" style={{ color: ORANGE }}>
-        {label}:
-      </h3>
+      <h3 className="brief-subtitle">{label}:</h3>
 
       <div className="section-copy">{renderSectionList(value)}</div>
     </div>
@@ -406,9 +453,9 @@ function ToolList({ tools }) {
 
 /* ------------------------------------------------------------------ */
 /* Mockup frames: wrap each slide image so it looks presentation-ready. */
-/* Choose one per slide with "mockup" in projects.json, or let the      */
-/* slide title pick it. Values: browser | laptop | sketch | card |      */
-/* desk | float | none                                                  */
+/* Choose one per slide with "mockup" in projects.json, per project     */
+/* with meta.theme.mockup, or let the slide title pick it ("auto").     */
+/* Values: browser | laptop | sketch | card | desk | float | none       */
 /* ------------------------------------------------------------------ */
 const MOCKUP_RULES = [
   [/website|production showcase|portal|booking/i, "laptop"],
@@ -418,9 +465,10 @@ const MOCKUP_RULES = [
   [/stationery|kit|materials|packaging|merchandise/i, "desk"],
 ];
 
-function pickMockup(section, src) {
+function pickMockup(section, src, theme) {
   if (section.mockup) return section.mockup;
   if (isVideoSrc(src)) return "float";
+  if (theme.mockup && theme.mockup !== "auto") return theme.mockup;
   const hit = MOCKUP_RULES.find(([re]) => re.test(section.title || ""));
   return hit ? hit[1] : "float";
 }
@@ -463,26 +511,194 @@ function Mockup({ type = "float", host = "", children }) {
   return <div className={`mk mk-${type}`}>{children}</div>;
 }
 
+/* ------------------------------------------------------------------ */
+/* FX layer: the animated, scroll-linked background for each project.   */
+/* Everything is positioned in % of the layer, so it spreads across     */
+/* all slides. CSS keyframes keep it moving; the parent motion.div      */
+/* shifts it with the scroll position.                                  */
+/* ------------------------------------------------------------------ */
+function FxLayer({ fx, count }) {
+  const colors = fx.colors && fx.colors.length ? fx.colors : [ORANGE];
+  const c = (i) => colors[i % colors.length];
+  const style = { "--fxo": fx.opacity ?? 0.4 };
+
+  if (fx.kind === "blobs") {
+    const total = Math.max(5, Math.round(count * 1.4));
+    return (
+      <div className="fx-layer" style={style}>
+        {Array.from({ length: total }).map((_, i) => {
+          const size = 26 + ((i * 13) % 22);
+          return (
+            <span
+              key={i}
+              className={`fx-blob ${fx.shape === "organic" ? "is-organic" : ""}`}
+              style={{
+                left: `${((i + 0.5) / total) * 100 + Math.sin(i * 2.3) * 5}%`,
+                top: `${8 + ((i * 37) % 70)}%`,
+                width: `${size}vmin`,
+                height: `${size}vmin`,
+                background: `radial-gradient(circle, ${c(i)}, transparent 70%)`,
+                animationDuration: `${14 + (i % 4) * 4}s`,
+                animationDelay: `${-i * 3}s`,
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (fx.kind === "rings") {
+    const total = Math.max(4, count);
+    return (
+      <div className="fx-layer" style={style}>
+        {Array.from({ length: total }).map((_, i) => {
+          const size = 38 + ((i * 17) % 30);
+          return (
+            <span
+              key={i}
+              className="fx-ring"
+              style={{
+                left: `${((i + 0.5) / total) * 100}%`,
+                top: `${15 + ((i * 41) % 60)}%`,
+                width: `${size}vmin`,
+                height: `${size}vmin`,
+                background: `repeating-radial-gradient(circle, transparent 0 14px, ${c(
+                  i
+                )} 15px 17px)`,
+                animationDuration: `${12 + (i % 3) * 5}s`,
+                animationDelay: `${-i * 2}s`,
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (fx.kind === "stripes") {
+    const a = c(0);
+    const b = c(1);
+    return (
+      <div className="fx-layer" style={style}>
+        <span
+          className="fx-stripes"
+          style={{
+            background: `repeating-linear-gradient(115deg, ${a} 0 5vw, transparent 5vw 20vw, ${b} 20vw 22vw, transparent 22vw 40vw)`,
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (fx.kind === "grid") {
+    const a = c(0);
+    return (
+      <div className="fx-layer" style={style}>
+        <span
+          className="fx-grid"
+          style={{
+            backgroundImage: `linear-gradient(to right, ${a} 1px, transparent 1px), linear-gradient(to bottom, ${a} 1px, transparent 1px)`,
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (fx.kind === "waves") {
+    const paths = [
+      "M0 60 C 150 20 350 100 500 60 S 850 20 1000 60 S 1350 100 1500 60 S 1850 20 2000 60 V200 H0Z",
+      "M0 80 C 200 120 300 30 500 80 S 800 130 1000 80 S 1300 30 1500 80 S 1800 130 2000 80 V200 H0Z",
+      "M0 50 C 100 90 400 10 600 50 S 900 90 1100 50 S 1400 10 1600 50 S 1900 90 2000 50 V200 H0Z",
+    ];
+    return (
+      <div className="fx-layer" style={style}>
+        {paths.map((d, i) => (
+          <svg
+            key={i}
+            className="fx-wave"
+            viewBox="0 0 2000 200"
+            preserveAspectRatio="none"
+            style={{
+              height: `${46 - i * 9}vh`,
+              animationDuration: `${9 + i * 3}s`,
+              animationDelay: `${-i * 2}s`,
+            }}
+          >
+            <path d={d} fill={c(i)} />
+          </svg>
+        ))}
+      </div>
+    );
+  }
+
+  return null;
+}
+
 export default function ProjectDetails({ projectData }) {
   const router = useRouter();
   const { slug } = router.query;
   const content = projectData?.project || [];
-  // Optional per-project art direction (meta.theme in projects.json)
-  const theme = projectData?.meta?.theme || null;
+
+  // Merge the project's theme over the defaults.
+  const rawTheme = projectData?.meta?.theme || {};
+  const T = {
+    ...DEFAULT_THEME,
+    ...rawTheme,
+    fx: { ...DEFAULT_THEME.fx, ...(rawTheme.fx || {}) },
+  };
 
   const scrollRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showInstruction, setShowInstruction] = useState(true);
   const [isPortrait, setIsPortrait] = useState(false);
+  const [zoom, setZoom] = useState(null);
 
   // Per-project background from meta.background (image, gif or video).
+  // When set, it replaces the generated fx layer.
   const backgroundSrc = projectData?.meta?.background || "";
+
+  // meta.speed is the parallax factor of the fx layer: 1 moves with the
+  // slides, below 1 trails behind them.
+  const speed = Number(projectData?.meta?.speed) || 0.5;
 
   // Read-only follower of the existing scroll container. It does not add
   // listeners to it or change how it scrolls; it only lets the background
-  // layer move in step with it.
+  // layers move in step with it.
   const { scrollX } = useScroll({ container: scrollRef });
-  const canvasX = useTransform(scrollX, (value) => -value);
+  const baseX = useTransform(scrollX, (value) => -value);
+  const fxX = useTransform(scrollX, (value) => -value * speed);
+
+  // Per-slide look: dark/light tint plus the CSS variables the slide uses.
+  const slideSkin = (i) => {
+    const dark = T.mode === "dark" || (T.mode !== "light" && i % 2 === 0);
+    return {
+      dark,
+      bg: dark ? T.ink : T.paper,
+      fg: dark ? T.paper : T.ink,
+      vars: {
+        "--fg": dark ? T.paper : T.ink,
+        "--muted": dark ? "#B9B4A8" : "#4A463E",
+        "--accent": dark ? T.accentDark : T.accentLight,
+        "--stripe-a": T.accentDark,
+        "--stripe-b": T.stripeB || T.ink,
+        "--display": T.display,
+      },
+    };
+  };
+
+  // Where a slide's image sits. The first slide always keeps the curved
+  // media on the right.
+  const isMediaLeft = (section, i) => {
+    if (i === 0) return false;
+    if (section.layout === "media-left") return true;
+    if (section.layout === "media-right") return false;
+    if (T.layout === "left") return true;
+    if (T.layout === "right") return false;
+    return i % 2 === 1;
+  };
+
+  const uiSkin = slideSkin(Math.min(currentSlide, Math.max(content.length - 1, 0)));
 
   // Check device orientation
   useEffect(() => {
@@ -497,6 +713,14 @@ export default function ProjectDetails({ projectData }) {
       return () => window.removeEventListener("resize", checkOrientation);
     }
   }, []);
+
+  // Esc closes the image viewer
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e) => e.key === "Escape" && setZoom(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoom]);
 
   // ---------------------------------------------------------------
   // HORIZONTAL SCROLL CODE: UNCHANGED FROM ORIGINAL
@@ -578,37 +802,65 @@ export default function ProjectDetails({ projectData }) {
 
   return (
     <div
-      className="project-details-shell"
+      className={`project-details-shell ${uiSkin.dark ? "tone-dark" : "tone-light"}`}
       style={{
         position: "relative",
         height: "100vh",
         width: "100vw",
-        backgroundColor: "#f9f9f9",
+        backgroundColor: T.paper,
+        "--ink": T.ink,
+        "--paper": T.paper,
+        "--ui-fg": uiSkin.fg,
+        "--ui-bg": uiSkin.bg,
+        "--ui-accent": uiSkin.vars["--accent"],
       }}
     >
-      {theme?.fonts && (
+      {T.fonts && (
         <Head>
-          <link rel="stylesheet" href={theme.fonts} />
+          <link rel="stylesheet" href={T.fonts} />
         </Head>
       )}
 
-      {/* Continuous background canvas: one layer as wide as all slides */}
+      {/* Background canvas.
+          Layer 1 (base): the dark / light tint of every slide, locked to
+          the slides. Layer 2 (fx): animated art that trails the scroll at
+          meta.speed, so it drifts across slide boundaries. */}
       <div className="canvas-clip" aria-hidden="true">
         <motion.div
           className="canvas-layer"
-          style={{ x: canvasX, width: `${content.length * 100}vw` }}
+          style={{ x: baseX, width: `${content.length * 100}vw` }}
+        >
+          {content.map((_, i) => (
+            <div
+              key={i}
+              className="canvas-tint"
+              style={{ background: slideSkin(i).bg }}
+            />
+          ))}
+        </motion.div>
+
+        <motion.div
+          className="canvas-layer"
+          style={{
+            x: fxX,
+            width: `${100 + Math.max(content.length - 1, 0) * speed * 100}vw`,
+          }}
         >
           {backgroundSrc ? (
             isVideoSrc(backgroundSrc) ? (
-              <video src={backgroundSrc} muted loop autoPlay playsInline />
+              <video
+                src={backgroundSrc}
+                muted
+                loop
+                autoPlay
+                playsInline
+                style={{ opacity: T.fx.opacity ?? 0.4 }}
+              />
             ) : (
-              <img src={backgroundSrc} alt="" />
+              <img src={backgroundSrc} alt="" style={{ opacity: T.fx.opacity ?? 0.4 }} />
             )
           ) : (
-            <div
-              className="canvas-fallback"
-              style={{ backgroundImage: DEFAULT_CANVAS }}
-            />
+            <FxLayer fx={T.fx} count={content.length} />
           )}
         </motion.div>
       </div>
@@ -657,7 +909,10 @@ export default function ProjectDetails({ projectData }) {
       )}
 
       {/* Pill pagination */}
-      <nav className="slide-pagination" aria-label="Project slide navigation">
+      <nav
+        className={`slide-pagination ${uiSkin.dark ? "is-dark" : ""}`}
+        aria-label="Project slide navigation"
+      >
         <span className="slide-count" aria-live="polite">
           <span className="slide-count-window">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -691,7 +946,11 @@ export default function ProjectDetails({ projectData }) {
                 initial={false}
                 animate={{
                   width: active ? 30 : 8,
-                  backgroundColor: active ? ORANGE : "rgba(41, 40, 36, 0.24)",
+                  backgroundColor: active
+                    ? uiSkin.vars["--accent"]
+                    : uiSkin.dark
+                    ? "rgba(255, 255, 255, 0.35)"
+                    : "rgba(41, 40, 36, 0.24)",
                 }}
                 whileHover={{ scaleY: 1.5 }}
                 whileTap={{ scale: 0.9 }}
@@ -716,6 +975,8 @@ export default function ProjectDetails({ projectData }) {
           scrollSnapType: "mandatory",
           height: "100vh",
           width: "100vw",
+          position: "relative",
+          zIndex: 1,
         }}
       >
         {content.map((section, i) => {
@@ -723,6 +984,7 @@ export default function ProjectDetails({ projectData }) {
           const hasImages = isLogofolio && section.images;
           const mediaSrc = !isLogofolio ? section.video || section.image : "";
           const isFirstSlide = i === 0 && !isLogofolio;
+          const mediaLeft = isMediaLeft(section, i);
 
           const parsed = isFirstSlide
             ? splitDescription(section.description)
@@ -743,24 +1005,8 @@ export default function ProjectDetails({ projectData }) {
 
           const roleLines = roleText ? wrapLines(roleText) : [];
 
-          // Themed projects alternate dark / light slides
-          const dark =
-            !!theme &&
-            (theme.mode === "dark" || (theme.mode !== "light" && i % 2 === 0));
-          const skin = theme
-            ? {
-                bg: dark ? theme.ink : theme.paper,
-                fg: dark ? theme.paper : theme.ink,
-                vars: {
-                  "--fg": dark ? theme.paper : theme.ink,
-                  "--muted": dark ? "#B9B4A8" : "#4A463E",
-                  "--accent": dark ? theme.accentDark : theme.accentLight,
-                  "--stripe-a": theme.accentDark,
-                  "--stripe-b": theme.ink,
-                  "--display": theme.display,
-                },
-              }
-            : null;
+          const skin = slideSkin(i);
+          const linkLabel = T.short || projectData?.meta?.title || "project";
 
           return (
             <section
@@ -770,12 +1016,12 @@ export default function ProjectDetails({ projectData }) {
                 height: "100vh",
                 scrollSnapAlign: "start",
                 position: "relative",
-                background: skin ? skin.bg : "transparent",
-                color: skin ? skin.fg : undefined,
-                fontFamily: skin ? theme.body : undefined,
-                ...(skin ? skin.vars : {}),
+                background: "transparent",
+                color: skin.fg,
+                fontFamily: T.body,
+                ...skin.vars,
                 display: "flex",
-                flexDirection: "row",
+                flexDirection: mediaLeft ? "row-reverse" : "row",
                 justifyContent: "space-between",
                 alignItems: "center",
                 /* Wide side padding keeps content clear of the arrows. */
@@ -784,18 +1030,16 @@ export default function ProjectDetails({ projectData }) {
                 gap: "2rem",
               }}
             >
-              {skin && (
-                <>
-                  <div className="cd-chrome" aria-hidden="true">
-                    <span>{theme.short || projectData.meta.title} / Case Study</span>
-                    <span>
-                      {String(i + 1).padStart(2, "0")} /{" "}
-                      {String(content.length).padStart(2, "0")}
-                    </span>
-                  </div>
-                  <div className="cd-stripe" aria-hidden="true" />
-                </>
+              {T.chrome && (
+                <div className="cd-chrome" aria-hidden="true">
+                  <span>{T.short || projectData.meta.title} / Case Study</span>
+                  <span>
+                    {String(i + 1).padStart(2, "0")} /{" "}
+                    {String(content.length).padStart(2, "0")}
+                  </span>
+                </div>
               )}
+              {T.stripe && <div className="cd-stripe" aria-hidden="true" />}
 
               {/* First slide: the project's image or video fills the curve */}
               {isFirstSlide && (
@@ -810,11 +1054,11 @@ export default function ProjectDetails({ projectData }) {
 
               {/* Text Content */}
               <div
-                className={`project-text-column ${
+                className={`project-text-column project-text-column-themed ${
                   isFirstSlide ? "project-text-column-first" : ""
-                } ${skin ? "project-text-column-themed" : ""}`}
+                } ${hasImages ? "project-text-column-logos" : ""}`}
               >
-                {skin && (
+                {T.chrome && (
                   <div className="cd-eyebrow">
                     {isFirstSlide
                       ? (projectData.meta.tags || []).join(" · ")
@@ -822,20 +1066,17 @@ export default function ProjectDetails({ projectData }) {
                   </div>
                 )}
 
-                <h2 className={`portfolio-title ${skin ? "cd-title" : ""}`}>
+                <h2 className={`portfolio-title cd-title ${T.caps ? "is-caps" : ""}`}>
                   {section.title}
                 </h2>
 
-                {skin && section.tagline && (
-                  <p className="cd-tagline">{section.tagline}</p>
-                )}
+                {section.tagline && <p className="cd-tagline">{section.tagline}</p>}
 
                 <div className="brief-description project-copy">
                   {renderFormattedText(parsed.intro)}
                 </div>
 
-                {skin &&
-                  section.showPalette &&
+                {section.showPalette &&
                   Array.isArray(projectData.meta.palette) && (
                     <div className="cd-swatches">
                       {projectData.meta.palette.map((c) => (
@@ -865,9 +1106,9 @@ export default function ProjectDetails({ projectData }) {
                 )}
 
                 {section.link && (
-                  <p className={`project-site-link ${skin ? "cd-cta" : ""}`}>
+                  <p className={`project-site-link ${T.stripe ? "cd-cta" : ""}`}>
                     <a
-                      data-label="clicked project link for CCS"
+                      data-label={`clicked project link for ${linkLabel}`}
                       href={section.link}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -883,12 +1124,7 @@ export default function ProjectDetails({ projectData }) {
                     <div className="project-meta-row">
                       {roleLines.length > 0 && (
                         <div className="project-meta-block project-role-block">
-                          <h3
-                            className="brief-subtitle"
-                            style={{ color: ORANGE }}
-                          >
-                            My Role
-                          </h3>
+                          <h3 className="brief-subtitle">My Role</h3>
                           <div className="section-copy">
                             {roleLines.map((line, index) => (
                               <span className="role-line" key={index}>
@@ -901,12 +1137,7 @@ export default function ProjectDetails({ projectData }) {
 
                       {toolItems.length > 0 && (
                         <div className="project-meta-block project-tools-block">
-                          <h3
-                            className="brief-subtitle"
-                            style={{ color: ORANGE }}
-                          >
-                            Tools
-                          </h3>
+                          <h3 className="brief-subtitle">Tools</h3>
                           <ToolList tools={toolItems} />
                         </div>
                       )}
@@ -916,12 +1147,21 @@ export default function ProjectDetails({ projectData }) {
 
               {/* Media Content (slides after the first) */}
               {!isFirstSlide && mediaSrc ? (
-                <div className="project-media-column">
+                <div
+                  className={`project-media-column ${
+                    mediaLeft ? "is-media-left" : ""
+                  }`}
+                >
                   <Mockup
-                    type={pickMockup(section, mediaSrc)}
+                    type={pickMockup(section, mediaSrc, T)}
                     host={hostOf(section.link)}
                   >
-                    <MediaFile src={mediaSrc} alt={section.title} controls />
+                    <MediaFile
+                      src={mediaSrc}
+                      alt={section.title}
+                      controls
+                      onZoom={setZoom}
+                    />
                   </Mockup>
                 </div>
               ) : hasImages ? (
@@ -952,6 +1192,32 @@ export default function ProjectDetails({ projectData }) {
         })}
       </motion.div>
 
+      {/* Image viewer */}
+      <AnimatePresence>
+        {zoom && (
+          <motion.div
+            className="lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setZoom(null)}
+            role="dialog"
+            aria-label={zoom.alt || "Enlarged image"}
+          >
+            <img src={zoom.src} alt={zoom.alt} />
+            <button
+              type="button"
+              className="lightbox-close"
+              onClick={() => setZoom(null)}
+              aria-label="Close enlarged image"
+            >
+              Close
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/*
         "global" is required: scoped styled-jsx styles do not reach elements
         rendered inside child components (ToolList, LabeledContent).
@@ -976,15 +1242,112 @@ export default function ProjectDetails({ projectData }) {
           left: 0;
           height: 100%;
           will-change: transform;
+          display: flex;
+        }
+
+        .canvas-tint {
+          flex: 0 0 100vw;
+          height: 100%;
         }
 
         .canvas-layer img,
-        .canvas-layer video,
-        .canvas-fallback {
+        .canvas-layer video {
           display: block;
           width: 100%;
           height: 100%;
           object-fit: cover;
+        }
+
+        /* ---------- FX art ---------- */
+        .fx-layer {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+        }
+
+        .fx-layer > * {
+          position: absolute;
+          opacity: var(--fxo, 0.4);
+        }
+
+        .fx-blob {
+          border-radius: 50%;
+          transform: translate(-50%, 0);
+          animation: fx-drift 18s ease-in-out infinite alternate;
+        }
+
+        .fx-blob.is-organic {
+          border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+        }
+
+        .fx-ring {
+          border-radius: 50%;
+          transform: translate(-50%, 0);
+          -webkit-mask-image: radial-gradient(circle, #000 38%, transparent 72%);
+          mask-image: radial-gradient(circle, #000 38%, transparent 72%);
+          animation: fx-pulse 14s ease-in-out infinite alternate;
+        }
+
+        .fx-stripes {
+          top: -20%;
+          left: -10%;
+          width: 125%;
+          height: 140%;
+          animation: fx-sway 24s ease-in-out infinite alternate;
+        }
+
+        .fx-grid {
+          inset: 0;
+          background-size: 6vw 6vw;
+          animation: fx-grid 40s linear infinite;
+        }
+
+        .fx-wave {
+          left: 0;
+          bottom: 0;
+          width: 100%;
+          animation: fx-bob 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes fx-drift {
+          from { transform: translate(-50%, 0) scale(1); }
+          to { transform: translate(calc(-50% + 4vw), -6vh) scale(1.12); }
+        }
+
+        @keyframes fx-pulse {
+          from { transform: translate(-50%, 0) scale(0.94); }
+          to { transform: translate(-50%, -3vh) scale(1.08); }
+        }
+
+        @keyframes fx-sway {
+          from { transform: translateX(0); }
+          to { transform: translateX(-6vw); }
+        }
+
+        @keyframes fx-grid {
+          from { background-position: 0 0; }
+          to { background-position: 6vw 6vw; }
+        }
+
+        @keyframes fx-bob {
+          from { transform: translateY(0); }
+          to { transform: translateY(2.5vh); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .fx-blob, .fx-ring, .fx-stripes, .fx-grid, .fx-wave { animation: none; }
+        }
+
+        /* ---------- UI chrome follows the current slide's tone ---------- */
+        .project-details-shell.tone-dark .backButton {
+          color: var(--ui-fg) !important;
+        }
+
+        .project-details-shell.tone-dark .navArrow {
+          background: var(--ui-fg) !important;
+          color: var(--ui-bg) !important;
+          border-color: var(--ui-fg) !important;
         }
 
         /* ---------- Columns ---------- */
@@ -1005,6 +1368,11 @@ export default function ProjectDetails({ projectData }) {
           flex-shrink: 0;
         }
 
+        .project-text-column-themed {
+          width: 28%;
+        }
+
+        .project-text-column-themed.project-text-column-first,
         .project-text-column-first {
           width: 37%;
           min-width: 260px;
@@ -1014,30 +1382,51 @@ export default function ProjectDetails({ projectData }) {
           flex-direction: column;
         }
 
+        .project-text-column-themed.project-text-column-logos {
+          width: 22%;
+        }
+
+        /* Media fills whatever width the text column leaves behind, so the
+           image is as large as the slide allows. */
         .project-media-column {
-          width: 74%;
-          height: 82vh;
+          flex: 1 1 0;
+          height: 84vh;
           min-width: 0;
           display: flex;
           justify-content: center;
           align-items: center;
-          flex-shrink: 1;
         }
 
-        .project-media-column img,
-        .project-media-column video,
-        .logofolio-media-column img {
-          width: 100%;
+        .project-media-column > img,
+        .project-media-column > video,
+        .project-media-column .mk img,
+        .project-media-column .mk video {
+          display: block;
+          width: auto;
           height: auto;
-          max-height: 100%;
+          max-width: 100%;
+          max-height: calc(84vh - var(--mk-pad, 0.5rem));
           object-fit: contain;
           border-radius: 12px;
-          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
-          background: #fff;
+          background: transparent;
+        }
+
+        .project-media-column > img,
+        .project-media-column > video {
+          box-shadow: 0 30px 50px -28px rgba(20, 18, 15, 0.55);
         }
 
         .project-media-column video {
           background: #000;
+        }
+
+        .project-media-column img.zoomable {
+          cursor: zoom-in;
+        }
+
+        .project-media-column img.zoomable:focus-visible {
+          outline: 2px solid var(--accent, ${ORANGE});
+          outline-offset: 3px;
         }
 
         .logofolio-media-column {
@@ -1048,6 +1437,51 @@ export default function ProjectDetails({ projectData }) {
           justify-content: center;
           align-items: center;
           flex-shrink: 1;
+        }
+
+        .logofolio-media-column img {
+          width: 100%;
+          height: auto;
+          max-height: 100%;
+          object-fit: contain;
+          border-radius: 12px;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+          background: #fff;
+        }
+
+        /* ---------- Image viewer ---------- */
+        .lightbox {
+          position: fixed;
+          inset: 0;
+          z-index: 200;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 2.5vh 2.5vw;
+          background: rgba(10, 10, 10, 0.88);
+          cursor: zoom-out;
+        }
+
+        .lightbox img {
+          max-width: 95vw;
+          max-height: 92vh;
+          width: auto;
+          height: auto;
+          object-fit: contain;
+          border-radius: 8px;
+        }
+
+        .lightbox-close {
+          position: absolute;
+          top: 1.2rem;
+          right: 1.4rem;
+          padding: 0.45rem 1rem;
+          border: 1px solid rgba(255, 255, 255, 0.5);
+          border-radius: 999px;
+          background: transparent;
+          color: #fff;
+          font-size: 0.8rem;
+          cursor: pointer;
         }
 
         /* ---------- First slide: media fills the curved area ---------- */
@@ -1062,7 +1496,7 @@ export default function ProjectDetails({ projectData }) {
           pointer-events: none;
           border-top-left-radius: 38% 55%;
           border-bottom-left-radius: 50% 45%;
-          background: #141414;
+          background: var(--ink, #141414);
         }
 
         .first-slide-media img,
@@ -1082,15 +1516,15 @@ export default function ProjectDetails({ projectData }) {
         .first-slide-media-empty {
           background: radial-gradient(
               circle at 94% 6%,
-              rgba(232, 72, 52, 0.95),
-              transparent 36%
+              var(--accent, ${ORANGE}),
+              transparent 38%
             ),
             radial-gradient(
               circle at 72% 100%,
-              rgba(232, 72, 52, 0.6),
-              transparent 40%
+              var(--accent, ${ORANGE}),
+              transparent 42%
             ),
-            #141414;
+            var(--ink, #141414);
         }
 
         /* ---------- Type ---------- */
@@ -1122,7 +1556,7 @@ export default function ProjectDetails({ projectData }) {
           flex-shrink: 0;
         }
 
-        /* Labels: always orange, larger than the section text */
+        /* Labels: accent color, larger than the section text */
         .project-details-shell .brief-subtitle {
           color: var(--accent, ${ORANGE}) !important;
           font-size: clamp(0.8rem, 0.98vw, 1rem) !important;
@@ -1221,7 +1655,8 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .project-meta-block + .project-meta-block {
-          border-left: 1px solid rgba(41, 40, 36, 0.35);
+          border-left: 1px solid currentColor;
+          border-left-color: color-mix(in srgb, var(--fg) 35%, transparent);
           padding-left: 1.1rem;
         }
 
@@ -1231,7 +1666,7 @@ export default function ProjectDetails({ projectData }) {
           white-space: nowrap;
         }
 
-        /* Tools: icons only, up to 6 per row */
+        /* Tools: icons only, up to 5 per row */
         .tool-icon-list {
           display: flex;
           flex-direction: column;
@@ -1264,7 +1699,7 @@ export default function ProjectDetails({ projectData }) {
         }
 
         .tool-tile:focus-visible {
-          outline: 2px solid ${ORANGE};
+          outline: 2px solid var(--accent, ${ORANGE});
           outline-offset: 2px;
         }
 
@@ -1285,7 +1720,7 @@ export default function ProjectDetails({ projectData }) {
         .tool-badge {
           font-size: clamp(0.5rem, 0.62vw, 0.65rem);
           font-weight: 700;
-          color: ${ORANGE};
+          color: var(--accent, ${ORANGE});
           line-height: 1;
         }
 
@@ -1315,15 +1750,7 @@ export default function ProjectDetails({ projectData }) {
           transform: translate(-50%, 0);
         }
 
-        /* ---------- Art-directed (themed) slides ---------- */
-        .project-text-column-themed {
-          width: 28%;
-        }
-
-        .project-text-column-themed.project-text-column-first {
-          width: 37%;
-        }
-
+        /* ---------- Art direction details ---------- */
         .cd-chrome {
           position: absolute;
           z-index: 2;
@@ -1366,12 +1793,18 @@ export default function ProjectDetails({ projectData }) {
         .project-details-shell .portfolio-title.cd-title {
           font-family: var(--display) !important;
           font-weight: 700;
-          text-transform: uppercase;
           font-size: clamp(1.9rem, 3.6vw, 3.4rem) !important;
-          line-height: 0.95 !important;
+          line-height: 0.98 !important;
+          letter-spacing: -0.02em;
           color: var(--fg) !important;
           text-shadow: none !important;
           margin: 0 0 0.5rem !important;
+        }
+
+        .project-details-shell .portfolio-title.cd-title.is-caps {
+          text-transform: uppercase;
+          line-height: 0.95 !important;
+          letter-spacing: 0;
         }
 
         .cd-tagline {
@@ -1437,28 +1870,35 @@ export default function ProjectDetails({ projectData }) {
           max-height: 100%;
           display: flex;
           flex-direction: column;
+          align-items: center;
           min-height: 0;
-          transform: perspective(1400px) rotateY(-5deg) rotateX(2deg);
           transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
             box-shadow 0.55s ease;
         }
 
-        .mk:hover {
+        /* Only the device frames tilt; flat images stay square so they
+           stay as large and as readable as possible. */
+        .mk-browser,
+        .mk-laptop {
+          --tilt: -5deg;
+          transform: perspective(1400px) rotateY(var(--tilt)) rotateX(2deg);
+        }
+
+        .is-media-left .mk-browser,
+        .is-media-left .mk-laptop {
+          --tilt: 5deg;
+        }
+
+        .mk-browser:hover,
+        .mk-laptop:hover {
           transform: perspective(1400px) rotateY(0deg) rotateX(0deg)
             translateY(-4px);
         }
 
-        .project-media-column .mk img,
-        .project-media-column .mk video {
-          display: block;
-          width: 100%;
-          height: auto;
-          max-height: calc(82vh - 6rem);
-          object-fit: contain;
-          border-radius: 0;
-          box-shadow: none;
-          background: #fff;
-        }
+        .mk-browser { --mk-pad: 3.5rem; }
+        .mk-laptop { --mk-pad: 7rem; }
+        .mk-card, .mk-desk, .mk-sketch { --mk-pad: 5.5rem; }
+        .mk-float { --mk-pad: 0.5rem; }
 
         /* Browser window */
         .mk-browser {
@@ -1469,9 +1909,16 @@ export default function ProjectDetails({ projectData }) {
             0 0 0 1px rgba(20, 18, 15, 0.35);
         }
 
+        .project-media-column .mk-browser img,
+        .project-media-column .mk-browser video {
+          border-radius: 0;
+          background: #fff;
+        }
+
         .mk-bar {
           display: flex;
           align-items: center;
+          align-self: stretch;
           gap: 6px;
           flex: 0 0 auto;
           height: 32px;
@@ -1501,13 +1948,11 @@ export default function ProjectDetails({ projectData }) {
 
         /* Laptop */
         .mk-laptop {
-          align-items: center;
           filter: drop-shadow(0 34px 34px rgba(20, 18, 15, 0.35));
         }
 
         .mk-lid {
           position: relative;
-          width: 100%;
           box-sizing: border-box;
           padding: 16px 10px 10px;
           border-radius: 14px 14px 4px 4px;
@@ -1528,7 +1973,7 @@ export default function ProjectDetails({ projectData }) {
 
         .project-media-column .mk-lid img {
           border-radius: 3px;
-          max-height: calc(82vh - 8rem);
+          background: #fff;
         }
 
         .mk-base {
@@ -1618,9 +2063,10 @@ export default function ProjectDetails({ projectData }) {
         }
 
         /* Floating image */
-        .mk-float img {
+        .project-media-column .mk-float img,
+        .project-media-column .mk-float video {
           border-radius: 12px;
-          box-shadow: 0 40px 60px -28px rgba(20, 18, 15, 0.55) !important;
+          box-shadow: 0 40px 60px -28px rgba(20, 18, 15, 0.55);
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1669,6 +2115,11 @@ export default function ProjectDetails({ projectData }) {
           backdrop-filter: blur(12px);
         }
 
+        .slide-pagination.is-dark {
+          border-color: rgba(255, 255, 255, 0.18);
+          background: rgba(16, 16, 18, 0.7);
+        }
+
         .slide-count {
           display: inline-flex;
           align-items: baseline;
@@ -1678,6 +2129,10 @@ export default function ProjectDetails({ projectData }) {
           font-variant-numeric: tabular-nums;
           color: #292824;
           white-space: nowrap;
+        }
+
+        .slide-pagination.is-dark .slide-count {
+          color: #f4f2ef;
         }
 
         .slide-count-window {
