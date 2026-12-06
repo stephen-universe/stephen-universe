@@ -34,7 +34,73 @@
             ],
             "opacity": 0.06
           }
-        }
+        },
+        "logos": [
+          {
+            "images": {
+              "white": "/images/logofolio/visionz-bw.png",
+              "black": "/images/logofolio/visionz-color.png"
+            },
+            "title": "Visionz & Vibez",
+            "description": "A photography identity designed to give event, portrait, and creative storytelling work a recognizable point of view. The mark balances personality with a flexible visual presence that can support different types of photography."
+          },
+          {
+            "images": {
+              "white": "/images/logofolio/eg-bw.png",
+              "black": "/images/logofolio/eg-color.png"
+            },
+            "title": "Ebony Gonsalves",
+            "description": "A personal beauty identity shaped around makeup artistry, confidence, and a polished client experience. The visual direction gives the brand a distinct signature while keeping the mark adaptable across promotional and business materials."
+          },
+          {
+            "images": {
+              "white": "/images/logofolio/islaybox-bw.png",
+              "black": "/images/logofolio/islaybox-color.png"
+            },
+            "title": "iSlay",
+            "description": "A beauty brand identity for a business centered on wigs, lashes, and hair products. The mark is designed to express confidence and self-expression while providing a recognizable foundation for the brand's product and promotional touchpoints."
+          },
+          {
+            "images": {
+              "white": "/images/logofolio/seasons-bw.png",
+              "black": "/images/logofolio/seasons-color.png"
+            },
+            "title": "Seasons",
+            "description": "A culinary identity for an upscale food and restaurant concept built around layered flavor and global seasoning. The visual direction gives the concept a distinctive personality suited to hospitality and food-focused applications."
+          },
+          {
+            "images": {
+              "white": "/images/logofolio/waggy-bw.png",
+              "black": "/images/logofolio/waggy-color.png"
+            },
+            "title": "Waggy Walks ATL",
+            "description": "An Atlanta pet-care identity covering walking, daycare, and sitting services. The mark brings warmth and approachability to a service brand where trust, care, and consistency are central to the customer relationship."
+          },
+          {
+            "images": {
+              "white": "/images/logofolio/aayd-bw.png",
+              "black": "/images/logofolio/aayd-color.png"
+            },
+            "title": "All About You Designs",
+            "description": "A custom-print identity for personalized apparel, drinkware, and creative merchandise. The visual approach supports a brand built around individual expression and made-to-order products."
+          },
+          {
+            "images": {
+              "white": "/images/logofolio/AVX-Studios-white.png",
+              "black": "/images/logofolio/AVX-Studios-black.png"
+            },
+            "title": "AVX Studios",
+            "description": "The identity for an independent creative agency working across branding, audio, visual production, and marketing. The system reflects a multidisciplinary studio with a clear, adaptable mark for client-facing and production environments."
+          },
+          {
+            "images": {
+              "white": "/images/logofolio/PN-white.png",
+              "black": "/images/logofolio/PN-black.png"
+            },
+            "title": "Patricia Nicolas",
+            "description": "A media identity developed for commentary on news, culture, trends, and social issues. The mark supports a confident editorial presence and a recognizable platform for point-of-view-driven content."
+          }
+        ]
       },
       "project": [
         {
@@ -43,227 +109,39 @@
           "description": "A collection of identity systems developed across photography, beauty, hospitality, pet care, print, creative services, and media. Each mark is built around the character of the business it represents, with a focus on recognition, versatility, and clear visual communication."
         },
         {
-          "type": "grid",
-          "title": "Identity Systems",
-          "grid": [
-            {
-              "images": {
-                "white": "/images/logofolio/visionz-bw.png",
-                "black": "/images/logofolio/visionz-color.png"
-              },
-              "title": "Visionz & Vibez",
-              "description": "A photography identity designed to give event, portrait, and creative storytelling work a recognizable point of view. The mark balances personality with a flexible visual presence that can support different types of photography."
-            },
-            {
-              "images": {
-                "white": "/images/logofolio/eg-bw.png",
-                "black": "/images/logofolio/eg-color.png"
-              },
-              "title": "Ebony Gonsalves",
-              "description": "A personal beauty identity shaped around makeup artistry, confidence, and a polished client experience. The visual direction gives the brand a distinct signature while keeping the mark adaptable across promotional and business materials."
-            },
-            {
-              "images": {
-                "white": "/images/logofolio/islaybox-bw.png",
-                "black": "/images/logofolio/islaybox-color.png"
-              },
-              "title": "iSlay",
-              "description": "A beauty brand identity for a business centered on wigs, lashes, and hair products. The mark is designed to express confidence and self-expression while providing a recognizable foundation for the brand's product and promotional touchpoints."
-            },
-            {
-              "images": {
-                "white": "/images/logofolio/seasons-bw.png",
-                "black": "/images/logofolio/seasons-color.png"
-              },
-              "title": "Seasons",
-              "description": "A culinary identity for an upscale food and restaurant concept built around layered flavor and global seasoning. The visual direction gives the concept a distinctive personality suited to hospitality and food-focused applications."
-            },
-            {
-              "images": {
-                "white": "/images/logofolio/waggy-bw.png",
-                "black": "/images/logofolio/waggy-color.png"
-              },
-              "title": "Waggy Walks ATL",
-              "description": "An Atlanta pet-care identity covering walking, daycare, and sitting services. The mark brings warmth and approachability to a service brand where trust, care, and consistency are central to the customer relationship."
-            },
-            {
-              "images": {
-                "white": "/images/logofolio/aayd-bw.png",
-                "black": "/images/logofolio/aayd-color.png"
-              },
-              "title": "All About You Designs",
-              "description": "A custom-print identity for personalized apparel, drinkware, and creative merchandise. The visual approach supports a brand built around individual expression and made-to-order products."
-            },
-            {
-              "images": {
-                "white": "/images/logofolio/AVX-Studios-white.png",
-                "black": "/images/logofolio/AVX-Studios-black.png"
-              },
-              "title": "AVX Studios",
-              "description": "The identity for an independent creative agency working across branding, audio, visual production, and marketing. The system reflects a multidisciplinary studio with a clear, adaptable mark for client-facing and production environments."
-            },
-            {
-              "images": {
-                "white": "/images/logofolio/PN-white.png",
-                "black": "/images/logofolio/PN-black.png"
-              },
-              "title": "Patricia Nicolas",
-              "description": "A media identity developed for commentary on news, culture, trends, and social issues. The mark supports a confident editorial presence and a recognizable platform for point-of-view-driven content."
-            }
-          ]
+          "type": "overview",
+          "title": "Brand Marks",
+          "tone": "light"
         },
         {
-          "type": "wall",
-          "title": "The Collection",
-          "tiles": [
-            "/images/logofolio/visionz-color.png",
-            "/images/logofolio/visionz-bw.png",
-            "/images/logofolio/eg-color.png",
-            "/images/logofolio/eg-bw.png",
-            "/images/logofolio/islaybox-color.png",
-            "/images/logofolio/islaybox-bw.png",
-            "/images/logofolio/seasons-color.png",
-            "/images/logofolio/seasons-bw.png",
-            "/images/logofolio/waggy-color.png",
-            "/images/logofolio/waggy-bw.png",
-            "/images/logofolio/aayd-color.png",
-            "/images/logofolio/aayd-bw.png",
-            "/images/logofolio/AVX-Studios-black.png",
-            "/images/logofolio/AVX-Studios-white.png",
-            "/images/logofolio/PN-black.png",
-            "/images/logofolio/PN-white.png"
-          ]
+          "type": "index",
+          "title": "Identity Index"
         },
         {
-          "type": "spotlight",
-          "title": "Visionz & Vibez",
-          "description": "A photography identity designed to give event, portrait, and creative storytelling work a recognizable point of view. The mark balances personality with a flexible visual presence that can support different types of photography.",
-          "images": {
-            "white": "/images/logofolio/visionz-bw.png",
-            "black": "/images/logofolio/visionz-color.png"
-          }
+          "type": "mosaic",
+          "title": "The Collage"
         },
         {
-          "type": "promo",
-          "title": "Visionz & Vibez",
-          "description": "Promotional concept mockups: outdoor, merchandise and print.",
-          "images": {
-            "white": "/images/logofolio/visionz-bw.png",
-            "black": "/images/logofolio/visionz-color.png"
-          }
+          "type": "guide",
+          "title": "Logo Presentation"
         },
         {
-          "type": "applications",
-          "title": "Ebony Gonsalves",
-          "description": "A personal beauty identity shaped around makeup artistry, confidence, and a polished client experience. The visual direction gives the brand a distinct signature while keeping the mark adaptable across promotional and business materials.",
-          "images": {
-            "white": "/images/logofolio/eg-bw.png",
-            "black": "/images/logofolio/eg-color.png"
-          }
+          "type": "versions",
+          "title": "Logo Versions",
+          "tone": "light"
         },
         {
-          "type": "construction",
-          "title": "iSlay",
-          "description": "A beauty brand identity for a business centered on wigs, lashes, and hair products. The mark is designed to express confidence and self-expression while providing a recognizable foundation for the brand's product and promotional touchpoints.",
-          "images": {
-            "white": "/images/logofolio/islaybox-bw.png",
-            "black": "/images/logofolio/islaybox-color.png"
-          }
+          "type": "angled",
+          "title": "Brand Sheets",
+          "tone": "light"
         },
         {
-          "type": "spotlight",
-          "title": "Seasons",
-          "description": "A culinary identity for an upscale food and restaurant concept built around layered flavor and global seasoning. The visual direction gives the concept a distinctive personality suited to hospitality and food-focused applications.",
-          "images": {
-            "white": "/images/logofolio/seasons-bw.png",
-            "black": "/images/logofolio/seasons-color.png"
-          }
+          "type": "print",
+          "title": "In Print"
         },
         {
-          "type": "promo",
-          "title": "Seasons",
-          "description": "Promotional concept mockups: outdoor, merchandise and print.",
-          "images": {
-            "white": "/images/logofolio/seasons-bw.png",
-            "black": "/images/logofolio/seasons-color.png"
-          }
-        },
-        {
-          "type": "sheet",
-          "title": "Contact Sheet",
-          "tiles": [
-            "/images/logofolio/visionz-color.png",
-            "/images/logofolio/visionz-bw.png",
-            "/images/logofolio/eg-color.png",
-            "/images/logofolio/eg-bw.png",
-            "/images/logofolio/islaybox-color.png",
-            "/images/logofolio/islaybox-bw.png",
-            "/images/logofolio/seasons-color.png",
-            "/images/logofolio/seasons-bw.png",
-            "/images/logofolio/waggy-color.png",
-            "/images/logofolio/waggy-bw.png",
-            "/images/logofolio/aayd-color.png",
-            "/images/logofolio/aayd-bw.png",
-            "/images/logofolio/AVX-Studios-black.png",
-            "/images/logofolio/AVX-Studios-white.png",
-            "/images/logofolio/PN-black.png",
-            "/images/logofolio/PN-white.png"
-          ]
-        },
-        {
-          "type": "applications",
-          "title": "Waggy Walks ATL",
-          "description": "An Atlanta pet-care identity covering walking, daycare, and sitting services. The mark brings warmth and approachability to a service brand where trust, care, and consistency are central to the customer relationship.",
-          "images": {
-            "white": "/images/logofolio/waggy-bw.png",
-            "black": "/images/logofolio/waggy-color.png"
-          }
-        },
-        {
-          "type": "construction",
-          "title": "All About You Designs",
-          "description": "A custom-print identity for personalized apparel, drinkware, and creative merchandise. The visual approach supports a brand built around individual expression and made-to-order products.",
-          "images": {
-            "white": "/images/logofolio/aayd-bw.png",
-            "black": "/images/logofolio/aayd-color.png"
-          }
-        },
-        {
-          "type": "spotlight",
-          "title": "AVX Studios",
-          "description": "The identity for an independent creative agency working across branding, audio, visual production, and marketing. The system reflects a multidisciplinary studio with a clear, adaptable mark for client-facing and production environments.",
-          "images": {
-            "white": "/images/logofolio/AVX-Studios-white.png",
-            "black": "/images/logofolio/AVX-Studios-black.png"
-          }
-        },
-        {
-          "type": "promo",
-          "title": "AVX Studios",
-          "description": "Promotional concept mockups: outdoor, merchandise and print.",
-          "images": {
-            "white": "/images/logofolio/AVX-Studios-white.png",
-            "black": "/images/logofolio/AVX-Studios-black.png"
-          }
-        },
-        {
-          "type": "applications",
-          "title": "Patricia Nicolas",
-          "description": "A media identity developed for commentary on news, culture, trends, and social issues. The mark supports a confident editorial presence and a recognizable platform for point-of-view-driven content.",
-          "images": {
-            "white": "/images/logofolio/PN-white.png",
-            "black": "/images/logofolio/PN-black.png"
-          }
-        },
-        {
-          "type": "specimen",
-          "title": "Typography",
-          "words": [
-            "VISIONZ",
-            "SEASONS",
-            "WAGGY",
-            "AVX"
-          ]
+          "type": "system",
+          "title": "Space and Type"
         }
       ]
     },
@@ -304,13 +182,12 @@
           "stripe": false,
           "caps": false,
           "fx": {
-            "kind": "blobs",
+            "kind": "network",
             "colors": [
               "#E84834",
-              "#FF8A5C",
-              "#FFB199"
+              "#101012"
             ],
-            "opacity": 0.45
+            "opacity": 0.28
           }
         }
       },
@@ -542,9 +419,9 @@
           "paper": "#F3FFEE",
           "accentDark": "#3CF013",
           "accentLight": "#0A8A00",
-          "display": "'Anton', sans-serif",
+          "display": "'League Spartan', sans-serif",
           "body": "'Archivo', sans-serif",
-          "fonts": "https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&display=swap",
+          "fonts": "https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Archivo:wght@400;500;600&display=swap",
           "layout": "alternate",
           "mockup": "float",
           "chrome": true,
@@ -560,7 +437,7 @@
             ],
             "opacity": 0.55
           },
-          "titleWeight": 400
+          "titleWeight": 800
         }
       },
       "project": [
@@ -964,9 +841,9 @@
           "accentDark": "#D21034",
           "accentLight": "#00209F",
           "stripeB": "#00209F",
-          "display": "'Big Shoulders Display', sans-serif",
+          "display": "'Anton', sans-serif",
           "body": "'Archivo', sans-serif",
-          "fonts": "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Archivo:wght@400;500;600&display=swap",
+          "fonts": "https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&display=swap",
           "layout": "alternate",
           "mockup": "float",
           "chrome": true,
@@ -979,7 +856,8 @@
               "#D21034"
             ],
             "opacity": 0.22
-          }
+          },
+          "titleWeight": 400
         }
       },
       "project": [
