@@ -1,15 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import projectDetails from "../../content/data/projects.json";
 
 export const ORANGE = "#e84834";
 
+/* ------------------------------------------------------------------ */
+/* Hard-coded filter order. A filter only appears if at least one      */
+/* project in projects.json actually has that tag, so there are never  */
+/* empty filters or "0" counts.                                        */
+/* ------------------------------------------------------------------ */
 const PREFERRED_FILTERS = [
   "Brand Identity",
   "Logo Design",
   "Product Design",
   "UI/UX",
+  "Web Design",
   "Web Development",
   "Art Direction",
   "Packaging",
@@ -32,20 +38,82 @@ export const FILTERS = [
   ...PREFERRED_FILTERS.filter((tag) => countFor(tag) > 0),
 ];
 
+/* Positioning is applied inline, not only in the stylesheet, so the bar is
+   fixed to the top of the screen even if the CSS below were not applied.
+   Adjust `top` if your header is taller or shorter. */
+const PINNED_STYLE = {
+  position: "fixed",
+  top: "clamp(4rem, 8vh, 5.5rem)",
+  left: 0,
+  right: 0,
+  zIndex: 100,
+  width: "fit-content",
+  maxWidth: "min(92vw, 980px)",
+  margin: "0 auto",
+  padding: 0,
+};
+
+/* ------------------------------------------------------------------ */
+/* Filter bar                                                          */
+/* ------------------------------------------------------------------ */
 export default function FilterBar({ active, onChange }) {
+  // Rendered straight into <html> (not <body>), so nothing on <body> or
+  // below it (transforms, filters, wrappers) can make it scroll away.
   const [mounted, setMounted] = useState(false);
+  const [inherited, setInherited] = useState(null);
+  const navRef = useRef(null);
 
   useEffect(() => {
+    // Outside <body> the bar no longer inherits the site font, so copy it.
+    const cs = getComputedStyle(document.body);
+    setInherited({
+      fontFamily: cs.fontFamily,
+      lineHeight: cs.lineHeight,
+      color: cs.color,
+    });
     setMounted(true);
   }, []);
+
+  // Safety net: if some ancestor of <body> has a transform/filter, CSS
+  // "fixed" turns into "absolute" and the bar scrolls away. This measures
+  // any drift and cancels it, so the bar always stays where it is placed.
+  useEffect(() => {
+    if (!mounted) return undefined;
+    const el = navRef.current;
+    if (!el) return undefined;
+
+    let frame = 0;
+    const pin = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        el.style.transform = "";
+        const wanted = parseFloat(getComputedStyle(el).top) || 0;
+        const drift = wanted - el.getBoundingClientRect().top;
+        if (Math.abs(drift) > 0.5) {
+          el.style.transform = `translate3d(0, ${drift}px, 0)`;
+        }
+      });
+    };
+
+    pin();
+    window.addEventListener("scroll", pin, { passive: true });
+    window.addEventListener("resize", pin);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", pin);
+      window.removeEventListener("resize", pin);
+    };
+  }, [mounted]);
 
   if (!mounted) return null;
 
   return createPortal(
     <>
       <nav
+        ref={navRef}
         className="space-filters"
-        data-bar="filterbar-body-portal"
+        data-bar="filterbar-html-portal-v4"
+        style={{ ...PINNED_STYLE, ...(inherited || {}) }}
         aria-label="Filter projects"
       >
         <div className="space-filters-track">
@@ -90,6 +158,7 @@ export default function FilterBar({ active, onChange }) {
       </nav>
 
       <style jsx global>{`
+        /* position: fixed, centered with auto margins (no transform) */
         .space-filters {
           position: fixed;
           z-index: 50;
@@ -203,6 +272,7 @@ export default function FilterBar({ active, onChange }) {
           50% { opacity: 0.45; transform: scale(0.7); }
         }
 
+        /* Small screens: one compact swipeable row instead of wrapping */
         @media (max-width: 768px) {
           .space-filters {
             max-width: 94vw;
@@ -226,6 +296,6 @@ export default function FilterBar({ active, onChange }) {
         }
       `}</style>
     </>,
-    document.body
+    document.documentElement
   );
 }
