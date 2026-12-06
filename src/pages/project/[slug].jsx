@@ -403,6 +403,65 @@ function ToolList({ tools }) {
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Mockup frames: wrap each slide image so it looks presentation-ready. */
+/* Choose one per slide with "mockup" in projects.json, or let the      */
+/* slide title pick it. Values: browser | laptop | sketch | card |      */
+/* desk | float | none                                                  */
+/* ------------------------------------------------------------------ */
+const MOCKUP_RULES = [
+  [/website|production showcase|portal|booking/i, "laptop"],
+  [/prototyp|interface|design system|screens|app\b|wireframe/i, "browser"],
+  [/sketch|exploration|ideation/i, "sketch"],
+  [/logo|identity|color|colour|typograph|palette|formats|variations/i, "card"],
+  [/stationery|kit|materials|packaging|merchandise/i, "desk"],
+];
+
+function pickMockup(section, src) {
+  if (section.mockup) return section.mockup;
+  if (isVideoSrc(src)) return "float";
+  const hit = MOCKUP_RULES.find(([re]) => re.test(section.title || ""));
+  return hit ? hit[1] : "float";
+}
+
+function hostOf(link) {
+  try {
+    return new URL(link).hostname.replace(/^www\./, "");
+  } catch (e) {
+    return "";
+  }
+}
+
+function Mockup({ type = "float", host = "", children }) {
+  if (type === "none") return children;
+
+  if (type === "browser") {
+    return (
+      <div className="mk mk-browser">
+        <div className="mk-bar" aria-hidden="true">
+          <i /> <i /> <i />
+          {host && <span className="mk-url">{host}</span>}
+        </div>
+        {children}
+      </div>
+    );
+  }
+
+  if (type === "laptop") {
+    return (
+      <div className="mk mk-laptop">
+        <div className="mk-lid">
+          <span className="mk-cam" aria-hidden="true" />
+          {children}
+        </div>
+        <div className="mk-base" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  return <div className={`mk mk-${type}`}>{children}</div>;
+}
+
 export default function ProjectDetails({ projectData }) {
   const router = useRouter();
   const { slug } = router.query;
@@ -787,7 +846,12 @@ export default function ProjectDetails({ projectData }) {
               {/* Media Content (slides after the first) */}
               {!isFirstSlide && mediaSrc ? (
                 <div className="project-media-column">
-                  <MediaFile src={mediaSrc} alt={section.title} controls />
+                  <Mockup
+                    type={pickMockup(section, mediaSrc)}
+                    host={hostOf(section.link)}
+                  >
+                    <MediaFile src={mediaSrc} alt={section.title} controls />
+                  </Mockup>
                 </div>
               ) : hasImages ? (
                 <>
@@ -1178,6 +1242,203 @@ export default function ProjectDetails({ projectData }) {
         .tool-tile.is-open .tool-tip {
           opacity: 1;
           transform: translate(-50%, 0);
+        }
+
+        /* ---------- Mockup frames ---------- */
+        .mk {
+          position: relative;
+          max-width: 100%;
+          max-height: 100%;
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          transform: perspective(1400px) rotateY(-5deg) rotateX(2deg);
+          transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+            box-shadow 0.55s ease;
+        }
+
+        .mk:hover {
+          transform: perspective(1400px) rotateY(0deg) rotateX(0deg)
+            translateY(-4px);
+        }
+
+        .project-media-column .mk img,
+        .project-media-column .mk video {
+          display: block;
+          width: 100%;
+          height: auto;
+          max-height: calc(82vh - 6rem);
+          object-fit: contain;
+          border-radius: 0;
+          box-shadow: none;
+          background: #fff;
+        }
+
+        /* Browser window */
+        .mk-browser {
+          border-radius: 12px;
+          overflow: hidden;
+          background: #1b1a18;
+          box-shadow: 0 34px 60px -24px rgba(20, 18, 15, 0.55),
+            0 0 0 1px rgba(20, 18, 15, 0.35);
+        }
+
+        .mk-bar {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          flex: 0 0 auto;
+          height: 32px;
+          padding: 0 12px;
+          background: #1b1a18;
+        }
+
+        .mk-bar i {
+          width: 9px;
+          height: 9px;
+          border-radius: 50%;
+          background: #ff5f57;
+        }
+
+        .mk-bar i:nth-child(2) { background: #febc2e; }
+        .mk-bar i:nth-child(3) { background: #28c840; }
+
+        .mk-url {
+          margin-left: 10px;
+          padding: 3px 14px;
+          border-radius: 999px;
+          background: #2b2926;
+          color: #cfc9bc;
+          font-size: 0.62rem;
+          letter-spacing: 0.02em;
+        }
+
+        /* Laptop */
+        .mk-laptop {
+          align-items: center;
+          filter: drop-shadow(0 34px 34px rgba(20, 18, 15, 0.35));
+        }
+
+        .mk-lid {
+          position: relative;
+          width: 100%;
+          box-sizing: border-box;
+          padding: 16px 10px 10px;
+          border-radius: 14px 14px 4px 4px;
+          background: #0d0d0f;
+          box-shadow: inset 0 0 0 1px #2a2a2e;
+        }
+
+        .mk-cam {
+          position: absolute;
+          top: 6px;
+          left: 50%;
+          width: 5px;
+          height: 5px;
+          margin-left: -2.5px;
+          border-radius: 50%;
+          background: #2d2d33;
+        }
+
+        .project-media-column .mk-lid img {
+          border-radius: 3px;
+          max-height: calc(82vh - 8rem);
+        }
+
+        .mk-base {
+          position: relative;
+          width: 112%;
+          height: 14px;
+          margin-top: -1px;
+          border-radius: 0 0 16px 16px;
+          background: linear-gradient(#d9dce0, #9ea3a9);
+        }
+
+        .mk-base::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 50%;
+          width: 18%;
+          height: 5px;
+          margin-left: -9%;
+          border-radius: 0 0 8px 8px;
+          background: #b3b7bd;
+        }
+
+        /* Sketch on paper with tape */
+        .mk-sketch {
+          padding: 22px;
+          background: #f7f3ea;
+          border-radius: 3px;
+          transform: rotate(-1.6deg);
+          box-shadow: 0 26px 46px -22px rgba(20, 18, 15, 0.5),
+            0 0 0 1px rgba(20, 18, 15, 0.08);
+        }
+
+        .mk-sketch:hover { transform: rotate(0deg) translateY(-4px); }
+
+        .mk-sketch::before,
+        .mk-sketch::after {
+          content: "";
+          position: absolute;
+          top: -10px;
+          width: 74px;
+          height: 22px;
+          background: rgba(245, 197, 24, 0.7);
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .mk-sketch::before { left: 18px; transform: rotate(-6deg); }
+        .mk-sketch::after { right: 18px; transform: rotate(5deg); }
+
+        /* Brand board card with print crop marks */
+        .mk-card {
+          padding: 26px;
+          background: #fff;
+          border-radius: 14px;
+          box-shadow: 0 34px 60px -26px rgba(20, 18, 15, 0.5),
+            0 0 0 1px rgba(20, 18, 15, 0.08);
+        }
+
+        .mk-card::before,
+        .mk-card::after {
+          content: "";
+          position: absolute;
+          width: 18px;
+          height: 18px;
+          border: 0 solid rgba(20, 18, 15, 0.45);
+        }
+
+        .mk-card::before { top: 8px; left: 8px; border-top-width: 1.5px; border-left-width: 1.5px; }
+        .mk-card::after { bottom: 8px; right: 8px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+        /* Desk surface */
+        .mk-desk {
+          padding: 26px;
+          border-radius: 16px;
+          background: radial-gradient(
+              ellipse at 30% 20%,
+              rgba(255, 255, 255, 0.1),
+              transparent 60%
+            ),
+            linear-gradient(135deg, #3a3128, #221c16);
+          box-shadow: 0 34px 60px -26px rgba(20, 18, 15, 0.6);
+        }
+
+        .project-media-column .mk-desk img {
+          border-radius: 4px;
+          box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Floating image */
+        .mk-float img {
+          border-radius: 12px;
+          box-shadow: 0 40px 60px -28px rgba(20, 18, 15, 0.55) !important;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .mk { transition: none; }
         }
 
         /* ---------- Misc ---------- */
