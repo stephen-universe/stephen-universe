@@ -5,6 +5,12 @@ import projectDetails from "../../content/data/projects.json";
 
 export const ORANGE = "#e84834";
 
+/* false = the bar is a normal block above the first project. It takes up
+           its own space, scrolls away with the page, and can never cover
+           a project title.
+   true  = the bar is fixed to the top of the screen and follows you. */
+export const FILTER_BAR_PINNED = false;
+
 /* ------------------------------------------------------------------ */
 /* Hard-coded filter order. A filter only appears if at least one      */
 /* project in projects.json actually has that tag, so there are never  */
@@ -78,7 +84,7 @@ export default function FilterBar({ active, onChange }) {
   // "fixed" turns into "absolute" and the bar scrolls away. This measures
   // any drift and cancels it, so the bar always stays where it is placed.
   useEffect(() => {
-    if (!mounted) return undefined;
+    if (!FILTER_BAR_PINNED || !mounted) return undefined;
     const el = navRef.current;
     if (!el) return undefined;
 
@@ -107,13 +113,14 @@ export default function FilterBar({ active, onChange }) {
 
   if (!mounted) return null;
 
-  return createPortal(
+  const content = (
     <>
-      <nav
+      <div
         ref={navRef}
-        className="space-filters"
+        role="group"
+        className={`space-filters ${FILTER_BAR_PINNED ? "is-pinned" : "is-static"}`}
         data-bar="filterbar-html-portal-v4"
-        style={{ ...PINNED_STYLE, ...(inherited || {}) }}
+        style={FILTER_BAR_PINNED ? { ...PINNED_STYLE, ...(inherited || {}) } : undefined}
         aria-label="Filter projects"
       >
         <div className="space-filters-track">
@@ -155,20 +162,29 @@ export default function FilterBar({ active, onChange }) {
             );
           })}
         </div>
-      </nav>
+      </div>
 
       <style jsx global>{`
-        /* position: fixed, centered with auto margins (no transform) */
         .space-filters {
-          position: fixed;
           z-index: 50;
-          top: clamp(4rem, 8vh, 5.5rem);
-          left: 0;
-          right: 0;
           width: fit-content;
           max-width: min(92vw, 980px);
           margin: 0 auto;
           padding: 0;
+        }
+
+        /* Normal block above the first project: scrolls with the page */
+        .space-filters.is-static {
+          position: relative;
+          margin: 0 auto 2.5rem;
+        }
+
+        /* Fixed to the top of the screen (when FILTER_BAR_PINNED = true) */
+        .space-filters.is-pinned {
+          position: fixed;
+          top: clamp(4rem, 8vh, 5.5rem);
+          left: 0;
+          right: 0;
         }
 
         .space-filters-track {
@@ -295,7 +311,10 @@ export default function FilterBar({ active, onChange }) {
           .space-chip.is-active .space-chip-star { animation: none; }
         }
       `}</style>
-    </>,
-    document.documentElement
+    </>
   );
+
+  return FILTER_BAR_PINNED
+    ? createPortal(content, document.documentElement)
+    : content;
 }
