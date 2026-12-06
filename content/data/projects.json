@@ -181,7 +181,23 @@
           "Adobe InDesign",
           "Figma"
         ],
-        "tags": ["Brand Identity", "Logo Design", "Web Design", "Web Development", "Print"]
+        "tags": ["Brand Identity", "Logo Design", "Web Design", "Web Development", "Print"],
+        "theme": {
+          "mode": "alternate",
+          "short": "CCS",
+          "ink": "#14120F",
+          "paper": "#F3EFE6",
+          "accentDark": "#F5C518",
+          "accentLight": "#6F3B1F",
+          "display": "'Barlow Condensed', sans-serif",
+          "body": "Barlow, sans-serif",
+          "fonts": "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap"
+        },
+        "palette": [
+          { "name": "Canary", "color": "#F5C518" },
+          { "name": "Chestnut", "color": "#6F3B1F" },
+          { "name": "Steel", "color": "#6B7782" }
+        ]
       },
       "project": [
         {
@@ -195,41 +211,50 @@
         {
           "image": "/images/CCS-Imagery.png",
           "title": "Visual Direction",
+          "tagline": "Structure, materials and the built environment.",
           "description": "The visual direction established the tone for a construction brand that needed to feel dependable, capable, and professional.\n\nI brought together references connected to structure, materials, and the built environment to create a visual foundation that could speak to both residential and commercial clients."
         },
         {
           "image": "/images/CCS-sketch.png",
           "title": "Identity Exploration",
+          "tagline": "Strong geometry over predictable imagery.",
           "description": "Early sketches explored emblems, framing structures, and monogram concepts drawn from the client's industry and supplied inspiration.\n\nI focused on structural forms, strong geometry, and recognizable shapes that could communicate precision and reliability without relying on predictable construction imagery."
         },
         {
           "image": "/images/CCS-prototypes.png",
           "title": "Digital Prototyping",
+          "tagline": "Refined to perform beyond the board.",
           "description": "The strongest concepts moved into digital refinement, where linework, proportion, contrast, and scalability could be evaluated.\n\nI considered how each direction would perform beyond a presentation board, including legibility at different sizes and use across signage, apparel, print, and digital layouts."
         },
         {
           "image": "/images/CCS-Logo.png",
           "title": "Logo System",
+          "tagline": "One mark, every environment.",
           "description": "The selected identity was developed into primary and alternate formats to support a range of brand environments.\n\nThe system balances a polished corporate presence with the visual strength expected of a construction company, giving the business consistent options across digital, print, apparel, and signage."
         },
         {
           "image": "/images/CCS-Identity_.png",
           "title": "Color & Typography",
+          "tagline": "Practical and business-forward.",
+          "showPalette": true,
           "description": "The color and type system reinforces the brand's practical, business-forward character.\n\nCanary yellow creates visibility, chestnut brown adds warmth and trust, and steel gray grounds the palette. A sturdy, utilitarian typeface supports clear communication across company materials."
         },
         {
           "image": "/images/CCS-kit.png",
           "title": "Stationery & Business Materials",
+          "tagline": "One coordinated system, office to job site.",
           "description": "The identity extends into the everyday materials used to represent the company with clients and partners.\n\nLetterhead, business cards, and job-site documents were designed as one coordinated system, carrying the same visual order from the office to project environments. Recycled paper was incorporated into the stationery approach."
         },
         {
           "image": "/images/CCS-Mocks.png",
           "title": "Brand in Application",
+          "tagline": "From logo to the places people meet it.",
           "description": "The identity was tested across practical, high-visibility applications including crew apparel, company gear, and banners.\n\nThese mockups show how the system moves from a logo into the environments where customers, partners, and teams encounter the business."
         },
         {
           "image": "/images/CCS-website.png",
           "title": "Website Experience",
+          "tagline": "A professional first impression.",
           "description": "The website brings the brand into a digital experience, organizing service information and project presentation around the needs of prospective clients.\n\nThe design direction prioritizes clear navigation, a professional first impression, and accessible paths for customers to learn about the company and make an inquiry.",
           "link": "https://cnsldconstruction.com"
         }
