@@ -24,9 +24,10 @@ const ROLE_MAX_CHARS = 24;
 /*  chrome   top-right "Case Study 01/09" strip + eyebrow labels        */
 /*  stripe   hazard stripe along the bottom edge                        */
 /*  caps     uppercase titles                                           */
+/*  muted    optional secondary text color on dark slides               */
 /*  fx       { kind, colors, opacity, shape } animated background       */
 /*           kinds: blobs | stripes | grid | rings | waves              */
-/*                  silk | social               */
+/*                  velvet | social | network                           */
 /* ------------------------------------------------------------------ */
 const DEFAULT_THEME = {
   mode: "light",
@@ -571,47 +572,45 @@ function FxLayer({ fx, count, speed = 0.5 }) {
   );
   const stroke = { fill: "none", strokeLinecap: "round", vectorEffect: "non-scaling-stroke" };
 
-  /* Silk: satin black hair in body waves. Each lock is a stack of soft,
-     blurred strokes (deep shadow, warm body, glossy highlight) so it reads
-     as a smooth tube catching light from above, with a brand-green rim and
-     a sheen that travels along it. Colors: shadow, body, rim, gloss. */
-  if (fx.kind === "silk") {
-    const locks = [
-      { y: 125, amp: 72, len: 215, phase: 0.3, k: 1, o: 1 },
-      { y: 205, amp: 66, len: 215, phase: 0.95, k: 0.62, o: 0.8 },
-      { y: 790, amp: 92, len: 245, phase: 2.6, k: 1.2, o: 1 },
-      { y: 715, amp: 84, len: 245, phase: 3.2, k: 0.7, o: 0.75 },
-      { y: 455, amp: 50, len: 170, phase: 4.4, k: 0.5, o: 0.3 },
+  /* Velvet: black-green satin in wide, soft folds. No strands, no hard
+     edges. Each fold is a stack of heavily blurred strokes: a deep body,
+     a dark valley beneath it, a soft green sheen along the crest, and a
+     slow highlight that travels along the fold like light on fabric.
+     Colors: base black, deep green, brand green, pale highlight. */
+  if (fx.kind === "velvet") {
+    const folds = [
+      { y: 170, amp: 120, len: 360, phase: 0.2, w: 320, o: 1 },
+      { y: 470, amp: 150, len: 430, phase: 2.3, w: 380, o: 0.95 },
+      { y: 780, amp: 110, len: 340, phase: 4.2, w: 310, o: 1 },
     ];
+    const region = {
+      filterUnits: "userSpaceOnUse",
+      x: -300,
+      y: -500,
+      width: W + 600,
+      height: 1900,
+    };
     return art(
       <>
         <defs>
-          <filter id="silk-b1" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="14 7" /></filter>
-          <filter id="silk-b2" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="8 4" /></filter>
-          <filter id="silk-b3" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="3 1.5" /></filter>
+          <filter id="vel-b1" {...region}><feGaussianBlur stdDeviation="60 34" /></filter>
+          <filter id="vel-b2" {...region}><feGaussianBlur stdDeviation="26 14" /></filter>
+          <filter id="vel-b3" {...region}><feGaussianBlur stdDeviation="9 5" /></filter>
         </defs>
-        {locks.map((lk, l) => {
+        <rect x="0" y="0" width={W} height="900" fill={c(0)} />
+        {folds.map((f, l) => {
           const center = (x) => {
-            const t = x / lk.len + lk.phase;
-            return lk.y + Math.sin(t) * lk.amp + Math.sin(t * 2 + 0.8) * lk.amp * 0.16;
+            const t = x / f.len + f.phase;
+            return f.y + Math.sin(t) * f.amp + Math.sin(t * 0.5 + 1.3) * f.amp * 0.35;
           };
-          const at = (dy) => line((x) => center(x) + dy, 20);
-          const w = (n) => n * lk.k;
+          const at = (dy) => line((x) => center(x) + dy, 24);
           return (
-            <g key={l} className="fx-flow" style={{ animationDelay: `${-l * 3.3}s`, opacity: lk.o }}>
-              <path {...stroke} d={at(0)} stroke={c(0)} strokeWidth={w(190)} />
-              <path {...stroke} d={at(-6)} stroke={c(1)} strokeOpacity="0.9" strokeWidth={w(140)} filter="url(#silk-b1)" />
-              <path {...stroke} d={at(-16)} stroke={c(3)} strokeOpacity="0.14" strokeWidth={w(96)} filter="url(#silk-b1)" />
-              <path {...stroke} d={at(-24)} stroke={c(3)} strokeOpacity="0.3" strokeWidth={w(50)} filter="url(#silk-b2)" />
-              <path {...stroke} d={at(-30)} stroke={c(3)} strokeOpacity="0.7" strokeWidth={w(12)} filter="url(#silk-b3)" />
-              <path {...stroke} className="fx-sheen" d={at(-30)} stroke={c(3)} strokeOpacity="0.9" strokeWidth={w(20)} filter="url(#silk-b2)" />
-              <path {...stroke} d={at(w(78))} stroke={c(2)} strokeOpacity="0.55" strokeWidth="4" filter="url(#silk-b3)" />
-              {Array.from({ length: 22 }).map((_, k) => {
-                const u = (k / 21 - 0.5) * w(150);
-                return (
-                  <path key={k} {...stroke} d={at(u + Math.sin(k * 7.3) * 2)} stroke={c(k % 4 === 0 ? 3 : 1)} strokeOpacity={0.07 + 0.2 * Math.cos((u / w(150)) * Math.PI)} strokeWidth="1" />
-                );
-              })}
+            <g key={l} className="fx-flow" style={{ animationDelay: `${-l * 4.1}s`, opacity: f.o }}>
+              <path {...stroke} d={at(0)} stroke={c(1)} strokeOpacity="0.9" strokeWidth={f.w} filter="url(#vel-b1)" />
+              <path {...stroke} d={at(f.w * 0.42)} stroke={c(0)} strokeOpacity="0.95" strokeWidth={f.w * 0.55} filter="url(#vel-b1)" />
+              <path {...stroke} d={at(-f.w * 0.22)} stroke={c(2)} strokeOpacity="0.2" strokeWidth={f.w * 0.22} filter="url(#vel-b2)" />
+              <path {...stroke} d={at(-f.w * 0.27)} stroke={c(3)} strokeOpacity="0.1" strokeWidth={f.w * 0.07} filter="url(#vel-b3)" />
+              <path {...stroke} className="fx-sheen" d={at(-f.w * 0.24)} stroke={c(2)} strokeOpacity="0.35" strokeWidth={f.w * 0.12} filter="url(#vel-b2)" />
             </g>
           );
         })}
@@ -1146,10 +1145,12 @@ export default function ProjectDetails({ projectData }) {
   };
 
   const scrollRef = useRef(null);
+  const firstColRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showInstruction, setShowInstruction] = useState(true);
   const [isPortrait, setIsPortrait] = useState(false);
   const [zoom, setZoom] = useState(null);
+  const [moreBelow, setMoreBelow] = useState(false);
 
   // Per-project background from meta.background (image, gif or video).
   // When set, it replaces the generated fx layer.
@@ -1177,8 +1178,9 @@ export default function ProjectDetails({ projectData }) {
       fg: dark ? T.paper : T.ink,
       vars: {
         "--fg": dark ? T.paper : T.ink,
-        "--muted": dark ? "#B9B4A8" : "#4A463E",
+        "--muted": dark ? T.muted || "#B9B4A8" : T.mutedLight || "#4A463E",
         "--accent": dark ? T.accentDark : T.accentLight,
+        "--slide-bg": dark ? T.ink : T.paper,
         "--stripe-a": T.accentDark,
         "--stripe-b": T.stripeB || T.ink,
         "--display": T.display,
@@ -1224,8 +1226,47 @@ export default function ProjectDetails({ projectData }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [zoom]);
 
+  // First slide: show the pulsing arrow only while the left panel has more
+  // content below the fold.
+  useEffect(() => {
+    const el = firstColRef.current;
+    if (!el) return undefined;
+
+    const check = () =>
+      setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 12);
+
+    check();
+    el.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+
+    let ro;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(check);
+      ro.observe(el);
+      Array.from(el.children).forEach((child) => ro.observe(child));
+    }
+
+    // Fonts and images can change the height after first paint.
+    const timer = setTimeout(check, 600);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(check).catch(() => {});
+    }
+
+    return () => {
+      el.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      clearTimeout(timer);
+      if (ro) ro.disconnect();
+    };
+  }, [slug, content.length]);
+
+  const scrollPanelDown = () => {
+    const el = firstColRef.current;
+    if (el) el.scrollBy({ top: el.clientHeight * 0.8, behavior: "smooth" });
+  };
+
   // ---------------------------------------------------------------
-  // HORIZONTAL SCROLL CODE: UNCHANGED FROM ORIGINAL
+  // HORIZONTAL SCROLL CODE
   // ---------------------------------------------------------------
 
   // Navigation functions
@@ -1265,13 +1306,24 @@ export default function ProjectDetails({ projectData }) {
     return () => container.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Wheel handling for horizontal scroll
+  // Wheel handling for horizontal scroll. A text panel that still has room
+  // to scroll in the wheel's direction scrolls itself first; once it hits
+  // the top or bottom, the wheel moves the slides again.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
 
     const handleWheel = (e) => {
       if (e.deltaY === 0) return;
+
+      const panel = e.target.closest ? e.target.closest(".project-text-column") : null;
+      if (panel && panel.scrollHeight > panel.clientHeight + 1) {
+        const atTop = panel.scrollTop <= 0;
+        const atBottom =
+          panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
+        if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) return;
+      }
+
       e.preventDefault();
       el.scrollLeft += e.deltaY;
     };
@@ -1463,7 +1515,7 @@ export default function ProjectDetails({ projectData }) {
         </div>
       </nav>
 
-      {/* Slides Container: UNCHANGED FROM ORIGINAL */}
+      {/* Slides Container */}
       <motion.div
         ref={scrollRef}
         initial={{ scale: 0.95, opacity: 0 }}
@@ -1562,6 +1614,7 @@ export default function ProjectDetails({ projectData }) {
               {/* Text Content */}
               {!boardType && (
               <div
+                ref={isFirstSlide ? firstColRef : undefined}
                 className={`project-text-column project-text-column-themed ${
                   isFirstSlide ? "project-text-column-first" : ""
                 } ${hasImages ? "project-text-column-logos" : ""} ${
@@ -1682,6 +1735,35 @@ export default function ProjectDetails({ projectData }) {
                       )}
                     </div>
                   )}
+
+                {/* Pulsing arrow: tells people the left panel scrolls */}
+                {isFirstSlide && (
+                  <div
+                    className={`scroll-cue ${moreBelow ? "is-on" : ""}`}
+                    aria-hidden={!moreBelow}
+                  >
+                    <button
+                      type="button"
+                      className="scroll-cue-btn"
+                      aria-label="Scroll down for more"
+                      title="Scroll down for more"
+                      tabIndex={moreBelow ? 0 : -1}
+                      onClick={scrollPanelDown}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M5 9l7 7 7-7" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
               </div>
               )}
 
@@ -2571,6 +2653,87 @@ export default function ProjectDetails({ projectData }) {
         .tool-tile.is-open .tool-tip {
           opacity: 1;
           transform: translate(-50%, 0);
+        }
+
+        /* ---------- Scroll cue: pulsing arrow on the first slide ---------- */
+        /* Sticks to the bottom of the scrolling left panel, takes no space,
+           and fades out once the person reaches the end. Colors come from the
+           project's own accent so it matches the art direction. */
+        .scroll-cue {
+          position: sticky;
+          bottom: 0;
+          flex: 0 0 0;
+          height: 0;
+          align-self: stretch;
+          z-index: 6;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.35s ease;
+        }
+
+        .scroll-cue.is-on {
+          opacity: 1;
+        }
+
+        .scroll-cue-btn {
+          position: absolute;
+          left: 50%;
+          bottom: 0.6rem;
+          width: 2.6rem;
+          height: 2.6rem;
+          margin-left: -1.3rem;
+          display: grid;
+          place-items: center;
+          padding: 0;
+          border: 1.5px solid var(--accent, ${ORANGE});
+          border-radius: 50%;
+          background: color-mix(in srgb, var(--slide-bg, #000) 82%, transparent);
+          color: var(--accent, ${ORANGE});
+          cursor: pointer;
+          pointer-events: none;
+          -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+          animation: cue-bob 1.6s ease-in-out infinite;
+        }
+
+        .scroll-cue.is-on .scroll-cue-btn {
+          pointer-events: auto;
+        }
+
+        .scroll-cue-btn::after {
+          content: "";
+          position: absolute;
+          inset: -1.5px;
+          border: 1.5px solid var(--accent, ${ORANGE});
+          border-radius: 50%;
+          pointer-events: none;
+          animation: cue-ring 1.6s ease-out infinite;
+        }
+
+        .scroll-cue-btn svg {
+          width: 1.1rem;
+          height: 1.1rem;
+          display: block;
+        }
+
+        .scroll-cue-btn:focus-visible {
+          outline: 2px solid var(--accent, ${ORANGE});
+          outline-offset: 3px;
+        }
+
+        @keyframes cue-bob {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(6px); }
+        }
+
+        @keyframes cue-ring {
+          0% { transform: scale(1); opacity: 0.7; }
+          100% { transform: scale(1.8); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .scroll-cue-btn,
+          .scroll-cue-btn::after { animation: none; }
         }
 
         /* ---------- Art direction details ---------- */
