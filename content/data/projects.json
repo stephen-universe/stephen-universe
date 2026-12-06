@@ -426,10 +426,12 @@
         "theme": {
           "mode": "dark",
           "short": "Issentials",
-          "ink": "#060504",
-          "paper": "#F6F1EC",
+          "ink": "#030704",
+          "paper": "#F4FFF0",
+          "muted": "#A9C4A4",
           "accentDark": "#3CF013",
-          "accentLight": "#0A8A00",
+          "accentLight": "#1FA800",
+          "trim": "#3CF013",
           "display": "'Bodoni Moda', Didot, 'Bodoni 72', serif",
           "body": "'Archivo', sans-serif",
           "fonts": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Archivo:wght@400;500;600&display=swap",
@@ -438,17 +440,17 @@
           "chrome": true,
           "stripe": false,
           "caps": false,
+          "titleWeight": 500,
           "fx": {
-            "kind": "silk",
+            "kind": "velvet",
             "colors": [
-              "#241812",
-              "#5A4033",
+              "#020603",
+              "#0B3D14",
               "#3CF013",
-              "#FFF6EC"
+              "#D4FFC4"
             ],
             "opacity": 1
-          },
-          "titleWeight": 500
+          }
         }
       },
       "project": [
@@ -462,37 +464,51 @@
         },
         {
           "image": "/images/Issentials-Brand-Identity.png",
+          "chapter": "01 · The Signature",
           "title": "Brand Identity",
+          "tagline": "A name worth remembering.",
           "description": "The identity created a recognizable foundation for the business and its customer-facing communications.\n\nI focused on a visual system that could carry across promotional graphics, business materials, and service information while giving the brand a consistent presence as it grew."
         },
         {
           "image": "/images/Issentials-Art-Direction.png",
+          "chapter": "02 · The Look",
           "title": "Art Direction",
+          "tagline": "Polished, glossy, unmistakable.",
           "description": "Art direction established how the brand should look and feel across beauty-focused imagery and promotional content.\n\nComposition, imagery, typography, and layout worked together to create a polished presentation aligned with the hair and lash space."
         },
         {
           "image": "/images/Issentials-Marketing-Materials.png",
+          "chapter": "03 · The Voice",
           "title": "Marketing Materials",
+          "tagline": "Every service, one signature.",
           "description": "A collection of creative assets designed to communicate the business's services and present the brand consistently.\n\nEach piece translated the identity into a practical marketing touchpoint, giving the owner a cohesive set of materials to use across business communications."
         },
         {
           "image": "/images/Issentials-Campaign-Creatives.png",
+          "chapter": "04 · The Launch",
           "title": "Promotional Campaigns",
+          "tagline": "Offers that still feel like the brand.",
           "description": "Campaign creative supported the promotion of hair and lash services as the business continued to develop its offerings.\n\nThe design approach kept each promotion connected to the larger identity, balancing the specific message of an offer with a recognizable brand presentation."
         },
         {
           "image": "/images/Issentials-Service-Expansion.png",
+          "chapter": "05 · The Growth",
           "title": "Supporting Brand Growth",
+          "tagline": "Hair. Lashes. Learning. One brand.",
           "description": "As the business expanded beyond its original hair services, the creative work needed to communicate a broader offer without fragmenting the brand.\n\nThe identity and marketing materials provided a consistent foundation for presenting lash services and professional education as part of the same growing business."
         },
         {
           "image": "/images/Issentials-Education.png",
+          "chapter": "06 · The University",
           "title": "Beauty Education",
+          "tagline": "From client chair to classroom.",
           "description": "The brand's education offering introduced a new communication need: presenting courses for hairstylists and aspiring entrepreneurs interested in creating wigs from scratch and building their own businesses.\n\nMarketing creative helped frame education as a natural extension of the brand's expertise and service offering."
         },
         {
           "image": "/images/Issentials-Brand-Showcase.png",
+          "chapter": "07 · The Whole Picture",
           "title": "Brand Showcase",
+          "tagline": "Consistent, beautiful, ready to grow.",
           "description": "The identity, art direction, and marketing applications come together as a cohesive brand presentation.\n\nThis selection shows how a consistent creative foundation can support a business across services, promotions, and educational opportunities while allowing its offer to evolve."
         }
       ]
