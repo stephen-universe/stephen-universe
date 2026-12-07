@@ -11,17 +11,22 @@ export const ORANGE = "#e84834";
    true  = the bar is fixed to the top of the screen and follows you. */
 export const FILTER_BAR_PINNED = false;
 
+/* Stacking order. The slide-out nav must sit above the filter bar, so keep
+   its z-index higher than these (nav at 1000 or more is safe). */
+const BAR_Z_PINNED = 20;
+
 /* ------------------------------------------------------------------ */
 /* Hard-coded filter order. A filter only appears if at least one      */
 /* project in projects.json actually has that tag, so there are never  */
 /* empty filters or "0" counts.                                        */
+/* "Web Development" covers both web design and development.           */
 /* ------------------------------------------------------------------ */
 const PREFERRED_FILTERS = [
   "Brand Identity",
   "Logo Design",
+  "Graphic Design",
   "Product Design",
   "UI/UX",
-  "Web Design",
   "Web Development",
   "Art Direction",
   "Packaging",
@@ -52,7 +57,7 @@ const PINNED_STYLE = {
   top: "clamp(4rem, 8vh, 5.5rem)",
   left: 0,
   right: 0,
-  zIndex: 100,
+  zIndex: BAR_Z_PINNED,
   width: "fit-content",
   maxWidth: "min(92vw, 980px)",
   margin: "0 auto",
@@ -119,7 +124,7 @@ export default function FilterBar({ active, onChange }) {
         ref={navRef}
         role="group"
         className={`space-filters ${FILTER_BAR_PINNED ? "is-pinned" : "is-static"}`}
-        data-bar="filterbar-html-portal-v4"
+        data-bar="filterbar-html-portal-v5"
         style={FILTER_BAR_PINNED ? { ...PINNED_STYLE, ...(inherited || {}) } : undefined}
         aria-label="Filter projects"
       >
@@ -166,22 +171,24 @@ export default function FilterBar({ active, onChange }) {
 
       <style jsx global>{`
         .space-filters {
-          z-index: 50;
           width: fit-content;
           max-width: min(92vw, 980px);
           margin: 0 auto;
           padding: 0;
         }
 
-        /* Normal block above the first project: scrolls with the page */
+        /* Normal block above the first project: scrolls with the page.
+           No z-index on purpose, so the slide-out nav always paints over it. */
         .space-filters.is-static {
           position: relative;
+          z-index: auto;
           margin: 0 auto 2.5rem;
         }
 
         /* Fixed to the top of the screen (when FILTER_BAR_PINNED = true) */
         .space-filters.is-pinned {
           position: fixed;
+          z-index: ${BAR_Z_PINNED};
           top: clamp(4rem, 8vh, 5.5rem);
           left: 0;
           right: 0;
