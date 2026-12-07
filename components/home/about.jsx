@@ -356,27 +356,28 @@ const FlightPath = ({ containerRef }) => {
 /* mirror loop, so it travels up and then retraces the exact path down. */
 /* ------------------------------------------------------------------ */
 
-const HEAD_TILT = 12; // degrees. The image is flipped to face left, so this tilts to match.
+const HEAD_TILT = 12; // degrees. The image file itself already faces left, so this tilts to match.
 const HEAD_FLOAT = 5; // % of the head's own height, so the bob scales with the screen
 
 const FloatingHead = ({ src = "/images/astronaut-head.png" }) => {
   const reduceMotion = useReducedMotion();
+  // Reduced-motion visitors still get a float, just a gentler and slower one.
+  const amp = reduceMotion ? HEAD_FLOAT / 2 : HEAD_FLOAT;
 
   return (
     <div className="story-head" aria-hidden="true">
       <motion.div
         className="story-head-bob"
-        initial={false}
-        animate={
-          reduceMotion
-            ? { y: "0%" }
-            : { y: [`-${HEAD_FLOAT}%`, `${HEAD_FLOAT}%`] }
-        }
-        transition={
-          reduceMotion
-            ? undefined
-            : { duration: 3.4, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" }
-        }
+        // Note: no `initial={false}` here. With a keyframe array that makes
+        // Framer treat the last keyframe as already reached, so nothing moves.
+        initial={{ y: `-${amp}%` }}
+        animate={{ y: [`-${amp}%`, `${amp}%`] }}
+        transition={{
+          duration: reduceMotion ? 5 : 3.4,
+          ease: "easeInOut",
+          repeat: Infinity,
+          repeatType: "mirror",
+        }}
         style={{ rotate: HEAD_TILT }}
       >
         <Image
@@ -723,7 +724,6 @@ const MaskText = ({ dateString }) => {
           display: block;
           width: 100%;
           height: auto;
-          transform: scaleX(-1); /* face the other way */
         }
 
         /* The label sits above the helmet, always paints over it, and has
