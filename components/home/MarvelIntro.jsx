@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import appData from "../../content/data/home.json";
+import GemCharacter, { GEM_PLATE } from "./HatCharacters";
 
 /* ------------------------------------------------------------------ */
 /* MARVEL-STYLE INTRO                                                   */
@@ -12,12 +14,15 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 /*  ->  the whole intro collapses into the orb hero underneath.         */
 /*                                                                      */
 /* Usage (pages router):                                                */
-/*   <IntroGate name="Your Name">                                       */
-/*     {({ introDone }) => <Hero shouldAnimate={introDone} />}          */
+/*   <IntroGate>                                                        */
+/*     <Layout>...your page...</Layout>                                 */
 /*   </IntroGate>                                                       */
 /*                                                                      */
-/* The 8 gems are placeholders: swap Gem for your own character art by  */
-/* adding an `art` path to a HATS entry (see Gem below).                */
+/* No props needed: the name and tagline come from home.json.           */
+/*                                                                      */
+/* All text lives in content/data/home.json under "intro". Edit it      */
+/* there, not here. The 8 characters are drawn in HatCharacters.jsx;    */
+/* to use your own art for one, set `art` on that hat below.            */
 /* ------------------------------------------------------------------ */
 
 // Sampled from the header sky image.
@@ -31,64 +36,32 @@ const INK = SKY_TOP;
 const PAPER = "#f3efe8";
 const SESSION_KEY = "intro-played";
 
-// Two hats per beat. Each hat gets its own crystal silhouette and prop.
-const HATS = [
-  {
-    id: "graphic",
-    label: "Graphic Designer",
-    shape: "50,4 92,50 50,96 8,50",
-    glyph: ["M12 2l6 10-6 10-6-10z", "M13 12a1 1 0 1 0-2 0a1 1 0 1 0 2 0z", "M12 13v9"],
-  },
-  {
-    id: "brand",
-    label: "Brand Designer",
-    shape: "50,2 86,38 50,98 14,38",
-    glyph: ["M12 2l2.8 6.2 6.7.7-5 4.6 1.4 6.6L12 16.6l-5.9 3.5 1.4-6.6-5-4.6 6.7-.7z"],
-  },
-  {
-    id: "product",
-    label: "Product Designer",
-    shape: "27,8 73,8 97,50 73,92 27,92 3,50",
-    glyph: ["M12 2l9 5v10l-9 5-9-5V7z", "M12 12l9-5", "M12 12L3 7", "M12 12v10"],
-  },
-  {
-    id: "ux",
-    label: "UX Designer",
-    shape: "50,4 96,38 78,94 22,94 4,38",
-    glyph: ["M4 5h6v4H4z", "M14 15h6v4h-6z", "M10 7h2a2 2 0 0 1 2 2v6"],
-  },
-  {
-    id: "dev",
-    label: "Web Developer",
-    shape: "10,10 90,10 90,55 50,96 10,55",
-    glyph: ["M8 6l-6 6 6 6", "M16 6l6 6-6 6", "M14 4l-4 16"],
-  },
-  {
-    id: "research",
-    label: "Researcher",
-    shape: "50,5 96,90 4,90",
-    glyph: ["M16 10a6 6 0 1 0-12 0a6 6 0 1 0 12 0z", "M15 15l6 6"],
-  },
-  {
-    id: "marketer",
-    label: "Marketer",
-    shape: "30,6 70,6 94,40 50,96 6,40",
-    glyph: ["M3 10v4h4l8 5V5L7 10z", "M18 9a4 4 0 0 1 0 6"],
-  },
-  {
-    id: "film",
-    label: "Filmmaker",
-    shape: "34,4 66,4 96,34 96,66 66,96 34,96 4,66 4,34",
-    glyph: ["M3 9h18v11H3z", "M3 9l3-5h4L7 9", "M10 9l3-5h4l-3 5"],
-  },
-];
+// ---- text comes from home.json ("intro"), with safe fallbacks ----
+const INTRO = appData.intro || {};
+const text = (value, fallback) => (typeof value === "string" && value.trim() ? value : fallback);
 
-const BEATS = [
-  { name: "Make it", a: ORANGE, b: BLUE },
-  { name: "Shape it", a: BLUE, b: ORANGE },
-  { name: "Build it", a: ORANGE, b: BLUE },
-  { name: "Share it", a: BLUE, b: ORANGE },
-];
+// Two hats per beat. `art` is optional: "/images/gems/xyz.svg"
+const HATS = [
+  { id: "graphic", fallback: "Graphic Designer" },
+  { id: "brand", fallback: "Brand Designer" },
+  { id: "product", fallback: "Product Designer" },
+  { id: "ux", fallback: "UX Designer" },
+  { id: "dev", fallback: "Web Developer" },
+  { id: "research", fallback: "Researcher" },
+  { id: "marketer", fallback: "Marketer" },
+  { id: "film", fallback: "Filmmaker" },
+].map((h) => ({
+  id: h.id,
+  art: INTRO.art && INTRO.art[h.id],
+  label: text(INTRO.hats && INTRO.hats[h.id], h.fallback),
+}));
+
+const BEAT_FALLBACK = ["Make it", "Shape it", "Build it", "Share it"];
+const BEATS = BEAT_FALLBACK.map((name, i) => ({
+  name: text(Array.isArray(INTRO.beats) ? INTRO.beats[i] : "", name),
+  a: i % 2 ? BLUE : ORANGE,
+  b: i % 2 ? ORANGE : BLUE,
+}));
 
 // Hard cuts that speed up, like the Marvel flip.
 const FRAME_MS = [1000, 1000, 800, 800, 600, 600, 450, 450];
@@ -167,50 +140,14 @@ function Sky({ reduced }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Gem: placeholder silhouette. Add `art: "/images/gems/xyz.svg"` to a  */
-/* HATS entry to use real character art instead of the polygon.         */
+/* Gem: one character of you on a faceted gem (see HatCharacters.jsx).  */
+/* `art` swaps in your own image for that hat.                          */
 /* ------------------------------------------------------------------ */
-function Gem({ hat, tone = SKY_LOW, edge = PAPER }) {
-  const id = useId().replace(/:/g, "");
-
+function Gem({ hat, plate }) {
   if (hat.art) {
     return <img className="mi-gem" src={hat.art} alt="" aria-hidden="true" />;
   }
-
-  const pts = hat.shape.split(" ").map((p) => p.split(",").map(Number));
-
-  return (
-    <svg viewBox="0 0 100 100" className="mi-gem" aria-hidden="true">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={SKY_BOTTOM} />
-          <stop offset="1" stopColor={tone} />
-        </linearGradient>
-      </defs>
-      <polygon
-        points={hat.shape}
-        fill={`url(#${id})`}
-        stroke={edge}
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      {pts.map(([x, y], i) => (
-        <line key={i} x1="50" y1="50" x2={x} y2={y} stroke={edge} strokeOpacity=".16" strokeWidth="1" />
-      ))}
-      <g
-        transform="translate(30 30) scale(1.67)"
-        fill="none"
-        stroke={edge}
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {hat.glyph.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </g>
-    </svg>
-  );
+  return <GemCharacter id={hat.id} plate={plate || GEM_PLATE[hat.id]} />;
 }
 
 function FlipPanel({ frame }) {
@@ -272,12 +209,10 @@ function Portrait({ src }) {
   );
 }
 
-export function MarvelIntro({
-  onDone,
-  name = "Stephen-Universe",
-  tagline = "Eight Gems. Only One Universe.",
-  portraitSrc = "/images/og-cartoon.png",
-}) {
+export function MarvelIntro({ onDone }) {
+  const name = text(INTRO.name, appData.introLines && appData.introLines.line3) || "";
+  const tagline = text(INTRO.tagline, "");
+  const portraitSrc = text(INTRO.portrait, "/images/og-cartoon.png");
   const reduced = useReducedMotion();
   const [stage, setStage] = useState("open"); // open | flip | converge | title
   const [frame, setFrame] = useState(0);
@@ -334,7 +269,7 @@ export function MarvelIntro({
       className="mi-root"
       role="dialog"
       aria-modal="true"
-      aria-label="Portfolio intro"
+      aria-label={text(INTRO.dialogLabel, "Portfolio intro")}
       initial={{ clipPath: "circle(150% at 50% 44%)" }}
       animate={{ clipPath: "circle(150% at 50% 44%)" }}
       exit={{
@@ -398,7 +333,7 @@ export function MarvelIntro({
                   transition={{ duration: 0.9, delay: i * 0.07, ease: [0.2, 0.9, 0.2, 1] }}
                 >
                   <div className="mi-unspin">
-                    <Gem hat={hat} tone={i % 2 ? BLUE : ORANGE} />
+                    <Gem hat={hat} />
                   </div>
                 </motion.div>
               );
@@ -422,14 +357,14 @@ export function MarvelIntro({
               transition={{ duration: 0.7 }}
             >
               <h1>{name}</h1>
-              <p>{tagline}</p>
+              {tagline && <p>{tagline}</p>}
             </motion.div>
           )}
         </div>
       )}
 
       <button type="button" className="mi-skip" onClick={finish} data-label="skipped intro">
-        Skip <span aria-hidden="true">▸▸</span>
+        {text(INTRO.skip, "Skip")} <span aria-hidden="true">▸▸</span>
       </button>
 
       <style jsx global>{`
@@ -538,7 +473,7 @@ export function MarvelIntro({
 
         .mi-panel-gem {
           position: relative;
-          width: min(54vmin, 520px);
+          width: min(58vmin, 560px);
           margin-top: -6vh;
         }
 
@@ -618,8 +553,8 @@ export function MarvelIntro({
           position: absolute;
           left: 50%;
           top: 44%;
-          width: 13vmin;
-          margin: -6.5vmin 0 0 -6.5vmin;
+          width: 15.5vmin;
+          margin: -7.75vmin 0 0 -7.75vmin;
         }
 
         .mi-unspin {
@@ -733,10 +668,18 @@ export function MarvelIntro({
 
 /* ------------------------------------------------------------------ */
 /* IntroGate: plays once per browser session, then reveals the page.    */
-/* Children can be a function to learn when the intro has finished,     */
-/* e.g. to start your Quote's staggered fade at the right moment.       */
+/*                                                                      */
+/* Anything inside it can call useIntroDone() to learn when the intro   */
+/* has been skipped or has finished. Your quote uses this so its timed  */
+/* fade-in starts at that moment and not before.                        */
 /* ------------------------------------------------------------------ */
-export default function IntroGate({ children, ...introProps }) {
+const IntroContext = createContext(true); // true when there is no gate at all
+
+export function useIntroDone() {
+  return useContext(IntroContext);
+}
+
+export default function IntroGate({ children }) {
   // Starts true so the overlay is in the server HTML (no hero flash).
   const [show, setShow] = useState(true);
 
@@ -757,12 +700,12 @@ export default function IntroGate({ children, ...introProps }) {
     setShow(false);
   }, []);
 
+  const introDone = !show;
+
   return (
-    <>
-      {typeof children === "function" ? children({ introDone: !show }) : children}
-      <AnimatePresence>
-        {show && <MarvelIntro key="intro" onDone={done} {...introProps} />}
-      </AnimatePresence>
-    </>
+    <IntroContext.Provider value={introDone}>
+      {typeof children === "function" ? children({ introDone }) : children}
+      <AnimatePresence>{show && <MarvelIntro key="intro" onDone={done} />}</AnimatePresence>
+    </IntroContext.Provider>
   );
 }
