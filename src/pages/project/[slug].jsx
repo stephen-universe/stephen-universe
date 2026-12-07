@@ -1178,6 +1178,9 @@ export default function ProjectDetails({ projectData }) {
         "--muted": dark ? T.muted || "#B9B4A8" : T.mutedLight || "#4A463E",
         "--accent": dark ? T.accentDark : T.accentLight,
         "--slide-bg": dark ? T.ink : T.paper,
+        "--btn-bg": T.btnBg || undefined,
+        "--btn-fg": T.btnFg || undefined,
+        "--btn-radius": T.btnRadius || "4px",
         "--stripe-a": T.accentDark,
         "--stripe-b": T.stripeB || T.ink,
         "--display": T.display,
@@ -1695,7 +1698,7 @@ export default function ProjectDetails({ projectData }) {
                 )}
 
                 {section.link && (
-                  <p className={`project-site-link ${T.stripe ? "cd-cta" : ""}`}>
+                  <p className="project-site-link cd-cta">
                     <a
                       data-label={`clicked project link for ${linkLabel}`}
                       href={section.link}
@@ -2834,22 +2837,44 @@ export default function ProjectDetails({ projectData }) {
           border: 1px solid rgba(128, 128, 128, 0.6);
         }
 
+        /* Themed "Visit Site" button: colors, font and corners come from
+           each project's theme (btnBg, btnFg, btnRadius override them). */
+        .project-site-link.cd-cta {
+          margin-top: 0.9rem;
+        }
+
         .project-site-link.cd-cta a {
-          display: inline-block;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.6rem;
           padding: 0.7rem 1.4rem;
-          border-radius: 2px;
-          background: var(--stripe-a);
-          color: var(--stripe-b);
+          border-radius: var(--btn-radius, 4px);
+          background: var(--btn-bg, var(--accent));
+          color: var(--btn-fg, var(--slide-bg));
           font-family: var(--display);
           font-size: 0.95rem;
           font-weight: 700;
           letter-spacing: 0.16em;
+          line-height: 1;
           text-decoration: none;
           text-transform: uppercase;
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .project-site-link.cd-cta a::after {
-          content: " \\2192";
+          content: "\\2192";
+          transition: transform 0.2s ease;
+        }
+
+        .project-site-link.cd-cta a:hover,
+        .project-site-link.cd-cta a:focus-visible {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 22px -10px var(--btn-bg, var(--accent));
+        }
+
+        .project-site-link.cd-cta a:hover::after,
+        .project-site-link.cd-cta a:focus-visible::after {
+          transform: translateX(4px);
         }
 
         /* ---------- Mockup frames ---------- */
