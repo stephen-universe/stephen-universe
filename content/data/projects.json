@@ -9,7 +9,8 @@
         "background": "",
         "tags": [
           "Brand Identity",
-          "Logo Design"
+          "Logo Design",
+          "Graphic Design"
         ],
         "theme": {
           "mode": "dark",
@@ -199,7 +200,8 @@
               "#101012"
             ],
             "opacity": 0.28
-          }
+          },
+          "btnRadius": "10px"
         }
       },
       "project": [
@@ -214,66 +216,79 @@
         {
           "image": "/images/Nexa-Problem-Discovery.png",
           "title": "Problem Discovery",
+          "tagline": "Scattered tools. One clear need.",
           "description": "The product direction came from working inside AVX Studios. Client information, project activity, content planning, and day-to-day operations lived across separate tools, making it harder to maintain one clear view of the business.\n\nI treated the operational friction as a product opportunity: identify the recurring jobs that needed support, understand where handoffs happened, and determine which workflows could be brought into one connected environment."
         },
         {
           "image": "/images/Nexa-User-Personas.png",
           "title": "User Groups & Access Needs",
+          "tagline": "The right view for every role.",
           "description": "Nexa supports people with different responsibilities, from administrators and managers to creative teams, outreach roles, and clients.\n\nRather than designing one generic experience for everyone, I considered what each group needs to see, manage, and act on. These user groups informed the platform's role-based structure and helped define how access and responsibilities should work across the suite."
         },
         {
           "image": "/images/Nexa-User-Journey.png",
           "title": "User Journey",
+          "tagline": "From sign-in to done, without friction.",
           "description": "The journey maps how a user enters Nexa, reaches the applications relevant to their role, and completes the work assigned to them.\n\nThe design focus was continuity. Users should be able to move between related business activities without having to relearn the platform or piece together information from disconnected systems."
         },
         {
           "image": "/images/Nexa-Product-Flow.png",
           "title": "Product Flow",
+          "tagline": "Every action has a destination.",
           "description": "This flow connects user actions to the applications and operational processes that support them.\n\nI used the product flow to make dependencies visible, clarify how work moves through the system, and establish how individual modules contribute to the larger Nexa experience."
         },
         {
           "image": "/images/Nexa-Information-Architecture.png",
           "title": "Information Architecture",
+          "tagline": "Many functions. One ecosystem.",
           "description": "The information architecture organizes Nexa around distinct business functions while keeping them within one product ecosystem.\n\nThe structure gives each application a clear purpose and creates a shared navigation model, helping users understand where work belongs and how the different parts of the platform relate."
         },
         {
           "image": "/images/Nexa-Technical-Requirements.png",
           "title": "Technical Requirements",
+          "tagline": "A foundation built to connect.",
           "description": "The product required a foundation for authentication, structured data, role-based access, modular functionality, and connected workflows.\n\nI translated those needs into the technical requirements and independently architected and developed the platform with Next.js, React, TypeScript, Tailwind CSS, and Supabase. This work connected the intended product experience to the system required to support it."
         },
         {
           "image": "/images/Nexa-Product-Decisions.png",
           "title": "Product Decisions",
+          "tagline": "Modular, never fragmented.",
           "description": "A central product decision was to keep the experience modular without making it feel like a collection of unrelated tools.\n\nDedicated applications give each business function room to support its own workflow. Shared navigation, interface patterns, and role-aware access connect those experiences into one platform. This balance shaped both the product structure and the way users move through Nexa."
         },
         {
           "image": "/images/Nexa-Design-System.png",
           "title": "Interface & Design System",
+          "tagline": "One product, one language.",
           "description": "The interface system establishes a consistent visual and interaction language across Nexa's applications.\n\nI focused on reusable patterns for navigation, layouts, typography, controls, and common interface elements. The goal was to make the suite feel like one product while leaving room for each application to address its own tasks."
         },
         {
           "image": "/images/Nexa-CRM.png",
           "title": "Customer Relationship Management",
+          "tagline": "Every client, in context.",
           "description": "The CRM gives the team a central place to organize client information and support ongoing business relationships.\n\nWithin the larger Nexa ecosystem, this module connects relationship management to the operational work that follows, helping keep client context accessible rather than isolated in a separate tool."
         },
         {
           "image": "/images/Nexa-Content-Planner.png",
           "title": "Content Planner",
+          "tagline": "Ideas, scheduled and connected.",
           "description": "The Content Planner organizes creative ideas and publishing activity within the same environment used to manage client and project work.\n\nIts role is to give content operations a dedicated workspace while keeping planning connected to the broader production workflow."
         },
         {
           "image": "/images/Nexa-Alora-CMS.png",
           "title": "Alora CMS",
+          "tagline": "Content with a home in the system.",
           "description": "Alora is Nexa Suite's content management application, designed to give digital content a structured place within the platform.\n\nRather than treating content management as a disconnected service, Alora forms part of the same operational ecosystem used to manage the business and its creative work."
         },
         {
           "image": "/images/Nexa-Client-Portal.png",
           "title": "Client Portal",
+          "tagline": "Clients, inside the workflow.",
           "description": "The Client Portal extends Nexa beyond internal operations with a dedicated space for client-facing collaboration and shared information.\n\nThe experience is intended to connect clients to relevant project activity and resources while keeping that interaction aligned with the workflows managed by the team."
         },
         {
           "image": "/images/Nexa-Production.png",
           "title": "Production Showcase",
+          "tagline": "From the problem to a live product.",
           "description": "Nexa brings the original operational need into a working product experience, connecting business management, content operations, and client collaboration through purpose-built applications.\n\nExplore the live Nexa Suite experience to see the product beyond the case-study frames.",
           "link": "https://nexa-suite.vercel.app"
         }
@@ -299,7 +314,7 @@
         "tags": [
           "Brand Identity",
           "Logo Design",
-          "Web Design",
+          "Graphic Design",
           "Web Development",
           "Print"
         ],
@@ -324,7 +339,10 @@
               "#F5C518"
             ],
             "opacity": 0.12
-          }
+          },
+          "btnBg": "#F5C518",
+          "btnFg": "#14120F",
+          "btnRadius": "2px"
         },
         "palette": [
           {
@@ -450,7 +468,8 @@
               "#D4FFC4"
             ],
             "opacity": 1
-          }
+          },
+          "btnRadius": "999px"
         }
       },
       "project": [
@@ -530,7 +549,7 @@
         ],
         "tags": [
           "Brand Identity",
-          "Web Design",
+          "Web Development",
           "UI/UX"
         ],
         "theme": {
@@ -555,7 +574,8 @@
             ],
             "opacity": 1
           },
-          "trim": "#C9A23A"
+          "trim": "#C9A23A",
+          "btnRadius": "999px"
         }
       },
       "project": [
@@ -732,6 +752,7 @@
         "tags": [
           "Brand Identity",
           "Logo Design",
+          "Graphic Design",
           "Art Direction",
           "Packaging"
         ],
@@ -774,66 +795,79 @@
         {
           "image": "/images/Queendom-Farms-inspiration.jpg",
           "title": "Visual Direction",
+          "tagline": "Rooted in soil, worn like a crown.",
           "description": "The moodboard brings together natural textures, organic forms, and contemporary visual references to establish the brand's tone.\n\nI used this stage to define a direction that could feel grounded in agriculture while expressing the confidence and individuality of the founders."
         },
         {
           "image": "/images/Queendom-Farms-persona.jpg",
           "title": "Audience Considerations",
+          "tagline": "Know who you're growing for.",
           "description": "This persona artifact captures a potential customer profile and the values that may influence how they connect with an urban farm brand.\n\nIt serves as a directional tool for considering tone, visual language, and brand presentation. It should be understood as a design persona, not a claim of quantified audience research."
         },
         {
           "image": "/images/Queendom-Farms-user.jpg",
           "title": "Customer Profile",
+          "tagline": "A face for the harvest.",
           "description": "A visual representation of the audience the brand aims to connect with.\n\nThe profile helped provide a reference point for evaluating the identity's tone and presentation, from brand voice to the way products and lifestyle imagery could be framed."
         },
         {
           "image": "/images/Queendom-Farms-sketch.jpg",
           "title": "Logo Exploration",
+          "tagline": "Strength, sketched from the ground up.",
           "description": "Initial sketches explored symbols connected to strength, cultivation, and the character of the farm.\n\nI moved from hand-drawn ideas into digital variations, evaluating distinctiveness, balance, and how the mark could translate across different brand applications."
         },
         {
           "image": "/images/Queendom-Farms-final.jpg",
           "title": "The Identity",
+          "tagline": "Regal. Organic. Unmistakable.",
           "description": "The final logo brings together the brand's confident personality and its connection to agriculture.\n\nThe result balances a regal sense of strength with organic elegance, giving Queendom Farms a recognizable mark that reflects the founders' vision."
         },
         {
           "image": "/images/Queendom-Farms-formats.jpg",
           "title": "Logo Formats",
+          "tagline": "One crown, every size.",
           "description": "The logo was prepared in multiple formats to support use across packaging, web, print, and other brand environments.\n\nThese variations help maintain recognition and legibility as the identity moves between different sizes, backgrounds, and layouts."
         },
         {
           "image": "/images/Queendom-Farms-type.jpg",
           "title": "Typography",
+          "tagline": "Grounded, warm, contemporary.",
           "description": "The type pairing supports the identity with a balance of readability and warmth.\n\nTypography was considered as part of the larger brand voice, helping the business communicate clearly while maintaining a grounded, contemporary character."
         },
         {
           "image": "/images/Queendom-Farms-guide.jpg",
           "title": "Color System",
+          "tagline": "Soil, growth and harvest.",
           "description": "The palette draws from soil, growth, and harvest, giving the identity an earthy foundation.\n\nThe selected colors support a recognizable visual language that feels connected to the farm's products and environment."
         },
         {
           "image": "/images/Queendom-Farms-variants.jpg",
           "title": "Logo Variations",
+          "tagline": "Light, dark, compact, vertical.",
           "description": "Alternate logo configurations extend the identity across light and dark backgrounds, compact placements, and vertical applications.\n\nThe system was designed to keep the brand recognizable across different environments, from small tags to larger digital and packaging layouts."
         },
         {
           "image": "/images/Queendom-Farms-product.jpg",
           "title": "Extended Visual Direction",
+          "tagline": "Beyond the mark, a whole world.",
           "description": "This extended moodboard explores lifestyle references, textures, and visual cues that can inform how the brand appears beyond the core logo.\n\nIt reinforces the relationship between the identity, the natural environment, and the way the business presents its products and story."
         },
         {
           "image": "/images/Queendom-Farms-products.jpg",
           "title": "Brand Applications",
+          "tagline": "From logo to the farm stand.",
           "description": "Product and merchandise mockups show how the identity can move into tangible brand touchpoints.\n\nThese applications help demonstrate the visual system beyond the logo and provide a view of how the brand could appear in customer-facing environments."
         },
         {
           "image": "/images/Queendom-Farms-package.jpg",
           "title": "Packaging & Merchandise",
+          "tagline": "Carried home in the brand.",
           "description": "The identity is applied to packaging and branded items to explore consistency across physical touchpoints.\n\nThe focus is on carrying the same visual character from the core mark into the materials customers may encounter and take away."
         },
         {
           "image": "/images/Queendom-Farms-packaging.jpg",
           "title": "Packaging System",
+          "tagline": "Grown to scale.",
           "description": "Additional packaging applications demonstrate how the identity can support a broader product presentation.\n\nTogether, these examples show the flexibility of the brand system and its potential to create a consistent presence across the farm's offerings."
         }
       ]
@@ -855,6 +889,7 @@
         "tags": [
           "Brand Identity",
           "Logo Design",
+          "Graphic Design",
           "Art Direction",
           "Apparel",
           "Motion"
@@ -898,40 +933,48 @@
         {
           "image": "/images/EpicFuture-moodboard.png",
           "title": "Visual Direction",
+          "tagline": "Bold. Contemporary. Culturally connected.",
           "description": "The moodboard establishes a visual world that feels bold, contemporary, and culturally connected.\n\nIt brings together references for movement, streetwear, and cultural pride, setting a direction that could carry across entertainment and lifestyle applications."
         },
         {
           "image": "/images/EpicFuture-user-type-1.png",
           "title": "Audience Profile: Brianna",
+          "tagline": "Style with a purpose.",
           "description": "This persona represents a potential audience perspective shaped by self-expression, inclusion, and cultural relevance.\n\nIt provided a lens for evaluating whether the identity could communicate purpose as well as style, particularly across logo adaptability and brand messaging. This is a design persona, not a measured research profile."
         },
         {
           "image": "/images/EpicFuture-user-type-2.png",
           "title": "Audience Profile: Malik",
+          "tagline": "Authenticity over hype.",
           "description": "A second persona explores a trend-aware creative audience that values authenticity, cultural fluency, and local identity.\n\nThis perspective helped test how the brand could connect with streetwear consumers who look for meaning and credibility in the visual details. It is a directional persona used to inform design decisions."
         },
         {
           "image": "/images/EpicFuture-bw.png",
           "title": "Core Logo System",
+          "tagline": "Strong enough without color.",
           "description": "Black and white logo versions establish the identity without relying on color or effects.\n\nStarting with the core mark helped evaluate its structure, contrast, and scalability, ensuring the identity could hold its own across different environments."
         },
         {
           "image": "/images/EpicFuture-cities.png",
           "title": "City Collaborations",
+          "tagline": "Every city, one future.",
           "description": "Landmark-inspired treatments bring local character into the Epic Future identity.\n\nThe city variations use recognizable visual references as a way to create location-specific expressions while preserving the structure and recognition of the larger brand system."
         },
         {
           "image": "/images/EpicFuture-Eight.png",
           "title": "EFE Submark",
+          "tagline": "Heritage in three letters.",
           "description": "The EFE emblem brings the city-inspired visual language into a compact lifestyle mark.\n\nMasked letterforms and Haitian flag colors connect the different city expressions to the founder's heritage, creating a submark that can function independently across apparel and other applications."
         },
         {
           "image": "/images/EpicFuture-styles.png",
           "title": "Streetwear Applications",
+          "tagline": "Built to be worn.",
           "description": "Apparel mockups test how the Epic Future and EFE marks translate into wearable brand expressions.\n\nStreetwear provides a practical context for evaluating scale, placement, and visual presence, moving the identity from a static logo presentation into a lifestyle application."
         },
         {
           "title": "Brand in Motion",
+          "tagline": "The mark, moving.",
           "description": "The hoodie video shows the EFE mark in a real-world style context and adds movement to the identity presentation.\n\nUsing motion here helps demonstrate how the brand can live beyond a flat mockup, giving the audience a closer sense of the mark as part of an everyday lifestyle.",
           "video": "/images/videos/EpicFuture-clip.mp4"
         }
