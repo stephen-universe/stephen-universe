@@ -47,22 +47,46 @@
       "title": "Lead Designer",
       "org": "AVX Studios"
     },
-     {
+    {
       "period": "August 2021 to Jan 2022",
       "title": "Marketing Manager",
       "org": "360 Works"
-     },
-     {
+    },
+    {
       "period": "Feb 2020 to Dec 2020",
       "title": "Digital Designer",
       "org": "Jen & Co,"
-     }
+    }
   ],
   "profileLinks": {
+    "heading": "Get to know more",
     "resumeUrl": "https://drive.google.com/file/d/1gXAL43N1AX93JOn2UUBjAVY2LjhdluQr/view?usp=sharing",
     "resumeLabel": "Download résumé",
     "linkedinUrl": "https://linkedin.com/in/stephenawarrenjr",
     "linkedinLabel": "LinkedIn"
+  },
+  "intro": {
+    "name": "Stephen-Universe",
+    "tagline": "Eight Gems. Only One Universe.",
+    "skip": "Skip",
+    "dialogLabel": "Portfolio intro",
+    "portrait": "/images/og-cartoon.png",
+    "beats": [
+      "Make it",
+      "Shape it",
+      "Build it",
+      "Share it"
+    ],
+    "hats": {
+      "graphic": "Graphic Designer",
+      "brand": "Brand Designer",
+      "product": "Product Designer",
+      "ux": "UX Designer",
+      "dev": "Web Developer",
+      "research": "Researcher",
+      "marketer": "Marketer",
+      "film": "Filmmaker"
+    }
   },
   "projectSection": {
     "title": "Featured Projects",
