@@ -483,7 +483,7 @@ const MaskText = ({ dateString }) => {
           </div>
 
           {/* One 12-column row at every screen size and orientation:
-              2 empty | 4 blue orb | 6 astronaut head + resume links */}
+              1 empty | 3 blue orb (cols 2-4) | 2 empty | 6 head + resume links (cols 7-12) */}
           <div className="column is-12">
             <div className="orb-links-row">
               <div className="orb-cell">
@@ -645,8 +645,9 @@ const MaskText = ({ dateString }) => {
 
         /* ---------- Orb | head: always ONE row ----------
            A 12-column grid at every screen size and orientation:
-             columns 1-2   empty
-             columns 3-6   blue orb   (4 columns)
+             column 1      empty
+             columns 2-4   blue orb   (3 columns, centered, bigger in landscape)
+             columns 5-6   empty breathing room
              columns 7-12  head + label + resume links (6 columns)
            There is no stacking breakpoint, so portrait never drops the
            orb above or below the head. */
@@ -668,7 +669,7 @@ const MaskText = ({ dateString }) => {
         }
 
         .orb-cell {
-          grid-column: 3 / span 4;
+          grid-column: 2 / span 3;
         }
 
         .links-cell {
@@ -800,13 +801,20 @@ const MaskText = ({ dateString }) => {
 
         .orb-links-row .orb {
           flex: 0 0 auto;
-          width: min(100%, clamp(3rem, 20vw, 11rem));
+          width: min(88%, clamp(3rem, 20vw, 11rem));
           height: auto;
           aspect-ratio: 1 / 1;
           padding: 0 !important;
           margin: 0 !important;
           border-radius: 50%;
           transform: none;
+        }
+
+        /* Landscape has more room, so the orb grows */
+        @media (orientation: landscape) {
+          .orb-links-row .orb {
+            width: min(88%, clamp(4rem, 24vw, 15rem));
+          }
         }
 
         .orb-links-row .profile-links {
