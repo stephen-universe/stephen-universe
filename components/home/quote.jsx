@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import appData from "../../content/data/home.json";
+import { useIntroDone } from "./MarvelIntro";
 
 const fadeVariant = {
   hidden: { opacity: 0, y: 10 },
@@ -15,6 +16,11 @@ const fadeVariant = {
 };
 
 export default function Quote({ shouldAnimate }) {
+  // The timed quote does not start until the intro has been skipped or has
+  // finished. The delays below count from that moment.
+  const introDone = useIntroDone();
+  const play = Boolean(shouldAnimate) && introDone;
+
   // Convert the quoteParts object into an array of parts
   const quotePartsArray = Object.values(appData.timedQuote.quoteParts);
   const totalParts = quotePartsArray.length;
@@ -32,7 +38,7 @@ export default function Quote({ shouldAnimate }) {
             custom={part[`delay${partNumber}`]}
             variants={fadeVariant}
             initial="hidden"
-            animate={shouldAnimate ? "visible" : "hidden"}
+            animate={play ? "visible" : "hidden"}
             className={`${isSecondToLast ? "has-text-right is-italic mt-4" : ""} ${
               isLast ? "has-text-right" : ""
             }`}
@@ -43,19 +49,19 @@ export default function Quote({ shouldAnimate }) {
         );
       })}
 
-      <CTA shouldAnimate={shouldAnimate} />
+      <CTA play={play} />
     </div>
   );
 }
 
 // CTA component remains the same
-function CTA({ shouldAnimate }) {
+function CTA({ play }) {
   return (
     <motion.div
       custom={10.9 * 1000} // 10900ms
       variants={fadeVariant}
       initial="hidden"
-      animate={shouldAnimate ? "visible" : "hidden"}
+      animate={play ? "visible" : "hidden"}
     >
       <Link href={appData.contact.link} data-label="lets talk CTA button">
         <div className={`button mt-4 ${appData.contact.className}`}>
