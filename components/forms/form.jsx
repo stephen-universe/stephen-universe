@@ -267,7 +267,7 @@ class FormUserDetails extends Component {
               Trends, & More
             </p>
             <div className="mt-2">
-              <Link href="/" data-label="downloaded free starter content from page1" className="styled-link">
+              <Link href="https://drive.google.com/file/d/1oyprCda5wn3iYGjBIZuG6rHbA-nVOFMl/view?usp=sharing" data-label="downloaded free starter content from page1" className="styled-link">
                 Style Guide
               </Link>
             </div>
