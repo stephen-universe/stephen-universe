@@ -274,8 +274,8 @@ function Portrait({ src }) {
 
 export function MarvelIntro({
   onDone,
-  name = "Your Name",
-  tagline = "Eight hats. One gem.",
+  name = "Stephen-Universe",
+  tagline = "Eight Gems. Only One Universe.",
   portraitSrc = "/images/og-cartoon.png",
 }) {
   const reduced = useReducedMotion();
