@@ -385,7 +385,7 @@ const FloatingHead = ({ src = "/images/astronaut-head.png" }) => {
           alt=""
           width={1024}
           height={1024}
-          sizes="(orientation: portrait) 84vw, 46vw"
+          sizes="(min-width: 1100px) 30vw, 46vw"
         />
       </motion.div>
     </div>
@@ -482,7 +482,8 @@ const MaskText = ({ dateString }) => {
             </motion.p>
           </div>
 
-          {/* Row of two equal halves: blue orb | resume + LinkedIn links */}
+          {/* One 12-column row at every screen size and orientation:
+              2 empty | 4 blue orb | 6 astronaut head + resume links */}
           <div className="column is-12">
             <div className="orb-links-row">
               <div className="orb-cell">
@@ -642,12 +643,18 @@ const MaskText = ({ dateString }) => {
           color: var(--accent);
         }
 
-        /* ---------- Orb | links: two equal halves ---------- */
+        /* ---------- Orb | head: always ONE row ----------
+           A 12-column grid at every screen size and orientation:
+             columns 1-2   empty
+             columns 3-6   blue orb   (4 columns)
+             columns 7-12  head + label + resume links (6 columns)
+           There is no stacking breakpoint, so portrait never drops the
+           orb above or below the head. */
         .orb-links-row {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: repeat(12, minmax(0, 1fr));
           align-items: center;
-          column-gap: clamp(0.75rem, 3vw, 2.5rem);
+          column-gap: 0;
           width: 100%;
           margin-top: clamp(1.5rem, 4vw, 3rem);
         }
@@ -660,57 +667,36 @@ const MaskText = ({ dateString }) => {
           min-width: 0;
         }
 
-        .links-cell {
-          flex-direction: column;
-          gap: 0.35rem;
+        .orb-cell {
+          grid-column: 3 / span 4;
         }
 
-        /* ---------- Floating astronaut head ---------- */
-        /* The cell is a size container, so the helmet is sized from the
-           space it actually has. Landscape: it fills the right half, capped
-           by screen height so the label and buttons always stay on screen.
-           Portrait: the row stacks and the helmet takes most of the width.
-           Scales from phones to 4K. */
         .links-cell {
+          grid-column: 7 / span 6;
+          flex-direction: column;
+          gap: 0.35rem;
           container-type: inline-size;
         }
 
+        /* ---------- Floating astronaut head ---------- */
+        /* The head is sized from the width of its own 6-column cell, and
+           capped by screen height, so it can never outgrow its column in
+           portrait or landscape, on a phone or a 4K display. */
         .story-head {
           /* fallback for browsers without container units */
-          --head: clamp(8rem, 44vmin, 60rem);
+          --head: clamp(5rem, 24vw, 32rem);
           position: relative;
           z-index: 1;
           width: var(--head);
           aspect-ratio: 1 / 1;
           /* clearance for the bob and the 12 degree tilt, proportional to
-             the helmet's own size, so it never reaches the label */
+             the head's own size, so it never reaches the label */
           margin: calc(var(--head) * 0.1) 0 calc(var(--head) * 0.1);
         }
 
         @supports (width: 1cqw) {
           .story-head {
-            --head: clamp(8rem, min(88cqw, 52vh), 70rem);
-          }
-        }
-
-        @media (orientation: portrait) {
-          .orb-links-row {
-            grid-template-columns: minmax(0, 1fr);
-            row-gap: 1.25rem;
-          }
-
-          .orb-links-row .links-cell {
-            order: 1;
-          }
-
-          .orb-links-row .orb-cell {
-            order: 2;
-          }
-
-          @supports (width: 1cqw) {
-            .story-head {
-              --head: clamp(8rem, min(84cqw, 46vh), 60rem);
-            }
+            --head: clamp(5rem, min(84cqw, 52vh), 70rem);
           }
         }
 
@@ -726,12 +712,14 @@ const MaskText = ({ dateString }) => {
           height: auto;
         }
 
-        /* The label sits above the helmet, always paints over it, and has
+        /* The label sits above the head, always paints over it, and has
            its own breathing room so the ship never lands on the text */
         .links-cell .story-label {
           position: relative;
           z-index: 2;
           margin-top: 1.6rem;
+          white-space: normal;
+          text-align: center;
         }
 
         /* ---------- Spaceship flight ---------- */
@@ -812,7 +800,7 @@ const MaskText = ({ dateString }) => {
 
         .orb-links-row .orb {
           flex: 0 0 auto;
-          width: min(100%, clamp(4.5rem, 20vw, 11rem));
+          width: min(100%, clamp(3rem, 20vw, 11rem));
           height: auto;
           aspect-ratio: 1 / 1;
           padding: 0 !important;
@@ -840,13 +828,15 @@ const MaskText = ({ dateString }) => {
           max-width: 100%;
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 0.55rem;
           padding: 0.6rem 1.15rem;
           border: 1px solid currentColor;
           border-radius: 999px;
           color: inherit;
           font-size: 0.9rem;
-          line-height: 1;
+          line-height: 1.15;
+          text-align: center;
           text-decoration: none;
           transition: background-color 0.2s ease, border-color 0.2s ease,
             color 0.2s ease, transform 0.2s ease;
@@ -879,6 +869,43 @@ const MaskText = ({ dateString }) => {
             padding: 0.5rem 0.8rem;
             gap: 0.4rem;
           }
+        }
+
+        /* ---------- "Take a step into my world" door text ----------
+           Centered explicitly, with the same rules in portrait and
+           landscape, so a stray offset or transform from another
+           stylesheet cannot push it sideways. */
+        .door-wrapper .door-text {
+          position: absolute !important;
+          top: 0 !important;
+          right: 0 !important;
+          bottom: 0 !important;
+          left: 0 !important;
+          width: 100% !important;
+          max-width: none !important;
+          margin: 0 !important;
+          padding: 0 clamp(1rem, 6vw, 4rem) !important;
+          box-sizing: border-box !important;
+          transform: none !important;
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: center !important;
+          justify-content: center !important;
+          text-align: center !important;
+        }
+
+        .door-wrapper .door-text p {
+          width: 100%;
+          margin-left: auto !important;
+          margin-right: auto !important;
+          text-align: center !important;
+        }
+
+        .door-wrapper .door-text a,
+        .door-wrapper .door-text button {
+          align-self: center;
+          margin-left: auto !important;
+          margin-right: auto !important;
         }
 
         /* ---------- Core / Field systems ---------- */
