@@ -242,13 +242,16 @@ const FlightPath = ({ containerRef }) => {
 
       const first = dots[0].getBoundingClientRect();
       const last = dots[dots.length - 1].getBoundingClientRect();
-      const lb = label.getBoundingClientRect();
+      // The ship now docks above the astronaut head (which sits above the
+      // label). Falls back to the label if the head isn't rendered.
+      const head = container.querySelector(".story-head");
+      const lb = (head || label).getBoundingClientRect();
 
       const x0 = first.left - c.left + first.width / 2;
       const y0 = first.top - c.top + first.height / 2;
       const y1 = last.top - c.top + last.height / 2;
       const xL = lb.left - c.left + lb.width / 2;
-      const yL = Math.max(lb.top - c.top - 12, y1 + 60);
+      const yL = Math.max(lb.top - c.top - (head ? 34 : 12), y1 + 60);
 
       const h = Math.max(yL - y1, 60) * 0.5;
       const d = `M ${x0} ${y0} V ${y1} C ${x0} ${y1 + h}, ${xL} ${yL - h}, ${xL} ${yL}`;
@@ -346,6 +349,42 @@ const FlightPath = ({ containerRef }) => {
         <circle className="ship-core" cx="1" cy="0" r="2" />
       </g>
     </svg>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* Floating astronaut head: tilted, bobbing up and down. The bob is a   */
+/* mirror loop, so it travels up and then retraces the exact path down. */
+/* ------------------------------------------------------------------ */
+
+const HEAD_TILT = -12; // degrees. Use 12 to tilt the other way.
+const HEAD_FLOAT = 12; // px of travel each way
+
+const FloatingHead = ({ src = "/images/astronaut-head.png" }) => {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <div className="story-head" aria-hidden="true">
+      <motion.div
+        className="story-head-bob"
+        initial={false}
+        animate={reduceMotion ? { y: 0 } : { y: [-HEAD_FLOAT, HEAD_FLOAT] }}
+        transition={
+          reduceMotion
+            ? undefined
+            : { duration: 3.4, ease: "easeInOut", repeat: Infinity, repeatType: "mirror" }
+        }
+        style={{ rotate: HEAD_TILT }}
+      >
+        <Image
+          src={src}
+          alt=""
+          width={512}
+          height={512}
+          sizes="(max-width: 768px) 30vw, 14vw"
+        />
+      </motion.div>
+    </div>
   );
 };
 
@@ -463,6 +502,7 @@ const MaskText = ({ dateString }) => {
               </div>
 
               <div className="links-cell">
+                <FloatingHead />
                 <span className="story-label">Get to know me</span>
                 <ProfileLinks links={appData.profileLinks} />
               </div>
@@ -617,6 +657,25 @@ const MaskText = ({ dateString }) => {
         .links-cell {
           flex-direction: column;
           gap: 0.35rem;
+        }
+
+        /* ---------- Floating astronaut head ---------- */
+        .story-head {
+          width: min(100%, clamp(5.5rem, 17vw, 12rem));
+          aspect-ratio: 1 / 1;
+          margin-bottom: 0.25rem;
+        }
+
+        .story-head-bob {
+          width: 100%;
+          height: 100%;
+          will-change: transform;
+        }
+
+        .story-head-bob img {
+          display: block;
+          width: 100%;
+          height: auto;
         }
 
         /* ---------- Spaceship flight ---------- */
