@@ -242,16 +242,13 @@ const FlightPath = ({ containerRef }) => {
 
       const first = dots[0].getBoundingClientRect();
       const last = dots[dots.length - 1].getBoundingClientRect();
-      // The ship now docks above the astronaut head (which sits above the
-      // label). Falls back to the label if the head isn't rendered.
-      const head = container.querySelector(".story-head");
-      const lb = (head || label).getBoundingClientRect();
+      const lb = label.getBoundingClientRect();
 
       const x0 = first.left - c.left + first.width / 2;
       const y0 = first.top - c.top + first.height / 2;
       const y1 = last.top - c.top + last.height / 2;
       const xL = lb.left - c.left + lb.width / 2;
-      const yL = Math.max(lb.top - c.top - (head ? 34 : 12), y1 + 60);
+      const yL = Math.max(lb.top - c.top - 12, y1 + 60);
 
       const h = Math.max(yL - y1, 60) * 0.5;
       const d = `M ${x0} ${y0} V ${y1} C ${x0} ${y1 + h}, ${xL} ${yL - h}, ${xL} ${yL}`;
@@ -357,8 +354,8 @@ const FlightPath = ({ containerRef }) => {
 /* mirror loop, so it travels up and then retraces the exact path down. */
 /* ------------------------------------------------------------------ */
 
-const HEAD_TILT = -12; // degrees. Use 12 to tilt the other way.
-const HEAD_FLOAT = 12; // px of travel each way
+const HEAD_TILT = 12; // degrees. The image is flipped to face left, so this tilts to match.
+const HEAD_FLOAT = 5; // % of the head's own height, so the bob scales with the screen
 
 const FloatingHead = ({ src = "/images/astronaut-head.png" }) => {
   const reduceMotion = useReducedMotion();
@@ -368,7 +365,11 @@ const FloatingHead = ({ src = "/images/astronaut-head.png" }) => {
       <motion.div
         className="story-head-bob"
         initial={false}
-        animate={reduceMotion ? { y: 0 } : { y: [-HEAD_FLOAT, HEAD_FLOAT] }}
+        animate={
+          reduceMotion
+            ? { y: "0%" }
+            : { y: [`-${HEAD_FLOAT}%`, `${HEAD_FLOAT}%`] }
+        }
         transition={
           reduceMotion
             ? undefined
@@ -381,7 +382,7 @@ const FloatingHead = ({ src = "/images/astronaut-head.png" }) => {
           alt=""
           width={512}
           height={512}
-          sizes="(max-width: 768px) 30vw, 14vw"
+          sizes="(max-width: 768px) 28vw, 18vw"
         />
       </motion.div>
     </div>
@@ -502,8 +503,8 @@ const MaskText = ({ dateString }) => {
               </div>
 
               <div className="links-cell">
-                <FloatingHead />
                 <span className="story-label">Get to know me</span>
+                <FloatingHead />
                 <ProfileLinks links={appData.profileLinks} />
               </div>
             </div>
@@ -660,10 +661,30 @@ const MaskText = ({ dateString }) => {
         }
 
         /* ---------- Floating astronaut head ---------- */
+        /* The cell is a size container, so the helmet scales with the space
+           it actually has, in portrait and landscape, on phone, tablet,
+           1080p and 4K. The vh cap stops it growing too tall on short
+           landscape screens. */
+        .links-cell {
+          container-type: inline-size;
+        }
+
         .story-head {
-          width: min(100%, clamp(5.5rem, 17vw, 12rem));
+          /* fallback for browsers without container units */
+          --head: clamp(4.5rem, 20vmin, 40rem);
+          position: relative;
+          z-index: 1;
+          width: var(--head);
           aspect-ratio: 1 / 1;
-          margin-bottom: 0.25rem;
+          /* clearance for the bob and the 12 degree tilt, proportional to
+             the helmet's own size, so it never reaches the label */
+          margin: calc(var(--head) * 0.12) 0 calc(var(--head) * 0.1);
+        }
+
+        @supports (width: 1cqw) {
+          .story-head {
+            --head: clamp(4.5rem, min(58cqw, 22vh), 40rem);
+          }
         }
 
         .story-head-bob {
@@ -676,6 +697,13 @@ const MaskText = ({ dateString }) => {
           display: block;
           width: 100%;
           height: auto;
+          transform: scaleX(-1); /* face the other way */
+        }
+
+        /* The label always paints above the helmet */
+        .links-cell .story-label {
+          position: relative;
+          z-index: 2;
         }
 
         /* ---------- Spaceship flight ---------- */
