@@ -20,10 +20,15 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 /* adding an `art` path to a HATS entry (see Gem below).                */
 /* ------------------------------------------------------------------ */
 
-const ORANGE = "#ff7a1a";
-const BLUE = "#2f7bff";
-const INK = "#07060d";
-const PAPER = "#fff6ea";
+// Sampled from the header sky image.
+const SKY_TOP = "#040918";
+const SKY_MID = "#101329";
+const SKY_LOW = "#171d49";
+const SKY_BOTTOM = "#272b56";
+const ORANGE = "#e84834"; // your site accent, also the blood-moon glow
+const BLUE = "#3a6bff";
+const INK = SKY_TOP;
+const PAPER = "#f3efe8";
 const SESSION_KEY = "intro-played";
 
 // Two hats per beat. Each hat gets its own crystal silhouette and prop.
@@ -91,10 +96,81 @@ const FRAME_MS = [1000, 1000, 800, 800, 600, 600, 450, 450];
 const RING_RADIUS = 27; // vmin
 
 /* ------------------------------------------------------------------ */
+/* Sky: the same night sky as the header (navy to indigo, soft stars,   */
+/* blood moon top right). Positions are seeded so the server and the    */
+/* client render identical stars.                                       */
+/* ------------------------------------------------------------------ */
+function seeded(seed) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+}
+
+const DOTS = (() => {
+  const r = seeded(42);
+  return Array.from({ length: 48 }, () => ({
+    x: r() * 100,
+    y: r() * 94,
+    s: 1 + r() * 2.2,
+    d: r() * 4,
+  }));
+})();
+
+const SPARKS = (() => {
+  const r = seeded(7);
+  return Array.from({ length: 16 }, () => ({
+    x: 4 + r() * 92,
+    y: 4 + r() * 86,
+    s: 10 + r() * 16,
+    d: r() * 4,
+  }));
+})();
+
+function Sky({ reduced }) {
+  return (
+    <motion.div
+      className="mi-sky"
+      aria-hidden="true"
+      initial={reduced ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 1.2 }}
+    >
+      {DOTS.map((s, i) => (
+        <i
+          key={`d${i}`}
+          className="mi-dot"
+          style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, animationDelay: `${-s.d}s` }}
+        />
+      ))}
+      {SPARKS.map((s, i) => (
+        <svg
+          key={`s${i}`}
+          className="mi-spark"
+          viewBox="-1 -1 2 2"
+          style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, animationDelay: `${-s.d}s` }}
+        >
+          <path d="M0 -1 Q0 0 1 0 Q0 0 0 1 Q0 0 -1 0 Q0 0 0 -1Z" />
+        </svg>
+      ))}
+      <div className="mi-moon-pos">
+        <motion.div
+          className="mi-moon"
+          initial={reduced ? false : { y: "34vh", opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 1.4, ease: [0.2, 0.8, 0.2, 1] }}
+        />
+      </div>
+    </motion.div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Gem: placeholder silhouette. Add `art: "/images/gems/xyz.svg"` to a  */
 /* HATS entry to use real character art instead of the polygon.         */
 /* ------------------------------------------------------------------ */
-function Gem({ hat, tone = INK, edge = PAPER }) {
+function Gem({ hat, tone = SKY_LOW, edge = PAPER }) {
   const id = useId().replace(/:/g, "");
 
   if (hat.art) {
@@ -107,7 +183,7 @@ function Gem({ hat, tone = INK, edge = PAPER }) {
     <svg viewBox="0 0 100 100" className="mi-gem" aria-hidden="true">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2a2146" />
+          <stop offset="0" stopColor={SKY_BOTTOM} />
           <stop offset="1" stopColor={tone} />
         </linearGradient>
       </defs>
@@ -142,18 +218,26 @@ function FlipPanel({ frame }) {
   const beatIndex = Math.floor(frame / 2);
   const beat = BEATS[beatIndex];
   const flip = frame % 2 === 1;
-  const left = flip ? beat.b : beat.a;
-  const right = flip ? beat.a : beat.b;
+  const accent = flip ? beat.b : beat.a;
 
   return (
     <motion.div
       className="mi-panel"
-      style={{ background: `linear-gradient(115deg, ${left} 0 50%, ${right} 50% 100%)` }}
       initial={{ scale: 1.25, rotate: flip ? 4 : -4, opacity: 0 }}
       animate={{ scale: 1, rotate: 0, opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.04 } }}
       transition={{ duration: 0.16, ease: [0.2, 0.9, 0.2, 1] }}
     >
+      <div
+        className="mi-panel-glow"
+        style={{ background: `radial-gradient(60% 55% at 50% 44%, ${accent}b3, transparent 72%)` }}
+      />
+      <div
+        className="mi-slab"
+        style={{
+          background: `linear-gradient(${flip ? 245 : 115}deg, transparent 0 38%, ${accent}40 38% 62%, transparent 62% 100%)`,
+        }}
+      />
       <div className="mi-rays" />
       <div className="mi-tag">
         {String(beatIndex + 1).padStart(2, "0")} / {beat.name}
@@ -163,6 +247,7 @@ function FlipPanel({ frame }) {
       </div>
       <motion.div
         className="mi-panel-gem"
+        style={{ "--glow": accent }}
         initial={{ scale: 0.4, rotate: -25 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 420, damping: 16 }}
@@ -264,16 +349,7 @@ export function MarvelIntro({
         />
       </Head>
 
-      {stage === "open" && (
-        <div className="mi-open">
-          <motion.span
-            className="mi-crack"
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: [0, 1, 1], opacity: [0, 1, 1], scaleY: [1, 1, 16] }}
-            transition={{ duration: 1.3, times: [0, 0.55, 1], ease: "easeIn" }}
-          />
-        </div>
-      )}
+      <Sky reduced={reduced} />
 
       {stage === "flip" && (
         <>
@@ -362,25 +438,85 @@ export function MarvelIntro({
           inset: 0;
           z-index: 9999;
           overflow: hidden;
-          background: ${INK};
+          background: linear-gradient(
+            180deg,
+            ${SKY_TOP} 0%,
+            ${SKY_MID} 50%,
+            ${SKY_LOW} 88%,
+            ${SKY_BOTTOM} 100%
+          );
           color: ${PAPER};
           font-family: "Anton", "Impact", "Arial Black", sans-serif;
         }
 
-        .mi-open {
+        .mi-sky {
           position: absolute;
           inset: 0;
-          display: grid;
-          place-items: center;
+          overflow: hidden;
         }
 
-        .mi-crack {
+        .mi-dot {
+          position: absolute;
           display: block;
-          width: 62vw;
-          height: 2px;
-          transform-origin: center;
-          background: linear-gradient(90deg, transparent, ${ORANGE}, #fff, ${BLUE}, transparent);
-          box-shadow: 0 0 24px ${ORANGE}, 0 0 48px ${BLUE};
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.55);
+          box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+          animation: mi-twinkle 3.6s ease-in-out infinite alternate;
+        }
+
+        .mi-spark {
+          position: absolute;
+          display: block;
+          transform: translate(-50%, -50%);
+          fill: rgba(220, 224, 235, 0.55);
+          filter: drop-shadow(0 0 5px rgba(220, 224, 235, 0.5));
+          animation: mi-twinkle 4.4s ease-in-out infinite alternate;
+        }
+
+        .mi-moon-pos {
+          position: absolute;
+          left: 76%;
+          top: 22%;
+          width: max(11.6vw, 64px);
+          aspect-ratio: 1 / 1;
+          transform: translate(-50%, -50%);
+        }
+
+        .mi-moon {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          background: radial-gradient(
+            circle at 36% 30%,
+            #b5593a 0%,
+            #8d4530 26%,
+            #640c24 62%,
+            #370b27 100%
+          );
+          box-shadow: 0 0 5vw rgba(232, 72, 52, 0.35);
+        }
+
+        .mi-moon::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          background: radial-gradient(circle at 30% 42%, rgba(55, 11, 39, 0.55) 0 8%, transparent 9%),
+            radial-gradient(circle at 60% 64%, rgba(55, 11, 39, 0.5) 0 11%, transparent 12%),
+            radial-gradient(circle at 68% 28%, rgba(181, 89, 58, 0.4) 0 9%, transparent 10%);
+        }
+
+        .mi-panel-glow,
+        .mi-slab {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+        }
+
+        .mi-panel-gem .mi-gem {
+          filter: drop-shadow(0 0 3.2vmin color-mix(in srgb, var(--glow, ${ORANGE}) 65%, transparent))
+            drop-shadow(0 1.2vmin 0 rgba(4, 9, 24, 0.6));
         }
 
         .mi-panel {
@@ -394,7 +530,7 @@ export function MarvelIntro({
         .mi-rays {
           position: absolute;
           inset: -50%;
-          background: repeating-conic-gradient(rgba(255, 255, 255, 0.16) 0 5deg, transparent 5deg 10deg);
+          background: repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0 5deg, transparent 5deg 10deg);
           -webkit-mask-image: radial-gradient(circle, transparent 12%, #000 70%);
           mask-image: radial-gradient(circle, transparent 12%, #000 70%);
           animation: mi-spin 8s linear infinite;
@@ -410,7 +546,7 @@ export function MarvelIntro({
           display: block;
           width: 100%;
           height: auto;
-          filter: drop-shadow(0 1.2vmin 0 rgba(7, 6, 13, 0.55));
+          filter: drop-shadow(0 1.2vmin 0 rgba(4, 9, 24, 0.6));
         }
 
         .mi-label {
@@ -436,7 +572,7 @@ export function MarvelIntro({
           font-weight: 700;
           letter-spacing: 0.22em;
           text-transform: uppercase;
-          color: ${INK};
+          color: rgba(243, 239, 232, 0.7);
         }
 
         .mi-tag { left: 6vw; }
@@ -465,8 +601,8 @@ export function MarvelIntro({
           border-radius: 50%;
           background: radial-gradient(
             circle,
-            rgba(255, 122, 26, 0.55),
-            rgba(47, 123, 255, 0.3) 45%,
+            rgba(232, 72, 52, 0.45),
+            rgba(58, 107, 255, 0.28) 45%,
             transparent 70%
           );
           animation: mi-breathe 3s ease-in-out infinite alternate;
@@ -506,7 +642,7 @@ export function MarvelIntro({
           border-radius: 50%;
           border: 0.6vmin solid ${PAPER};
           background: linear-gradient(135deg, ${ORANGE}, ${BLUE});
-          box-shadow: 0 0 6vmin rgba(255, 122, 26, 0.6);
+          box-shadow: 0 0 6vmin rgba(232, 72, 52, 0.55);
         }
 
         .mi-portrait img {
@@ -578,13 +714,17 @@ export function MarvelIntro({
         }
 
         @keyframes mi-spin { to { transform: rotate(360deg); } }
+        @keyframes mi-twinkle {
+          from { opacity: 0.3; }
+          to { opacity: 1; }
+        }
         @keyframes mi-breathe {
           from { transform: scale(0.92); opacity: 0.8; }
           to { transform: scale(1.06); opacity: 1; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .mi-rays, .mi-ring, .mi-unspin, .mi-glow { animation: none; }
+          .mi-rays, .mi-ring, .mi-unspin, .mi-glow, .mi-dot, .mi-spark { animation: none; }
         }
       `}</style>
     </motion.div>
