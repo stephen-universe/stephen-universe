@@ -1201,7 +1201,7 @@ export default function About() {
           <div className="door-text">
             <p>{appData.doorMessages.message1}</p>
             <p>{appData.doorMessages.message2}</p>
-            <Link href={appData.contact.link}>
+            <Link href={appData.doorMessages.link}>
               <button
                 data-label="CTA start mission"
                 className="mission-start is-primary is-rounded"
